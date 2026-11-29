@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "7GOJJ7LsEePHTsI8mulxbW",
-    title: "Tokyo Drift X Gypsy Woman",
-    artist: "NovaX",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b4e084271aa33b8729160883"
+    id: "7JocUOXTz0waZlhdhnTd0G",
+    title: "Princess",
+    artist: "Feng",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a72dd5ad906c1bff8fcfa936"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-11-28": "7GOJJ7LsEePHTsI8mulxbW",
+  "2026-11-29": "7JocUOXTz0waZlhdhnTd0G",
 };
