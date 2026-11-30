@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "7JocUOXTz0waZlhdhnTd0G",
-    title: "Princess",
-    artist: "Feng",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a72dd5ad906c1bff8fcfa936"
+    id: "3bpGAsjsCIMTz98E7injb2",
+    title: "Impostor Syndrome",
+    artist: "Sidney Gish",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0296986a55d05e037b1f04d81d"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-11-29": "7JocUOXTz0waZlhdhnTd0G",
+  "2026-11-30": "3bpGAsjsCIMTz98E7injb2",
 };
