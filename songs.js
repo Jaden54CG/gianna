@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "3bpGAsjsCIMTz98E7injb2",
-    title: "Impostor Syndrome",
-    artist: "Sidney Gish",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0296986a55d05e037b1f04d81d"
+    id: "6iiofFfntEWeKApZqX18WD",
+    title: "Spring breakers featuring kesha",
+    artist: "Charli xcx, Kesha",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f3be490c8e3fa4b27c3742c4"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-11-30": "3bpGAsjsCIMTz98E7injb2",
+  "2026-12-01": "6iiofFfntEWeKApZqX18WD",
 };
