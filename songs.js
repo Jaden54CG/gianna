@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "6iiofFfntEWeKApZqX18WD",
-    title: "Spring breakers featuring kesha",
-    artist: "Charli xcx, Kesha",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f3be490c8e3fa4b27c3742c4"
+    id: "1pMEVQiiBtlhBjRxOVqVVH",
+    title: "Wet",
+    artist: "Dazey and the Scouts",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02ca84fe0e1738c54f485ec71b"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-01": "6iiofFfntEWeKApZqX18WD",
+  "2026-12-02": "1pMEVQiiBtlhBjRxOVqVVH",
 };
