@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "1pMEVQiiBtlhBjRxOVqVVH",
-    title: "Wet",
-    artist: "Dazey and the Scouts",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02ca84fe0e1738c54f485ec71b"
+    id: "20jbSiX29FDX4oQxBXyUEi",
+    title: "hate that i made you love me",
+    artist: "Ariana Grande",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b622d42c30697e1e1414343c"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-02": "1pMEVQiiBtlhBjRxOVqVVH",
+  "2026-12-03": "20jbSiX29FDX4oQxBXyUEi",
 };
