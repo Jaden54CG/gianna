@@ -1,5 +1,12 @@
 // LOVE LETTERS
-// Add each new letter at the TOP of the list, right under the "window.LETTERS = [" line.
+// Add each new letter at the TOP of the list, right under the "window.LETTERS = [
+  { date: "2026-12-04", title: ``, body: `hi baby im at a function so i dont rreally have time but, thank you so much for actually letting me sleep. i really needed it,  i already miss you so much. i miss your voice. i genuinely cant wait until we get to talk again and i really wanna watch the lesbian space princess bullshit  with you
+
+u make me feel so loved. i wish i could be there right now to cuddle you, hug you, and kiss you for as long as possible. i just want to hold you and not have to miss you anymore.
+
+ill always be here for u. i love you more than you know, and i really cant wait to hear your voice again. i miss my baby so much mwamwamwamwamwa` },
+
+" line.
 // Numbering is automatic: the oldest date is Love Letter #1, the next is #2, and so on.
 // Easiest way: open write.html, write the letter, copy the snippet it makes, paste it here.
 // Format:  { date: "YYYY-MM-DD", title: `Title (can be left empty)`, body: `Text. Leave a blank line between paragraphs.` },
