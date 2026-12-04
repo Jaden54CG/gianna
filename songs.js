@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "20jbSiX29FDX4oQxBXyUEi",
-    title: "hate that i made you love me",
-    artist: "Ariana Grande",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b622d42c30697e1e1414343c"
+    id: "7AJafblM4SKiMAqcLvNxVv",
+    title: "Apathy",
+    artist: "EsDeeKid",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d5b3f5c7068ff69f0f6d76e3"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-03": "20jbSiX29FDX4oQxBXyUEi",
+  "2026-12-04": "7AJafblM4SKiMAqcLvNxVv",
 };
