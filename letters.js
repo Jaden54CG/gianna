@@ -10,13 +10,13 @@ you make me so incredibly happy, baby. i know i say that constantly, but you rea
 also can we pretty please watch something today IF YOURE IN THE MOOD of course. im available. i just want time with you. and ummm avengers doomsday is coming soon and i would quite like to catch up on the lore eventually, so could you perhaps allow your boyfriend to watch a superhero movie sometime 👀👀 not right this second obviously, but i am submitting my request to the queendom.
 
  im genuinely about to pass out, but i wanted you to know how much i love you before i disappear into my sleep. thank you for being such a wonderful part of my life, for making me happy, and for giving me so many little things to get excited about. i want all of it with you. youre so good to me mommy, and i hope i get to be just as good to you. i love you so very much my gianna. i want you forever. mwamwamwamwamwamwa` },
+
   { date: "2026-12-04", title: ``, body: `hi baby im at a function so i dont rreally have time but, thank you so much for actually letting me sleep. i really needed it,  i already miss you so much. i miss your voice. i genuinely cant wait until we get to talk again and i really wanna watch the lesbian space princess bullshit  with you
 
 u make me feel so loved. i wish i could be there right now to cuddle you, hug you, and kiss you for as long as possible. i just want to hold you and not have to miss you anymore.
 
 ill always be here for u. i love you more than you know, and i really cant wait to hear your voice again. i miss my baby so much mwamwamwamwamwa` },
 
-" line.
   { date: "2026-12-03", title: ``, body: `baby i genuinely dont even know how you managed to do this to me 😭 i swear i had every intention of going to sleep at 6am today. i told myself i was going to sleep, i told you i was going to sleep, i probably told myself i was going to sleep like 15 different times, and somehow i ended up calling and texting you until 5pm my time and then getting tricked into calling you for HOURS right when i was finally about to sleep. like genuinely how did u do that, i was sitting there fighting for my life trying not to fall asleep and you somehow still convinced me to stay and talk to you. i was so tired i felt like i was actually dying, but at the same time i was having so much fun with you that i didnt even want to leave. u gave me a spark of energy and brightened my day.
 
 and honestly thats what makes me love you so much. even when im exhausted beyond belief, being with you still feels worth it. i could be half conscious, barely keeping my eyes open, and still hear your voice and immediately want to stay. i love talking to you so much that apparently my sleep schedule has just become something i sacrifice to the woman i love. i really really need to sleep though because my body is literally begging me to stop, but i also WANNA SPEND SO MUCH TIME WITH YOU TODAY. like i want to do literally anything. i just want my girl.
