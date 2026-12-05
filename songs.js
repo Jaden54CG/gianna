@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "7AJafblM4SKiMAqcLvNxVv",
-    title: "Apathy",
-    artist: "EsDeeKid",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d5b3f5c7068ff69f0f6d76e3"
+    id: "18jbMG8etanCMt6C5wFRDa",
+    title: "Lotta True Crime",
+    artist: "Penelope Scott",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0234702dd79ebdfb24ffbefb53"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-04": "7AJafblM4SKiMAqcLvNxVv",
+  "2026-12-05": "18jbMG8etanCMt6C5wFRDa",
 };
