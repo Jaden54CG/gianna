@@ -1,7 +1,7 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
-  { date: "2026-12-06", title: ``, audio: "voice/2026-12-06.m4a", body: `press play love` },
+  { date: "2026-12-06", title: ``, audio: "voice/2026-12-06.m4a", body: `❤️` },
 
   { date: "2026-12-05", title: ``, body: `hi baby, im so tired right now and im about to fall asleep, but i really wanted to write this before i did because today gave me so many things to look forward to with you. u finally stopped GATEKEEPING ur fav ice cream broooo i feel like i have unlocked some incredibly important information and now all i can think about is getting ice cream with you when u come here. those little dipping dots and the rolled up ice creams looked SOOOOO GOOD too. i genuinely didnt even know rolled ice cream today and now i need to try it with you. i want us to do everything together. i want my gianna in my arms.
 
