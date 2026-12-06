@@ -1,0 +1,1980 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hellbeat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#0b0412;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;display:block;width:960px;height:600px;touch-action:none;outline:0;user-select:none;-webkit-user-select:none}
+input{display:none}
+#rot{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;background:#0b0412;color:#fff;font-family:'Fredoka','Trebuchet MS',Arial,sans-serif;align-items:center;justify-content:center;text-align:center;padding:24px}
+#rot h1{font-family:'Bungee','Impact',sans-serif;font-weight:400;font-size:30px;margin:14px 0 8px;color:#ff4fd8}
+#rot p{margin:0 auto 18px;max-width:300px;font-size:17px;line-height:1.35;color:#ffd0ea}
+#rot .ph{font-size:76px;display:inline-block;animation:tilt 2.4s ease-in-out infinite}
+#rot button{font:700 16px 'Fredoka',Arial,sans-serif;color:#fff;background:#24103a;border:2px solid #ff4fd8;border-radius:12px;padding:10px 20px}
+@keyframes tilt{0%,15%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+</style></head><body>
+<canvas id="c" width="960" height="600" tabindex="0"></canvas>
+<div id="rot"><div><div class="ph">&#128241;</div><h1>Rotate your phone</h1><p>Hellbeat needs a wide screen. Turn your phone sideways (landscape) so all four lanes fit under your thumbs.</p><button id="rotok">Play anyway</button></div></div>
+
+<script>
+"use strict";
+(function(){
+var W=960,H=600,cv=document.getElementById("c"),g=cv.getContext("2d");
+var DISP="'Bungee','Impact','Arial Black',sans-serif",BODY="'Fredoka','Trebuchet MS',Arial,sans-serif";
+var TAU=Math.PI*2,clamp=function(v,a,b){return v<a?a:v>b?b:v},lerp=function(a,b,t){return a+(b-a)*t};
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(a){a=a>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ================= DATA ================= */
+// Song titles are labels only. The music is original synth (practice tracks) unless you load your own audio.
+var SONGS=[
+  {t:"Happy Day in Hell",bpm:128,key:0,mode:"maj",style:0,p:0,char:6,hue:330,stage:"pentagram",episode:"EP 1 · THE CITY"},
+  {t:"Hell Is Forever",bpm:150,key:2,mode:"min",style:1,p:0,char:3,hue:5,stage:"court",episode:"EP 1 · HEAVEN'S COURT"},
+  {t:"Stayed Gone",bpm:132,key:5,mode:"min",style:1,p:1,char:2,hue:300,stage:"vox",episode:"EP 2 · VOXTECH BROADCAST"},
+  {t:"It Starts With Sorry",bpm:112,key:4,mode:"maj",style:2,p:0,char:6,hue:40,stage:"hotel",episode:"EP 2 · THE HOTEL"},
+  {t:"Respectless",bpm:120,key:3,mode:"min",style:1,p:7,char:5,hue:170,stage:"council",episode:"EP 3 · OVERLORD MEETING"},
+  {t:"Whatever It Takes",bpm:104,key:7,mode:"min",style:2,p:4,char:7,hue:190,stage:"council",episode:"EP 3 · CARMINE TOWER"},
+  {t:"Poison",bpm:96,key:9,mode:"min",style:2,p:9,char:10,hue:260,stage:"club",episode:"EP 4 · THE STUDIO"},
+  {t:"Loser, Baby",bpm:140,key:7,mode:"min",style:0,p:9,char:11,hue:350,stage:"bar",episode:"EP 4 · THE BAR"},
+  {t:"Hell's Greatest Dad",bpm:112,key:2,mode:"min",style:2,p:12,char:2,hue:25,stage:"hotel",episode:"EP 5 · THE HOTEL LOBBY"},
+  {t:"More Than Anything",bpm:100,key:4,mode:"maj",style:2,p:12,char:0,hue:340,stage:"garden",episode:"EP 5 · FATHER & DAUGHTER"},
+  {t:"Welcome to Heaven",bpm:124,key:1,mode:"maj",style:0,p:0,char:13,hue:190,stage:"heaven",episode:"EP 6 · HEAVEN"},
+  {t:"You Didn't Know",bpm:126,key:6,mode:"min",style:1,p:0,char:14,hue:210,stage:"court",episode:"EP 6 · HEAVEN'S COURT"},
+  {t:"Out for Love",bpm:124,key:1,mode:"maj",style:0,p:4,char:8,hue:190,stage:"carmine",episode:"EP 7 · CARMINE TRAINING"},
+  {t:"Ready for This",bpm:136,key:6,mode:"min",style:0,p:0,char:15,hue:20,stage:"cannibal",episode:"EP 7 · CANNIBAL TOWN"},
+  {t:"More Than Anything (Reprise)",bpm:100,key:4,mode:"maj",style:2,p:0,char:4,hue:340,stage:"hotel",episode:"EP 8 · THE HOTEL"},
+  {t:"Finale",bpm:130,key:8,mode:"maj",style:1,p:0,char:2,hue:335,stage:"battle",episode:"EP 8 · THE FINAL BATTLE"}
+,
+  {t:"Hazbin Guarantee (Trust Us)",bpm:128,key:0,mode:"maj",style:0,p:0,char:2,hue:325,stage:"hotel",episode:"S2 E1 · NEW PENTIOUS",cast:["Charlie","Vox","Valentino","Velvette","Vaggie","Baxter","Cherri Bomb","Husk","Niffty","Alastor"],matchup:"Charlie vs Vox"},
+  {t:"Once We Get Up There",bpm:118,key:2,mode:"min",style:1,p:2,char:5,hue:250,stage:"vox",episode:"S2 E1 · NEW PENTIOUS",cast:["Vox","Valentino","Velvette"],matchup:"Vox vs Velvette"},
+  {t:"Like You",bpm:108,key:4,mode:"maj",style:2,p:13,char:6,hue:195,stage:"heaven",episode:"S2 E2 · STORYTELLER",cast:["Emily","Abel","St. Peter","Sir Pentious"],matchup:"Emily vs Sir Pentious"},
+  {t:"Sera's Confession",bpm:92,key:6,mode:"min",style:2,p:14,char:25,hue:220,stage:"court",episode:"S2 E2 · STORYTELLER",cast:["Sera","The Speaker of God"],matchup:"Sera vs The Speaker of God"},
+  {t:"Gravity",bpm:150,key:1,mode:"min",style:1,p:17,char:3,hue:210,stage:"court",episode:"S2 E2 · STORYTELLER",cast:["Lute","Adam"],matchup:"Lute vs Adam"},
+  {t:"Piss (A Love Song)",bpm:116,key:9,mode:"min",style:2,p:16,char:6,hue:335,stage:"airship",episode:"S2 E3 · BEHIND CLOSED DOORS",cast:["Sir Pentious","Cherri Bomb","Angel Dust"],matchup:"Sir Pentious vs Cherri Bomb"},
+  {t:"Speedrun To Redemption",bpm:132,key:4,mode:"maj",style:0,p:0,char:2,hue:325,stage:"vox",episode:"S2 E3 · BEHIND CLOSED DOORS",cast:["Charlie","Angel Dust","Vox","Velvette","Baxter"],matchup:"Charlie vs Vox"},
+  {t:"Don't You Forget",bpm:122,key:7,mode:"min",style:2,p:15,char:1,hue:20,stage:"cannibal",episode:"S2 E4 · IT'S A DEAL",cast:["Rosie","Alastor"],matchup:"Rosie vs Alastor"},
+  {t:"Clean It Up!",bpm:144,key:3,mode:"maj",style:0,p:19,char:0,hue:340,stage:"hotel",episode:"S2 E4 · IT'S A DEAL",cast:["Niffty","Charlie"],matchup:"Niffty vs Charlie"},
+  {t:"Don't You Forget (Reprise)",bpm:128,key:5,mode:"min",style:1,p:2,char:1,hue:285,stage:"vox",episode:"S2 E4 · IT'S A DEAL",cast:["Vox","Alastor","Valentino"],matchup:"Vox vs Alastor"},
+  {t:"Bad With Us",bpm:124,key:2,mode:"min",style:1,p:2,char:26,hue:300,stage:"council",episode:"S2 E5 · SILENCED",cast:["Vox","Zeezi","Zestial","Prick","Hatchet","Maestro","Carmilla","Valentino","Velvette"],matchup:"Vox vs Zeezi"},
+  {t:"VOX POPULI",bpm:138,key:8,mode:"maj",style:1,p:12,char:2,hue:5,stage:"battle",episode:"S2 E5 · SILENCED",cast:["Lucifer","Vox"],matchup:"Lucifer vs Vox"},
+  {t:"VOX DEI",bpm:150,key:8,mode:"min",style:1,p:2,char:15,hue:255,stage:"heaven",episode:"S2 E5 · SILENCED",cast:["Vox","Sera"],matchup:"Vox vs Sera"},
+  {t:"Love In A Bottle",bpm:104,key:7,mode:"min",style:0,p:11,char:30,hue:35,stage:"bar",episode:"S2 E6 · SCREAM RAIN",cast:["Husk","Huskettes"],matchup:"Husk vs Huskettes"},
+  {t:"Losin' Streak",bpm:112,key:9,mode:"min",style:2,p:9,char:11,hue:300,stage:"club",episode:"S2 E6 · SCREAM RAIN",cast:["Angel Dust"],matchup:"Angel Dust vs Husk's Casino"},
+  {t:"Easy",bpm:112,key:4,mode:"maj",style:0,p:4,char:0,hue:335,stage:"hotel",episode:"S2 E6 · SCREAM RAIN",cast:["Vaggie","Charlie"],matchup:"Vaggie vs Charlie"},
+  {t:"Brighter",bpm:132,key:10,mode:"maj",style:1,p:2,char:1,hue:190,stage:"vox",episode:"S2 E7 · WEAPON OF MASS DISTRACTION",cast:["Vox"],matchup:"Vox vs Alastor"},
+  {t:"Live To Live",bpm:100,key:6,mode:"maj",style:2,p:15,char:6,hue:205,stage:"heaven",episode:"S2 E7 · WEAPON OF MASS DISTRACTION",cast:["Sir Pentious","Sera"],matchup:"Sir Pentious vs Sera"},
+  {t:"When I Think About The Future",bpm:126,key:4,mode:"maj",style:0,p:0,char:2,hue:165,stage:"battle",episode:"S2 E7 · WEAPON OF MASS DISTRACTION",cast:["Charlie","Vaggie","Baxter","Cherri Bomb","Emily","Niffty","Husk","Vox","Alastor","Valentino","Velvette","Lucifer","Lute","Abel","Sera"],matchup:"Charlie vs Vox"},
+  {t:"Hear My Hope",bpm:126,key:1,mode:"maj",style:0,p:13,char:17,hue:190,stage:"battle",episode:"S2 E8 · CURTAIN CALL",cast:["Emily","Charlie","Vaggie","Husk","Niffty","Angel Dust","Alastor","Cherri Bomb","Vox","Valentino","Velvette","Baxter","Carmilla","Zestial","Zeezi","Rosie","Sera","Lute","Abel","Prick"],matchup:"Emily vs Lute"}];
+SONGS.forEach(function(s,i){s.slug=s.t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");s.i=i;s.season=s.episode&&s.episode.indexOf("S2 ")===0?2:1});
+var CHARS=[
+ {n:"Charlie",body:"#b91f38",skin:"#fbeee9",hair:"#f4d58f",dark:"#351326",accent:"#f7eee4",kind:"charlie"},
+ {n:"Alastor",body:"#c4142e",skin:"#ecd2b0",hair:"#ee4d6d",dark:"#1b1217",accent:"#d8283c",hand:"#3d383f",kind:"alastor"},
+ {n:"Vox",body:"#1a2f66",skin:"#1d3a86",hair:"#162a5c",dark:"#09152e",accent:"#e63a52",kind:"vox"},
+ {n:"Adam",body:"#f4efe4",skin:"#26222c",hair:"#8a5a3a",dark:"#c9a23c",accent:"#ffd84a",hand:"#26222c",kind:"adam"},
+ {n:"Vaggie",body:"#b02c60",skin:"#b9a9c7",hair:"#f4f1f6",dark:"#302139",accent:"#4b5260",kind:"vaggie"},
+ {n:"Velvette",body:"#1b1b22",skin:"#936a58",hair:"#d0283c",dark:"#2a3a7a",accent:"#f4a2b9",hand:"#f4f4f8",kind:"velvette"},
+ {n:"Sir Pentious",body:"#3a3b42",skin:"#7b7d86",hair:"#1a1a20",dark:"#2a2b30",accent:"#f2d73a",kind:"pentious"},
+ {n:"Carmilla",body:"#1d1721",skin:"#c3bcc7",hair:"#f6f2f4",dark:"#2a1c26",accent:"#e8397f",hand:"#f6f2f4",kind:"carmilla"},
+ {n:"Zestial",body:"#0d0b13",skin:"#5b606a",hair:"#0d0b13",dark:"#07050a",accent:"#a6f03a",kind:"zestial"},
+ {n:"Angel Dust",body:"#f4a0c4",skin:"#fdf9fa",hair:"#fdf9fa",dark:"#312039",accent:"#f48cb9",hand:"#f0509a",kind:"angel"},
+ {n:"Valentino",body:"#d4172f",skin:"#a89cb8",hair:"#f7eef2",dark:"#351128",accent:"#e8b83a",hand:"#17101f",kind:"valentino"},
+ {n:"Husk",body:"#6a5c58",skin:"#6a5c58",hair:"#17101f",dark:"#17131f",accent:"#d8283c",kind:"husk"},
+ {n:"Lucifer",body:"#f1ebe0",skin:"#fbf0e8",hair:"#f4d58f",dark:"#9d1e35",accent:"#d52b3f",hand:"#4e4a58",kind:"lucifer"},
+ {n:"Emily",body:"#c3cbf5",skin:"#aab4c6",hair:"#9aa6ee",dark:"#3a4db5",accent:"#9fdcff",hand:"#9aa0c8",kind:"emily"},
+ {n:"Sera",body:"#a9b1d8",skin:"#a1633f",hair:"#8b90a6",dark:"#3a2a6a",accent:"#dfe4ff",hand:"#a1633f",kind:"sera"},
+ {n:"Rosie",body:"#a04860",skin:"#bcb8c6",hair:"#d9d6e0",dark:"#160d18",accent:"#fff0f4",kind:"rosie"},
+ {n:"Cherri Bomb",body:"#e8506a",skin:"#fbeee9",hair:"#f27d97",dark:"#17101f",accent:"#f6e7a0",kind:"cherri"},
+  {n:"Lute",body:"#8d8f9c",skin:"#eeeaf0",hair:"#f7f5fa",dark:"#5f6170",accent:"#2b2430",hand:"#cfc9d8",kind:"lute"},
+ {n:"Susan",body:"#7a1f33",skin:"#d8c7c9",hair:"#bdb29a",dark:"#24121a",accent:"#e8dcd0",kind:"susan"},
+ {n:"Niffty",body:"#e0506e",skin:"#fbf5f0",hair:"#e4506c",dark:"#17101f",accent:"#f6e27a",hand:"#17101f",kind:"niffty"},
+ {n:"Mimzy",body:"#b83a62",skin:"#d9c8e6",hair:"#efe9e0",dark:"#3b201b",accent:"#f3e6a0",hand:"#8e2748",kind:"mimzy"},
+ {n:"St. Peter",body:"#92d0f4",skin:"#f6e4d6",hair:"#f1dc9a",dark:"#3b4160",accent:"#f8e7a8",hand:"#f6e4d6",kind:"stpeter"},
+ {n:"Cannibal",body:"#6b4a3a",skin:"#cfc3c8",hair:"#3b171d",dark:"#241018",accent:"#e8c28e",kind:"cannibal"},
+  {n:"Baxter",body:"#7d968e",skin:"#8fa9b8",hair:"#26379a",dark:"#586f68",accent:"#3c4249",hand:"#242130",kind:"baxter"},
+  {n:"Abel",body:"#f6ecc0",skin:"#f9e4d4",hair:"#f1dc9a",dark:"#dccd90",accent:"#e8b93a",hand:"#2a2530",kind:"abel"},
+  {n:"The Speaker of God",body:"#f7dc8a",skin:"#fff8d8",hair:"#f9e49a",dark:"#e8c260",accent:"#e08a3a",hand:"#fff8d8",kind:"speaker"},
+  {n:"Zeezi",body:"#f2b8c8",skin:"#f2b8c8",hair:"#4dff6a",dark:"#e3829f",accent:"#4dff6a",hand:"#f2b8c8",kind:"zeezi"},
+  {n:"Prick",body:"#4fa845",skin:"#f4f1e4",hair:"#7a5232",dark:"#2d6e2e",accent:"#9a9aa8",hand:"#17141c",kind:"prick"},
+  {n:"Hatchet",body:"#f1eeea",skin:"#f1eeea",hair:"#d6303a",dark:"#d4d0d6",accent:"#1c1a22",hand:"#f1eeea",kind:"hatchet"},
+  {n:"Maestro",body:"#2fb7a8",skin:"#b4b6c0",hair:"#5fe0cf",dark:"#1c2a3a",accent:"#2fb7a8",hand:"#5fe0cf",kind:"maestro"},
+  {n:"Huskettes",body:"#d8283c",skin:"#f6efe8",hair:"#2a1c24",dark:"#17101f",accent:"#e8b84a",kind:"huskettes"},
+  {n:"Sinner Crowd",body:"#4b3154",skin:"#c6a8b7",hair:"#2a1c31",dark:"#160d1b",accent:"#d78eea",kind:"sinnercrowd"}
+];
+var LANE={col:["#ff4fd8","#38d9ff","#7dff5a","#ff6a3d"],names:["←","↓","↑","→"]};
+var DIFFS=["Easy","Normal","Hard"];
+var RANKS=[["S",.95,"#ffd84a"],["A",.88,"#7dff5a"],["B",.75,"#38d9ff"],["C",.6,"#ff9a3d"],["D",0,"#ff4f6a"]];
+var JUDGE=[{n:"SICK!!",ms:45,sc:350,w:1,h:.045,c:"#7ee7ff"},{n:"Good",ms:90,sc:200,w:.75,h:.025,c:"#7dff5a"},{n:"Bad",ms:135,sc:100,w:.4,h:0,c:"#ffb23d"},{n:"Shit",ms:170,sc:50,w:.2,h:-.03,c:"#ff4f6a"}];
+
+/* ================= WHO SINGS WHEN =================
+   Timestamps (minutes:seconds-minutes:seconds) for every singer in each song. Edit them here if a line is off.
+   - Overlapping times are duets/ensembles: everyone listed there is singing, so you get those notes if you are one of them.
+   - All listed character names are resolved against the game's CHARS table; ensemble names remain non-playable but still count as "someone else is singing".
+   - You can only play as a singer with at least 12% of the song (or one listed in FORCE). Everyone else shows up as the opponent during their lines. */
+var SING_RAW={
+ "Happy Day in Hell":[
+  ["Charlie","0:00-0:04,0:08-0:12,0:15-0:20,0:23-0:35,0:37-0:54,0:56-1:16,1:20-1:24,1:29-1:52,1:55.6-2:14,2:14-2:31,2:38-2:57.7"],
+  ["Vaggie","0:04-0:08,0:12-0:15,0:20-0:23,0:32-0:35,1:16-1:20,1:24-1:29"],
+  ["Angel Dust","0:32-0:35"],
+  ["Hotel Cast","0:54-1:10,2:14-2:31"]
+ ],
+ "Hell Is Forever":[
+  ["Charlie","0:00-0:34.3,1:32-1:39,2:08-2:21.5"],
+  ["Adam","0:34.3-1:32,1:39-2:08"],
+  ["Hotel Cast","1:32-1:39"]
+ ],
+ "Stayed Gone":[
+  ["Vox","0:00-0:04,0:07-0:10,0:13-0:16,0:18-0:48,0:52-1:27,1:36-1:48,2:16-2:31"],
+  ["Valentino","0:04-0:07,0:10-0:13,0:16-0:18,0:47-0:52"],
+  ["Alastor","1:27-1:36,1:48-2:16,2:31-2:57.8"]
+ ],
+ "It Starts With Sorry":[
+  ["Charlie","0:00-0:24,0:38-0:42,0:45-0:49,0:52-1:06,1:10-1:15,1:15-1:30"],
+  ["Sir Pentious","0:24-0:30,0:49-0:52,1:06-1:10,1:15-1:30"],
+  ["Angel Dust","0:30-0:38,0:42-0:45"],
+  ["Vaggie","0:30-0:38,0:42-0:45"]
+ ],
+ "Respectless":[
+  ["Carmilla","0:00-0:19,0:57-1:06,1:30-1:36"],
+  ["Velvette","0:19-0:57,1:06-1:30"],
+  ["Zestial","1:00-1:06"]
+ ],
+ "Whatever It Takes":[
+  ["Zestial","0:00-0:22"],
+  ["Carmilla","0:24.4-1:28,2:09-2:42,2:51-2:54.6"],
+  ["Vaggie","1:28-2:09,2:21-2:42,2:51-2:54.6"]
+ ],
+ "Poison":[
+  ["Angel Dust","0:00-2:08"],
+  ["Valentino","0:00-0:19,0:42-0:55,1:35-1:49"]
+ ],
+ "Loser, Baby":[
+  ["Husk","0:00-0:39,0:49-1:13,1:27-1:45.2,1:54-2:18.8,2:40-2:55"],
+  ["Angel Dust","0:39-0:49,1:13-1:27,1:45.2-1:54,2:18.8-2:40"]
+ ],
+ "Hell's Greatest Dad":[
+  ["Lucifer","0:00-0:15,0:18-0:34,0:43-0:55,1:00-1:18,1:27-1:30,1:43-1:47,2:09-2:13"],
+  ["Charlie","0:15-0:18,0:34-0:43,0:58-1:00"],
+  ["Alastor","0:43-0:55,1:00-1:18,1:20-1:27,1:30-1:43"],
+  ["Niffty","0:55-0:58"],
+  ["Mimzy","1:43-2:09"]
+ ],
+ "More Than Anything":[
+  ["Charlie","0:00-0:15,0:59-1:12,1:38-2:05.7,2:54-3:13"],
+  ["Lucifer","0:15-0:59,1:12-1:38,2:05.7-2:54"]
+ ],
+ "Welcome to Heaven":[
+  ["St. Peter","0:00-0:36,0:52-1:01"],
+  ["Emily","0:36-0:44,0:47-0:52"],
+  ["Sera","0:44-0:52"]
+ ],
+ "You Didn't Know":[
+  ["Emily","0:00-0:27,0:47-0:53,1:23-1:32,1:38-2:07,2:07-2:24"],
+  ["Sera","0:20-0:27,0:30-0:32,0:47-0:53,1:32-1:38"],
+  ["Charlie","0:27-0:30,0:32-0:47,2:07-2:24,2:34-2:39.3"],
+  ["Vaggie","0:30-0:32,2:32-2:34,2:58-3:00"],
+  ["Lute","0:53-1:09,1:35-1:38,2:29.6-2:32"],
+  ["Adam","1:09-1:23,1:38-1:39,2:24-2:29.6,2:39.3-3:00.2"]
+ ],
+ "Out for Love":[
+  ["Carmilla","0:04-0:24,0:24.2-0:40,0:42-1:01,1:04-1:25"]
+ ],
+ "Ready for This":[
+  ["Charlie","0:00-0:18,0:22-0:41,0:41-0:57,1:21-1:47,2:09-2:35,3:00-3:22.6"],
+  ["Rosie","0:57-1:21,1:47-2:09,2:35-3:00"],
+  ["Alastor","2:35-3:00"],
+  ["Niffty","0:55-1:20,2:00-2:35,3:00-3:22.6"],
+  ["Sir Pentious","0:55-1:20,2:00-2:35,3:00-3:22.6"],
+  ["Angel Dust","0:55-1:20,2:00-2:35,3:00-3:22.6"],
+  ["Cannibal","0:55-1:20,2:00-2:35,3:00-3:22.6"]
+ ],
+ "More Than Anything (Reprise)":[
+  ["Vaggie","0:00-0:28.5,0:43-0:54.3"],
+  ["Charlie","0:28.5-0:43,0:49-0:54.3"]
+ ],
+ "Finale":[
+  ["Charlie","0:00-0:35.1,1:44-2:01,3:13-3:50"],
+  ["Lucifer","0:35.1-1:19,3:13-3:50"],
+  ["Vaggie","1:19-1:44,1:44-2:01,3:13-3:50"],
+  ["Angel Dust","1:19-1:44,1:44-2:01,3:13-3:50"],
+  ["Husk","1:19-1:44,1:44-2:01,3:13-3:50"],
+  ["Niffty","1:19-1:44,1:44-2:01,3:13-3:50"],
+  ["Cherri Bomb","1:19-1:44,1:44-2:01,3:13-3:50"],
+  ["Vox","2:01-2:24"],
+  ["Valentino","2:01-2:24"],
+  ["Alastor","2:24-3:13,3:13-3:50"]
+ ],
+ "Hazbin Guarantee (Trust Us)":[
+  ["Charlie","0:05.9-0:31,0:34-0:57,0:57-1:03,1:03-1:14,1:14-1:33,2:52-3:14,3:18-3:23"],
+  ["Angel Dust","0:22-0:25,0:37-0:39,0:39-0:41"],
+  ["Alastor","0:31-0:33"],
+  ["Vaggie","0:31-0:33,0:39-0:41"],
+  ["Husk","0:33-0:34,0:57-0:58,1:08-1:10"],
+  ["Cherri Bomb","0:33-0:34,0:39-0:41"],
+  ["Niffty","0:34-0:37"],
+  ["Baxter","0:53-0:57,0:58-1:00"],
+  ["Vox","1:34-1:52,2:17-2:52,3:14-3:23"],
+  ["Velvette","1:52-1:58,2:04-2:18,2:52-3:18"],
+  ["Valentino","1:54-2:04,2:41-2:52"],
+  ["Hotel Cast","1:14-1:33,2:08-2:18,2:52-3:14"]
+ ],
+ "Once We Get Up There":[
+  ["Vox","0:00-0:53,0:54-0:57,0:58-1:05,1:09-1:43,1:46-1:49,1:49-1:56"],
+  ["Valentino","0:53-0:54,1:00-1:02,1:05-1:09,1:43-1:46,1:49-1:56"],
+  ["Velvette","0:57-0:58,1:02-1:05,1:09-1:43,1:46-1:49,1:49-1:56"]
+ ],
+ "Like You":[
+  ["Emily","0:04-0:41,0:45.2-0:53,0:54-0:56,1:13.5-1:38,1:41-1:57.4"],
+  ["St. Peter","0:41-0:45.2,0:49-0:54,1:37-1:41,1:41-1:55"],
+  ["Abel","0:41-0:45.2,0:49-0:54,0:53-0:56,1:37-1:41,1:41-1:55"],
+  ["Sir Pentious","0:45-0:47,0:54-1:07.9,1:07.9-1:13.5,1:33-1:41,1:55-1:57.4"]
+ ],
+ "Sera's Confession":[
+  ["Sera","0:11.8-0:35,0:52-0:58,0:58-1:14,1:26-1:31,1:36-1:56.3"],
+  ["The Speaker of God","0:35-0:52,1:14-1:26,1:31-1:36,1:40-1:56.3"]
+ ],
+ "Gravity":[
+  ["Lute","0:06-0:57,0:57-1:47.9"],
+  ["Adam","0:13-0:17,0:21-0:23,1:23-1:25,1:45-1:47.9"],
+  ["Hotel Cast","0:06-0:17,0:21-0:25,1:23-1:25,1:45-1:47.9"]
+ ],
+ "Piss (A Love Song)":[
+  ["Sir Pentious","0:05-0:44,1:09-1:13,1:26-1:31,1:31-1:45,1:50-1:55,1:51-1:54,1:58-2:25.5"],
+  ["Cherri Bomb","0:44-1:09,1:12-1:26,1:45-1:51,1:54-2:25.5"],
+  ["Sir Pentious","0:05-0:44,1:09-1:13,1:26-1:31,1:31-1:45,1:50-1:55,1:51-1:54,1:58-2:25.5"],
+  ["Hotel Cast","1:13-1:15,1:18-1:20"]
+ ],
+ "Speedrun To Redemption":[
+  ["Charlie","0:00-0:44,0:55-1:09,1:10-1:29"],
+  ["Angel Dust","0:08-0:12,0:20-0:24,0:46-0:50,0:55-0:58,1:05-1:09"],
+  ["Vox","0:55-0:58,1:05-1:09"],
+  ["Velvette","0:55-0:58,1:05-1:09"],
+  ["Baxter","0:55-0:58,1:05-1:09"]
+ ],
+ "Don't You Forget":[
+  ["Rosie","0:00-0:40,0:46-1:01,1:04-1:33.9"],
+  ["Alastor","0:40-0:46,0:57-1:04,1:01-1:33.9"]
+ ],
+ "Clean It Up!":[
+  ["Niffty","0:02.1-0:29,0:33-0:44,0:44-1:04.4"],
+  ["Charlie","0:29-0:33,0:36-0:44,0:50-1:04.4"]
+ ],
+ "Don't You Forget (Reprise)":[
+  ["Vox","0:00-1:08,1:09-1:10,1:12-1:14,1:16-1:20,1:23-1:43"],
+  ["Alastor","1:08-1:09,1:10-1:12,1:14-1:16,1:20-1:23"],
+  ["Valentino","1:43-1:47"]
+ ],
+ "Bad With Us":[
+  ["Zeezi","0:03.4-0:09,0:22-0:35,1:00-1:01,1:42-1:44"],
+  ["Prick","0:15-0:22"],
+  ["Hatchet","0:19-0:22"],
+  ["Maestro","0:09-0:13,1:16-1:23"],
+  ["Vox","0:35-1:42,1:44-1:50"],
+  ["Zestial","1:23-1:31"],
+  ["Carmilla","1:31-1:35"],
+  ["Valentino","0:53-1:00,1:42-1:50"],
+  ["Velvette","0:53-1:00,1:42-1:50"],
+  ["Hotel Cast","0:03.4-0:35,1:42-1:52"]
+ ],
+ "VOX POPULI":[
+  ["Lucifer","0:07-0:32,0:32-0:54,0:54-1:09,1:09-1:33,1:33-1:47,1:47-2:18,2:18-2:40,2:40-3:40.2"],
+  ["Vox","0:54-1:09,1:47-2:18,2:40-3:40.2"]
+ ],
+ "VOX DEI":[
+  ["Vox","0:00-1:09.6"],
+  ["Hotel Cast","0:41-0:58"]
+ ],
+ "Love In A Bottle":[
+  ["Husk","0:00-2:00.8"],
+  ["Huskettes","1:17-1:32,1:36-1:55"]
+ ],
+ "Losin' Streak":[
+  ["Angel Dust","0:00.1-1:43"]
+ ],
+ "Easy":[
+  ["Vaggie","0:00.5-0:34,0:37-0:51,0:59-1:07,1:09-1:46"],
+  ["Charlie","0:34-0:37,0:42-0:51,1:03-1:09,1:07-1:46"]
+ ],
+ "Brighter":[
+  ["Vox","0:00-0:55,0:55-2:11,2:11-2:31.4"],
+  ["Hotel Cast","0:44-0:55,1:40-1:53,2:11-2:31.4"]
+ ],
+ "Live To Live":[
+  ["Sir Pentious","0:00-0:55,1:13.5-1:35.8,1:55-2:03.8"],
+  ["Sera","0:55-1:13.5,1:35.8-2:03.8"]
+ ],
+ "When I Think About The Future":[
+  ["Charlie","0:00-0:22,0:26-0:43,1:23-1:34,2:04-2:14,2:33-3:15.7"],
+  ["Vaggie","0:08-0:22,1:14-1:23"],
+  ["Baxter","0:22-0:28,0:37-0:43"],
+  ["Cherri Bomb","0:28-0:30"],
+  ["Emily","0:30-0:38,0:38-0:43"],
+  ["Niffty","0:30-0:38"],
+  ["Husk","0:37-0:43"],
+  ["Vox","0:43-1:14,1:34-1:55"],
+  ["Valentino","1:14-1:30"],
+  ["Velvette","1:34-1:55"],
+  ["Lucifer","1:55-2:04"],
+  ["Lute","2:04-2:33"],
+  ["Abel","2:04-2:33"],
+  ["Sera","2:33-3:15.7"]
+ ],
+ "Hear My Hope":[
+  ["Emily","0:00-0:40,0:00-1:39,3:19-3:44,4:13-5:04.9"],
+  ["Charlie","0:13-0:40,0:40-1:39,2:01-2:47.9,2:55.3-3:19,3:19-3:44,4:13-5:04.9"],
+  ["Husk","0:27-0:53,0:53-1:06,2:55.3-3:08,3:19-3:44"],
+  ["Niffty","0:53-1:19,2:55.3-3:08,3:19-3:44"],
+  ["Vaggie","1:06-1:39,2:01-2:47.9,2:55.3-3:19,3:19-3:44"],
+  ["Angel Dust","1:19-1:39,2:55.3-3:19,3:19-3:44"],
+  ["Cherri Bomb","1:19-1:39,2:55.3-3:19,3:19-3:44"],
+  ["Baxter","1:19-1:39,2:55.3-3:19,3:19-3:44"],
+  ["Lute","1:39-1:44,1:49-1:55,1:55-2:01"],
+  ["Abel","1:42-1:49,1:52-1:56,2:01-2:35"],
+  ["Carmilla","2:55.3-3:19"],
+  ["Zestial","2:55.3-3:19"],
+  ["Rosie","3:44-4:13"],
+  ["Alastor","3:49-4:13"],
+  ["Velvette","4:24-5:04.9"],
+  ["Vox","4:24-5:04.9"],
+  ["Valentino","4:24-5:04.9"],
+  ["Zeezi","3:19-3:44"],
+  ["Maestro","3:19-3:44"],
+  ["Prick","3:19-3:44"]
+ ]
+};
+var FORCE={"Ready for This":["Alastor"]},DEFAULT_P={"Welcome to Heaven":"St. Peter","Out for Love":"Carmilla","You Didn't Know":"Emily"},DEFAULT_OPP={"Out for Love":"Vaggie"},ELIG_MIN=.12;
+// Names in SING_RAW that differ from the sprite names. Exact names are matched first, then these, then a loose "contains" match.
+var ALIAS={"cannibals":"Cannibal","hotel cast":"Hotel Cast","pentious":"Sir Pentious","peter":"St. Peter"};
+// Group sprites: shown while the group sings, but never offered as a playable character or as the default opponent.
+var ENSEMBLE=["Cannibal","Hotel Cast"];
+var NEAR=0.5;   // a note this close (seconds) to a listed line, but outside it, still belongs to that line's singer
+var SING={};
+(function(){
+ function ts(x){var m=x.trim().split(":");return(+m[0])*60+(+m[1])}
+ SONGS.forEach(function(song){
+  var raw=SING_RAW[song.t];if(!raw)return;var seg=[],tot={},sum=0;
+  raw.forEach(function(e){var c=ci(e[0]);e[1].split(",").forEach(function(r){var ab=r.split("-"),a=ts(ab[0]),b=ts(ab[1]);seg.push([a,b,c]);if(c>=0){tot[c]=(tot[c]||0)+(b-a);sum+=b-a}})});
+  seg.sort(function(a,b){return a[0]-b[0]});
+  var rank=Object.keys(tot).map(Number).sort(function(a,b){return tot[b]-tot[a]});
+  var elig=rank.filter(function(c){if(ENSEMBLE.indexOf(CHARS[c].n)>=0)return false;return tot[c]/sum>=ELIG_MIN||(FORCE[song.t]||[]).some(function(n){return ci(n)===c})});
+  var runs=[];Object.keys(tot).concat(seg.filter(function(z){return z[2]<0}).length?['-1']:[]).forEach(function(k){var c=+k,ss=seg.filter(function(z){return z[2]===c}).sort(function(a,b){return a[0]-b[0]}),cur=null;ss.forEach(function(z){if(cur&&z[0]-cur[1]<=1.0){cur[1]=Math.max(cur[1],z[1])}else{if(cur)runs.push(cur);cur=[z[0],z[1],c]}});if(cur)runs.push(cur)});
+  SING[song.slug]={seg:seg,tot:tot,sum:sum,rank:rank,elig:elig,runs:runs};
+ });
+})();
+function ci(name){
+ var n=name.toLowerCase().trim(),i;
+ for(i=0;i<CHARS.length;i++)if(CHARS[i].n.toLowerCase()===n)return i;
+ if(ALIAS[n]!=null){var al=ALIAS[n].toLowerCase();for(i=0;i<CHARS.length;i++)if(CHARS[i].n.toLowerCase()===al)return i}
+ for(i=0;i<CHARS.length;i++)if(CHARS[i].n.toLowerCase().indexOf(n)>=0)return i;
+ return -1
+}
+function singShare(slug,c){var d=SING[slug];return d&&d.sum?(d.tot[c]||0)/d.sum:0}
+/* ---- who is singing at time t ----
+   Exact: a listed line contains t (start inclusive, end exclusive, no padding), so a hand-off from A to B switches on the listed second.
+   Otherwise the nearest listed line within NEAR seconds owns it (vocal tails, ad-libs, timestamps that are a hair early/late).
+   Further than that it is a break with no singer (null). */
+function ownersAt(d,t){
+ var ex=null,bd=1e9,bn=null,i,sg,dist;
+ for(i=0;i<d.seg.length;i++){
+  sg=d.seg[i];
+  if(t>=sg[0]&&t<sg[1]){ex=ex||[];if(ex.indexOf(sg[2])<0)ex.push(sg[2])}
+  else{dist=t<sg[0]?sg[0]-t:t-sg[1];
+   if(dist<bd-1e-6){bd=dist;bn=[sg[2]]}else if(Math.abs(dist-bd)<=1e-6&&bn&&bn.indexOf(sg[2])<0)bn.push(sg[2])}
+ }
+ if(ex)return{c:ex,exact:true};
+ return bn&&bd<=NEAR?{c:bn,exact:false}:null
+}
+/* Per-song nudge (seconds, saved): if your audio runs a little ahead/behind the timestamps, shift every singer cue by this much.
+   Positive = the singers' lines happen LATER in your audio than the timestamps say. */
+var SYNC=store.get("hb-sync",{});
+function syncOf(slug){return SYNC[slug]||0}
+function nudgeSync(song,dt){SYNC[song.slug]=Math.round(((SYNC[song.slug]||0)+dt)*100)/100;if(Math.abs(SYNC[song.slug])<.001)delete SYNC[song.slug];store.set("hb-sync",SYNC)}
+// k = cue-clock scale: 1 for real audio. The built-in synth practice track is much shorter than the real song, so its clock is stretched to cover every listed line.
+function cueTime(song,t,k){return (t-syncOf(song.slug))*(k||1)}
+function synthK(song){var d=SING[song.slug];if(!d||!d.seg.length)return 1;var mx=0;d.seg.forEach(function(s){if(s[1]>mx)mx=s[1]});return mx/(34*16*60/song.bpm/4)}
+// Every note goes to whoever is singing at that moment. If YOUR character is one of them, you hit it. Otherwise it's the opponent's line.
+function applyCues(song,notes,k){
+ var d=SING[song.slug];if(!d||!d.seg.length)return notes;var pl=song.p||0;
+ for(var qi=notes.length-1;qi>=0;qi--){var o=ownersAt(d,cueTime(song,notes[qi].t,k));if(!o){notes.splice(qi,1);continue}
+  if(o.c.indexOf(pl)>=0){notes[qi].side=1;continue}
+  var ct=cueTime(song,notes[qi].t,k);if(!o.c.some(function(c){return arrowsFor(song,d,c,ct)})){notes.splice(qi,1);continue}   // only background singers here: no arrows
+  notes[qi].side=0}
+ return notes
+}
+// Only the player, the main opponent and anyone with a real share of the song get arrows. Everyone else (ad-libs, spoken lines, one-off cameos, the Hotel Cast and Cannibals) is a "background singer": animated on stage, never given arrows.
+var CAMEO_MAX=6;   // a line shorter than this (seconds) from a minor singer is a cameo: animated, no arrows
+function hasArrows(song,c){var d=SING[song.slug];return c===(song.p||0)||(!!d&&d.elig.indexOf(c)>=0)||c===pickOpp(song)}
+function runLen(d,c,t){var best=0;(d.runs||[]).forEach(function(r){if(r[2]===c&&t>=r[0]-NEAR&&t<r[1]+NEAR)best=Math.max(best,r[1]-r[0])});return best}
+function arrowsFor(song,d,c,t){return hasArrows(song,c)||runLen(d,c,t)>=CAMEO_MAX}
+function pickOpp(song){
+ var d=SING[song.slug],pl=song.p||0,i;if(!d)return song.char;
+ for(i=0;i<d.rank.length;i++)if(d.rank[i]!==pl&&ENSEMBLE.indexOf(CHARS[d.rank[i]].n)<0)return d.rank[i];
+ for(i=0;i<d.rank.length;i++)if(d.rank[i]!==pl)return d.rank[i];
+ var f=DEFAULT_OPP[song.t];if(f!=null&&ci(f)>=0&&ci(f)!==pl)return ci(f);return song.char===pl?(pl+1)%CHARS.length:song.char
+}
+var asPick=store.get("hb-as",{});
+function setPlayer(song,c){song.p=c;song.char=pickOpp(song);delete song.baseChar}
+function swapPlayer(song){
+ var d=SING[song.slug];if(!d||d.elig.length<2)return false;
+ var i=d.elig.indexOf(song.p);var next=d.elig[(i+1)%d.elig.length];if(next===song.p)return false;
+ setPlayer(song,next);asPick[song.slug]=next;store.set("hb-as",asPick);return true
+}
+SONGS.forEach(function(song){
+ var d=SING[song.slug];if(!d)return;var want=DEFAULT_P[song.t]!=null?ci(DEFAULT_P[song.t]):song.p||0;
+ var pk=asPick[song.slug];if(pk!=null&&d.elig.indexOf(pk)>=0)want=pk;
+ if(d.elig.indexOf(want)<0)want=d.elig[0]!=null?d.elig[0]:want;
+ setPlayer(song,want);
+});
+function restoreChars(){SONGS.forEach(function(sg){if(sg.baseChar!=null){sg.char=sg.baseChar;delete sg.baseChar}})}
+// If the recording doesn't give your character enough lines, switch to whoever has the most so the chart is never empty.
+function ensurePlayable(song,notes,k){
+ var d=SING[song.slug];if(!d)return;applyCues(song,notes,k);
+ var cnt=function(){return notes.filter(function(n){return n.side===1}).length};
+ if(cnt()>=10){song.baseChar=song.char;return}
+ var orig=song.p,bestC=orig,bestN=cnt();
+ d.elig.forEach(function(c){song.p=c;applyCues(song,notes,k);var q=cnt();if(q>bestN){bestN=q;bestC=c}});
+ song.p=bestC;applyCues(song,notes,k);song.char=pickOpp(song);song.baseChar=song.char;
+ if(bestC!==orig)status=CHARS[orig].n+" has too few lines in this recording, so you're playing as "+CHARS[bestC].n+"."
+}
+// Is the player's character supposed to be singing right now?
+function playerTurn(){
+ var d=SING[G.song.slug];if(!d)return true;var o=ownersAt(d,cueTime(G.song,G.songT,G.cueK));
+ return !!o&&o.c.indexOf(G.song.p||0)>=0
+}
+// Keep the opponent sprite on whoever is actually singing. Only switches on an exact listed line, and stays put during breaks.
+function trackBackup(dt){
+ var d=SING[G.song.slug],o=d&&ownersAt(d,cueTime(G.song,G.songT,G.cueK)),pl=G.song.p||0,act={},cam=G.cam=G.cam||{},ord=G.camOrder=G.camOrder||[];
+ if(o&&o.exact)o.c.forEach(function(c){if(c>=0&&c!==pl&&c!==G.song.char){act[c]=1;if(!cam[c]){cam[c]={a:0};}if(ord.indexOf(c)<0)ord.push(c)}});
+ for(var k in cam){var c=cam[k];c.a+=((act[k]?1:0)-c.a)*Math.min(1,dt*9);if(!act[k]&&c.a<.02){delete cam[k];ord.splice(ord.indexOf(+k),1)}}
+}
+function trackSinger(){
+ var d=SING[G.song.slug];if(!d)return;var o=ownersAt(d,cueTime(G.song,G.songT,G.cueK)),pl=G.song.p||0;
+ if(!o||o.c.indexOf(pl)>=0)return;
+ for(var i=0;i<d.rank.length;i++){if(d.rank[i]!==pl&&o.c.indexOf(d.rank[i])>=0&&arrowsFor(G.song,d,d.rank[i],cueTime(G.song,G.songT,G.cueK))){G.song.char=d.rank[i];return}}
+}
+
+/* ================= OPTIONAL IMAGE SPRITES =================
+   Drop a transparent PNG named after the character's kind into a "sprites" folder (sprites/odin.png, sprites/lute.png, ...)
+   and it replaces the built-in pixel sprite for that character. Missing file = the built-in sprite is used. */
+var SPRITE_IMG={};
+function spriteImg(kind){
+ var e=SPRITE_IMG[kind];
+ if(!e){e=SPRITE_IMG[kind]={img:new Image(),ok:false};e.img.onload=function(){e.ok=e.img.naturalWidth>0};e.img.onerror=function(){e.ok=false};e.img.src="sprites/"+kind+".png"}
+ return e.ok?e.img:null
+}
+
+/* ================= AUDIO ================= */
+var ac=null,master=null,noiseBuf=null,muted=store.get("hh-mute",false),fake=false,fakeT=0;
+function initAudio(){
+ if(ac){if(ac.state!=="running"&&!(scene==="play"&&G&&G.paused)){try{ac.resume()}catch(e){}}return}
+ try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);
+  var n=ac.sampleRate*1,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b}catch(e){ac=null}
+ if(ac&&ac.state==="suspended")ac.resume()
+}
+function setMute(m){muted=m;store.set("hh-mute",m);if(master)master.gain.value=m?0:.8}
+function mf(m){return 440*Math.pow(2,(m-69)/12)}
+function tone(f,t,d,type,v,dest,slide){
+ if(!ac||fake)return;var o=ac.createOscillator(),gn=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t+d);
+ gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(gn);gn.connect(dest||master);o.start(t);o.stop(t+d+.05)
+}
+function noise(t,d,v,hp,lp){
+ if(!ac||fake)return;var s=ac.createBufferSource(),gn=ac.createGain(),f=ac.createBiquadFilter();s.buffer=noiseBuf;f.type=hp?"highpass":"lowpass";f.frequency.value=hp||lp||2000;
+ gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(gn);gn.connect(master);s.start(t);s.stop(t+d+.02)
+}
+function kick(t,v){tone(150,t,.18,"sine",v||.9,null,40)}
+function snare(t,v){noise(t,.14,v||.4,1500);tone(210,t,.08,"triangle",.25,null,120)}
+function hat(t,v){noise(t,.04,v||.12,7000)}
+function clap(t){noise(t,.12,.35,1200);noise(t+.012,.1,.25,1800)}
+function sfxMiss(){if(ac&&!fake)tone(120,ac.currentTime,.18,"sawtooth",.18,null,60)}
+function sfxTick(){if(ac&&!fake)tone(1200,ac.currentTime,.05,"square",.08)}
+function sfxCount(n){if(ac&&!fake)tone(n?520:880,ac.currentTime,.14,"triangle",.3)}
+function sfxWin(){if(!ac||fake)return;[0,4,7,12].forEach(function(s,i){tone(mf(72+s),ac.currentTime+i*.12,.3,"triangle",.25)})}
+function sfxLose(){if(!ac||fake)return;[0,-3,-7,-12].forEach(function(s,i){tone(mf(64+s),ac.currentTime+i*.22,.4,"sawtooth",.18)})}
+function T(){return fake?fakeT:(ac?ac.currentTime:performance.now()/1000)}
+
+/* ================= CHARTING ================= */
+var MIN=[0,3,7,12],MAJ=[0,4,7,12],SCALE_MIN=[0,2,3,5,7,8,10],SCALE_MAJ=[0,2,4,5,7,9,11],PROG=[0,5,2,6];
+function chordRoot(song,bar){var sc=song.mode==="min"?SCALE_MIN:SCALE_MAJ;var p=PROG[bar%4];if(song.mode==="maj")p=[0,4,5,3][bar%4];return sc[p]}
+function genChart(song,diff){
+ var r=rng(hash(song.slug)+diff*7919),sd=60/song.bpm/4,notes=[],last=-1,busy=[0,0,0,0];
+ var pOn=[.75,.85,.92][diff],pEi=[.22,.5,.7][diff],pSi=[0,.1,.34][diff],pHold=[.05,.09,.13][diff],pChord=[0,.04,.14][diff];
+ var BARS=34;
+ for(var bar=2;bar<BARS-1;bar++){
+  var side=(((bar-2)>>1)%2===0)?0:1;
+  for(var st=0;st<16;st++){
+   var s=bar*16+st,cls=st%4===0?pOn:(st%4===2?pEi:pSi);
+   if(r()>cls*(st===0?1:.95))continue;
+   var lane=Math.floor(r()*4);if(lane===last&&r()<(diff===0?.9:.5))lane=(lane+1+Math.floor(r()*3))%4;
+   if(busy[lane]>s)continue;
+   var n={t:s*sd,lane:lane,side:side,len:0,step:s,bar:bar};
+   if(st%4===0&&r()<pHold&&s+5<BARS*16){n.len=(2+Math.floor(r()*3))*sd*(diff===2?1:2);busy[lane]=s+Math.ceil(n.len/sd)+1}
+   notes.push(n);last=lane;
+   if(side===1&&r()<pChord&&st%4===0){var l2=(lane+2)%4;if(busy[l2]<=s)notes.push({t:s*sd,lane:l2,side:1,len:0,step:s,bar:bar})}
+  }
+ }
+ return notes
+}
+// Auto-chart from decoded audio: band-split spectral flux
+function chartAudio(buf,diff){
+ var d=buf.getChannelData(0),sr=buf.sampleRate,hop=Math.floor(sr*.0116),n=Math.floor(d.length/hop);
+ var lp1=0,lp2=0,E=[[],[],[]],a1=Math.exp(-TAU*200/sr),a2=Math.exp(-TAU*2500/sr);
+ var e=[0,0,0];
+ for(var i=0;i<n;i++){e=[0,0,0];for(var k=0;k<hop;k+=2){var x=d[i*hop+k];lp1=a1*lp1+(1-a1)*x;lp2=a2*lp2+(1-a2)*x;var lo=lp1,mi=lp2-lp1,hi=x-lp2;e[0]+=lo*lo;e[1]+=mi*mi;e[2]+=hi*hi}
+  for(var b=0;b<3;b++)E[b].push(Math.sqrt(e[b]/(hop/2)))}
+ var fl=[],i2;for(i2=0;i2<n;i2++){var f=0;for(var b2=0;b2<3;b2++){var df=E[b2][i2]-(i2?E[b2][i2-1]:0);if(df>0)f+=df*[1.4,1.8,1.0][b2]}fl.push(f)}
+ var mingap=[.28,.2,.13][diff],th=[1.6,1.3,1.05][diff],notes=[],lastT=-9,lastLane=0,r=rng(n*31+diff),W2=Math.round(.5/ (hop/sr));
+ for(i2=2;i2<n-2;i2++){
+  if(fl[i2]<fl[i2-1]||fl[i2]<fl[i2+1])continue;
+  var m=0,c=0;for(var j=Math.max(0,i2-W2);j<Math.min(n,i2+W2);j++){m+=fl[j];c++}m/=c;
+  if(fl[i2]<m*th+1e-6)continue;
+  var t=i2*hop/sr;if(t-lastT<mingap||t<2.2)continue;
+  var bi=0,bv=-1;for(var b3=0;b3<3;b3++){var dv=E[b3][i2]-E[b3][i2-1];if(dv>bv){bv=dv;bi=b3}}
+  var lane=[[0,1],[1,2],[2,3]][bi][Math.floor(r()*2)];if(lane===lastLane&&r()<.6)lane=(lane+1+Math.floor(r()*3))%4;
+  notes.push({t:t,lane:lane,side:Math.floor(t/ 8)%2?1:0,len:0,step:0,bar:0});lastT=t;lastLane=lane}
+ for(var q=0;q<notes.length-1;q++){var gap=notes[q+1].t-notes[q].t;if(diff>0&&gap>.8&&r()<.2)notes[q].len=Math.min(gap-.15,.9)}
+ return notes
+}
+
+/* ================= MUSIC (original synth backing) ================= */
+var mus=null;
+function musicStart(song,notes,t0){
+ musicStop();if(!ac||fake)return;
+ var sd=60/song.bpm/4,next=0,total=34*16,base=40+song.key,oppByStep={};
+ notes.forEach(function(n){if(n.side===0){(oppByStep[n.step]=oppByStep[n.step]||[]).push(n)}});
+ var padV=ac.createGain();padV.gain.value=.5;padV.connect(master);
+ function sched(s){
+  var tt=t0+s*sd,bar=s>>4,st=s&15,cr=chordRoot(song,bar),styl=song.style,hard=bar>=2;
+  if(st===0){var tri=song.mode==="min"?MIN:MAJ;[0,tri[1],tri[2]].forEach(function(o){tone(mf(base+24+cr+o),tt,sd*16,"triangle",.05,padV)})}
+  if(styl===0){if(st===0||st===8||(hard&&st===10&&bar%2))kick(tt);if(st===4||st===12)snare(tt);if(st%2===0)hat(tt,st%4===0?.14:.08)}
+  else if(styl===1){if(st%4===0)kick(tt,.8);if(st===4||st===12)clap(tt);if(st%4===2)hat(tt,.14);if(hard&&st%2)hat(tt,.04)}
+  else{if(st===0||(st===10&&bar%2))kick(tt);if(st===8)snare(tt,.45);hat(tt,st%2?.05:.09)}
+  var bp=styl===1?[0,3,6,8,11,14]:[0,6,8,12,14];
+  if(bp.indexOf(st)>=0)tone(mf(base+cr),tt,sd*(styl===2?3:1.8),"sawtooth",.13,null);
+  if(oppByStep[s])oppByStep[s].forEach(function(n){playLead(song,n,tt)})
+ }
+ var iv=setInterval(function(){while(next<total&&t0+next*sd<ac.currentTime+.25){sched(next);next++}},25);
+ mus={iv:iv,padV:padV}
+}
+function playLead(song,n,tt){
+ var tri=song.mode==="min"?MIN:MAJ,m=40+song.key+24+chordRoot(song,n.bar)+tri[n.lane];
+ tone(mf(m),tt,Math.max(.18,n.len||.2),"square",.07);tone(mf(m)*2.003,tt,.14,"sine",.05)
+}
+function musicStop(){if(mus){clearInterval(mus.iv);try{mus.padV.disconnect()}catch(e){}mus=null}if(src){try{src.stop()}catch(e){}src=null}if(vsrc){try{vsrc.stop()}catch(e){}vsrc=null}}
+var src=null,vsrc=null;
+
+/* ================= PIXEL CHARACTER ART =================
+   Original low-resolution fan-game sprites, drawn on a 20x28 pixel grid.
+   They are intentionally blocky and animate on each directional note. */
+var EMB={"angel":{"src":"data:image/png;base64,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","w":40,"h":55,"ox":20,"oy":50,"sing":[{"x":-5,"y":-22,"w":11,"h":5,"c":"#40101d"},{"x":-5,"y":-22,"w":11,"h":1,"c":"#ffffff"},{"x":-1,"y":-20,"w":3,"h":3,"c":"#f0509a"}]},"stpeter":{"src":"data:image/png;base64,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","w":62,"h":60,"ox":31,"oy":55,"sing":[{"x":-4,"y":-26,"w":9,"h":5,"c":"#7a2a2a"},{"x":-4,"y":-26,"w":9,"h":1,"c":"#ffffff"},{"x":-2,"y":-23,"w":5,"h":2,"c":"#e88a8a"}]},"vox":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAABPCAYAAACOLRdGAAAEcklEQVR42u1aX0hTURj/rq5QlzTmppWVFiZm08wHURLBNEN88a1CfIggIrTAx17akw89CBWECNGDiPUmQQjVCsJS9lCmS2IOmpl/5uYwzD+Yuh5u2z337px7zzm7G1foA9nu2Tnf+e33/c73ffdOAE5bLKmN6DmP27KyrBE95yUdTNKB7BkQhglLSkDQbGYIIDwg0sAgJjAxYK3gons9PK65j4nV6VFbOgAAhMMBOhC7tr0VGlOiDjy2wrgxR8ifWiAeWyF2U9J40oBEN0NZcYT8qWcE9+152NBFrEpWeEBwMUI6trwAmBIabyJjSWzUjEQTGa/9DO3swVqjVwh4QhYXmhOVN1IK4vunPrxGfgW+GavWzE48kF1n5tZwb3JxblR2/Tq/BmyHquhPjSBIEno8wSaf4RLpfbOC5GbXKHS33aEHkmGvBpNZzJi3yiVQBwqvENec/DgovglJY72KlsR7lpGRzeAYQHAsbvy3/5kqqOG6WqLP5vcjbBqJamKu6DzRab7vA5gy8R3YkRvtMN/XDzenxI17S2v5xNrjGo2FQ81p9/NHsnW9/17n+/pBzTe1RroapFOi5vTu5U7Z9XHXI00hdzXEa8QwKd74zTOqkVj8MYIjaURtDU4jcUXPml8npoFFt3h8NcxyuoNZI2geCc+9xxc9XEKr9w7Cu+KrxKOK2o+Gzrix7Y1QzMf2mj+xxqjeK2bMl7lnoGXpK9d7bo1ErQNx1rL0FeucZvz+i0FJW6x5JFprlJtEr1nG31nKY6HRLY+Q6KYJA1WriJ4alBGS3Z4ajBt7WHqVOF/JiOapQTWi2p1jxlAtkIyr1mjWjhkJdE8B3bqk1BrazZk0si/DmtIa82czDOvhcSHlRa/O74I6v8u4N1iqN+HHqpxEYMu+Ici2O7CfrQY9kFPUSvQ763YK3LVm2TfE9C2V89WAaQKZdTuFPEtBZH/xNQAAWLtQHfvM/Fa9RcDN3fI+hcDKjJDwg5r58cm4ENDO5X5QgxPutNWMnTuwEgQAgDaLHfv5qfCa5kMbVUaiTwZe+Qewzlhs2mqGpsK22BMA5RdVBRKa/Ui1iXM3S2REYx7qDz1xq0EPm0a0WEmENerM2rD4OfaXbXfAtNUMWbtbxNdsu0O2hgvIsSpnJKeoFaom+3XPoiSfqoy4y9p1B0LymcaD/j8jqWDERIO+Mv0EQFk7NzB3WbvoA/GJ+nIdOocHsvXLB6tBjyzp5FxvTIiJnOuNsPzkDTFEJrS2kPoLdDELIJb5Mkb2HyySLlQqqx6m3EtAGUGbF1IHpgyZmpHmKju4Zd8Q309pq0lgSwakYuQeomRyayiYMqRObGlM1leYc6tj5T2yvUn0odwrjdSoGKaLV7u10IMR6g4NnYg6Z+pDEcA40Lrf++phxv//EZullDocoZUpgXUNuk5VI4fziqmcLQS80FRxKQIAsLCRSQ1iIeDVDk2epYBZnF/83/QPTZ6lILIDZmon6SB27yxrqEMTdc5iPGt0PTWkG2sW+wtXAgqfc8a2BwAAAABJRU5ErkJggg==","w":34,"h":79,"ox":18,"oy":74,"sing":[{"x":-9,"y":-40,"w":18,"h":7,"c":"#0a1020"},{"x":-9,"y":-40,"w":2,"h":1,"c":"#4ff6ff"},{"x":-7,"y":-40,"w":2,"h":2,"c":"#4ff6ff"},{"x":-5,"y":-40,"w":2,"h":1,"c":"#4ff6ff"},{"x":-3,"y":-40,"w":2,"h":2,"c":"#4ff6ff"},{"x":-1,"y":-40,"w":2,"h":1,"c":"#4ff6ff"},{"x":1,"y":-40,"w":2,"h":2,"c":"#4ff6ff"},{"x":3,"y":-40,"w":2,"h":1,"c":"#4ff6ff"},{"x":5,"y":-40,"w":2,"h":2,"c":"#4ff6ff"},{"x":7,"y":-40,"w":2,"h":1,"c":"#4ff6ff"},{"x":-9,"y":-33,"w":2,"h":1,"c":"#4ff6ff"},{"x":-7,"y":-34,"w":2,"h":2,"c":"#4ff6ff"},{"x":-5,"y":-33,"w":2,"h":1,"c":"#4ff6ff"},{"x":-3,"y":-34,"w":2,"h":2,"c":"#4ff6ff"},{"x":-1,"y":-33,"w":2,"h":1,"c":"#4ff6ff"},{"x":1,"y":-34,"w":2,"h":2,"c":"#4ff6ff"},{"x":3,"y":-33,"w":2,"h":1,"c":"#4ff6ff"},{"x":5,"y":-34,"w":2,"h":2,"c":"#4ff6ff"},{"x":7,"y":-33,"w":2,"h":1,"c":"#4ff6ff"},{"x":-3,"y":-37,"w":5,"h":3,"c":"#4ff6ff"}]},"velvette":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADEAAAAxCAYAAABznEEcAAAEwklEQVR42uVazU8bRxT/rdkmsUDFxCG2C6nj2lIaRREWRj4VoUgVe8i5cOKYHpCqglBE/wSixApVpVwQJ04YVeohPjiqhCo4ocQKihCuhAFj3LVDXC9NUVQw2h7s9a7Xs7uzW6/V0neZ/Zh5837zvmbeLgMFeVx+EUYksrCVmIphl6KQZZT3rBJA0nsDA9tr9Zebt4ebGHA8j5mOj3QnGb1+zZL8HM+jUN7XnR8AOEBUAmHUIGjpxdt3mu8mD15jZ+hL6jFmQXOFXIM2WLMrJZGRNqxoQaKkz2dqrGUDt2IyVs3MiBytZhh6+TPaTaY0YVbN7eLtwAUgVi8/SKZBijQAECdFm0/DAIAxlf3HdaLZmIav6M0vyVwUsgzrcfnFGYcTD0vb9Q6P3berTFSh0S7HJIXih6VtnJz8RQzNMw5n/Trm8svpVxKcRIsBrtoCWD55VQ+JSZ8PKP2BgewGvL47KPBb1STljzavdsclcj/3xzIvAOOdESAALA5N4dUvj+zxCa6QQzi9zoCpYHWYzhn1+q0O+wCmgnB6nQmn1xkh85O90ckM0QK0PcQ+qzkpApxCtY+wMD0htlKI776KAoiKD54u1Z9FRmbl+VupiWDfHWTyW03PN/1RJC91En3BbD+tOVoGgsQ8tLdBNqfpCUv9zAIw5diRkVlERmYR7L/V8HyhJsTC9ETDtZpo+nV1XWGC/bcQGZk1r4nR69d0zxGLBkyUwnR2XsbcygYK5X14e242tVX7JwNVUvrlvOG5AgBihZxsTnodzZIWgEJ5H/Nfj1Hx+Hxoqp6TbAmx0wsrjMflF6VVVZO35yax1aK5lY2mI6e9eUJk4ekOihCBuXiqWaB4SJOt1xXSFMPTHayF7UobQABwfXbf0ootf0hh3Dmo2Qq7if/GVnz5Q0r3vm0ghN2EpVUbdw4SW47nZX4iC2HnOYSd5601pz+Pf5O3CGODNdtPNYBSmpjevWQ2ynsgUecr+1bKPAhpD0+iQ8W1MkS+Pz4AAHS47+L98QGmhDRi52dI+nzgdhPVtrbNlu5fvH2H+Vp/IxrYXtM8IijPNmxRyDIcIM44nJoDvr96FwDw6+slPHi6ZJioSGdmK2dovTMOV8jVq4GWfEK529SrIWm1JLq3xuPeGo8nq8CTVTo5pNxiW3RSC6wHoK0lG+V22T7QMtjY+RlVxdESiEx+q+VAJJ+5X/GhcpRC5odn8qJ9M/nPNfHt72/oT2mqUKmmsx/1eSVYHpyd5kSz+nv5gu77fkofkjSg1IguiKKQZWK1YhTpGwXH88jktzBJASjQ59XXBI4MQzIJkJQXlKG1SRNFIctIVTXS2YKUG85LjaYRAwCaTFt6o18diVdBaGlBvW2/ELVYRl3fNPpaxBVy9n23YypIem8QzUkyN/VXIsshtnicYQCgt7dfs/50dHTYMBFNX8mczW5RLk5pX+kwHCDS7FfsIKvzs+0U0sym7v9tTmZpb29HTnKBkOWxXV1X2gtCLq2oVHp6uamfFMU83UERp/Q8pXG2gXD39VA9L+XLGA1zIgAcnpaoeZbyZXs1of5AGY1+YThmcz8N9ye9Tc9pxlrK2FQgzGRr6Y8ZkxnednOi+ZWnJWP+LSG2XTnnb0/8K1yVwiqFAAAAAElFTkSuQmCC","w":49,"h":49,"ox":24,"oy":44,"sing":[{"x":-4,"y":-27,"w":8,"h":4,"c":"#17101f"},{"x":-4,"y":-27,"w":1,"h":2,"c":"#ffffff"},{"x":-2,"y":-27,"w":1,"h":3,"c":"#ffffff"},{"x":0,"y":-27,"w":1,"h":2,"c":"#ffffff"},{"x":2,"y":-27,"w":1,"h":3,"c":"#ffffff"},{"x":-3,"y":-24,"w":1,"h":1,"c":"#ffffff"},{"x":-1,"y":-25,"w":1,"h":2,"c":"#ffffff"},{"x":1,"y":-24,"w":1,"h":1,"c":"#ffffff"}]},"zeezi":{"src":"data:image/png;base64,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","w":63,"h":85,"ox":20,"oy":79,"sing":[{"x":-9,"y":-50,"w":18,"h":3,"c":"#17101f"},{"x":-9,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":-7,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":-5,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":-3,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":-1,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":1,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":3,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":5,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":7,"y":-50,"w":1,"h":1,"c":"#d9ffe0"},{"x":-3,"y":-48,"w":7,"h":1,"c":"#ff6fb0"},{"x":-2,"y":-49,"w":5,"h":1,"c":"#ff6fb0"}]}};
+Object.keys(EMB).forEach(function(k){var im=new Image();im.src=EMB[k].src;EMB[k].img=im});
+function px(x,y,w,h,col){
+  g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+}
+function micGroup(plr,sing,tt,hc,sleeve){
+  var sd=plr?1:-1,wob=sing?Math.round(Math.sin(tt*16)):0,ox=sing?-sd*4:0,oy=sing?-6+wob:0,i,n=5,sx=sd*10,sy=-18,hx=(plr?11:-14)+ox,hy=-14+oy;
+  for(i=0;i<=n;i++){var fx=Math.round(sx+(hx+1-sx)*i/n),fy=Math.round(sy+(hy-sy)*i/n);px(fx-1,fy-1,4,4,"#17101f")}
+  for(i=0;i<=n;i++){var fx2=Math.round(sx+(hx+1-sx)*i/n),fy2=Math.round(sy+(hy-sy)*i/n);px(fx2,fy2,2,2,sleeve)}
+  var mx=(plr?10:-16)+ox,my=oy;
+  px(mx,-19+my,3,8,"#17101f");px(mx-2,-23+my,6,5,"#17101f");px(mx-1,-22+my,4,3,"#c9d5e7");px(mx,-21+my,2,1,"#fff");
+  px(hx-1,hy-1,5,5,"#17101f");px(hx,hy,3,3,hc);px(hx,hy,3,1,"#ffffff22".length?hc:hc);
+}
+function drawPixelChar(index,x,y,scale,p,player){
+  var c=CHARS[index]||CHARS[0],t=p.t||0,lane=p.lane==null?1:p.lane;
+  var bob=Math.round(Math.sin(t*7)*1.5+(p.beat||0)*2),singing=(p.open||0)>.15,hurt=!!p.hurt;
+  var dx=lane===0?-2:lane===3?2:0,dy=lane===1?1:lane===2?-2:0;
+  var em=EMB[c.kind];
+  if(em&&em.img&&em.img.complete&&em.img.naturalWidth>0){
+    g.save();g.translate(Math.round(x+dx*scale),Math.round(y-bob*scale+dy*scale));g.imageSmoothingEnabled=false;
+    g.drawImage(em.img,-em.ox*scale,-em.oy*scale,em.w*scale,em.h*scale);
+    g.scale(scale,scale);
+    if(singing&&em.sing)em.sing.forEach(function(r){px(r.x,r.y,r.w,r.h,r.c)});
+    micGroup(player,singing,t,c.hand||c.skin,c.body);
+    if((p.beat||0)>.45){px(14,-43,3,3,"#ffe36e");px(-17,-28,3,3,"#ffe36e")}
+    g.restore();return
+  }
+  var spr=spriteImg(c.kind);
+  if(spr){var hh0=(c.sprH||56)*scale,ww0=hh0*spr.naturalWidth/spr.naturalHeight;g.save();g.translate(Math.round(x+dx*scale),Math.round(y-bob*scale+dy*scale));g.imageSmoothingEnabled=false;g.drawImage(spr,-ww0/2,-hh0+4*scale,ww0,hh0);g.restore();return}
+  var shade=function(hex,amt){var n=parseInt(hex.slice(1),16),r=clamp((n>>16)+amt,0,255),gg=clamp(((n>>8)&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return "rgb("+r+","+gg+","+b+")"};
+  function block(a,b,w,h,col){px(a,b,w,h,col)}
+  function teeth(x,y,n,h,col,down){for(var i=0;i<n;i++){var hh=i%2?h:h-1;block(x+i*2,down?y-hh:y,2,hh,col)}}
+  function heartPx(x,y,gold,fill){[[0,[1,2,4,5]],[1,[0,1,2,3,4,5,6]],[2,[0,1,2,3,4,5,6]],[3,[1,2,3,4,5]],[4,[2,3,4]],[5,[3]]].forEach(function(r){r[1].forEach(function(cx){block(x+cx,y+r[0],1,1,gold)})});[[1,[1,2,4,5]],[2,[1,2,3,4,5]],[3,[2,3,4]],[4,[3]]].forEach(function(r){r[1].forEach(function(cx){block(x+cx,y+r[0],1,1,fill)})})}
+  function art(x,y,rows,pal,flip){for(var r=0;r<rows.length;r++){var row=rows[r];for(var ci=0;ci<row.length;ci++){var ch=row.charAt(ci);if(ch==="."||ch===" ")continue;var col=pal[ch];if(!col)continue;block(flip?-(x+ci)-1:x+ci,y+r,1,1,col)}}}
+  function ring(cx,cy,rx,ry,tilt,col,out,th,dent,dcol){var n=Math.round((rx+ry)*3.4),i,a,pts=[];for(i=0;i<n;i++){a=i/n*TAU;pts.push([Math.round(cx+Math.cos(a)*rx),Math.round(cy+Math.sin(a)*ry+Math.cos(a)*tilt),a])}
+    pts.forEach(function(q){block(q[0]-1,q[1]-1,th+2,th+2,out)});
+    pts.forEach(function(q){var dd=dent==null?9:Math.abs(Math.atan2(Math.sin(q[2]-dent),Math.cos(q[2]-dent)));block(q[0],q[1],th,th,dd<.2?out:(dd<.42?dcol:col))})}
+  function poseHands(hc){
+    if(lane===0){block(-17,-20,5,4,hc);block(-19,-24,4,5,hc);block(-18,-25,4,2,shade(hc,20))}
+    else if(lane===1){block(-16,-18,5,6,hc);block(-17,-23,4,5,hc)}
+    else if(lane===2){block(10,-25,5,6,hc);block(12,-30,4,6,hc);block(11,-31,4,2,shade(hc,20))}
+    else{block(11,-20,6,4,hc);block(15,-24,5,5,hc)}
+  }
+  function fth(sd,x0,y0,x1,y1,w0,w1,main,lite,out){var n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0)),i,t,w,cx,cy,pass;for(pass=0;pass<2;pass++)for(i=0;i<=n;i++){t=n?i/n:0;w=Math.round(w0+(w1-w0)*t);cx=sd*(x0+(x1-x0)*t);cy=y0+(y1-y0)*t;if(pass===0)block(cx-w/2-1,cy-w/2-1,w+2,w+2,out);else{block(cx-w/2,cy-w/2,w,w,main);if(w>3)block(cx-w/2,cy-w/2,w,1,lite)}}}
+  function wingA(sd,bone,feat,w0,w1,main,lite,out,cov,tip){var i,f;
+    for(i=feat.length-1;i>=0;i--){f=feat[i];fth(sd,f[0],f[1],f[2],f[3],w0,w1,i%2&&cov?cov:main,lite,out);if(tip)block(sd>0?f[2]-1:-f[2]-2,f[3]-2,3,3,tip)}
+    for(i=0;i<bone.length-1;i++)fth(sd,bone[i][0],bone[i][1],bone[i+1][0],bone[i+1][1],4,4,main,lite,out)}
+  function ellp(sd,cx,cy,rx,ry,col){var r2,hw;for(r2=-ry;r2<=ry;r2++){hw=Math.round(rx*Math.sqrt(Math.max(0,1-(r2*r2)/(ry*ry))));block(sd>0?cx-hw:-cx-hw,cy+r2,2*hw+1,1,col)}}
+  g.save();g.translate(Math.round(x+dx*scale),Math.round(y-bob*scale+dy*scale));g.scale(scale,scale);
+  // ---- back layer: wings, long hair and cloak are drawn BEHIND the body ----
+  (function(){
+    var kk=c.kind,O="#17101f";
+    // tapered feather strokes: list of [x0,y0,x1,y1,startWidth] for the right side; s=-1 mirrors to the left
+    function strokes(s,list,main,lite,out){
+      var pass,i,j,n,t,w,cx,cy,f;
+      for(pass=0;pass<2;pass++){
+        for(j=0;j<list.length;j++){
+          f=list[j];n=Math.max(Math.abs(f[2]-f[0]),Math.abs(f[3]-f[1]));
+          for(i=0;i<=n;i++){
+            t=i/n;w=Math.round(f[4]-(f[4]-2)*t);cx=s*(f[0]+(f[2]-f[0])*t);cy=f[1]+(f[3]-f[1])*t;
+            if(pass===0)block(cx-w/2-1,cy-w/2-1,w+2,w+2,out);
+            else{block(cx-w/2,cy-w/2,w,w,main);if(w>3)block(cx-w/2,cy-w/2,w-1,1,lite)}
+          }
+        }
+      }
+    }
+    if(kk==="husk"){
+      // red wing: arm bone arching up from the shoulder, long feathers hanging from it in separate outlined sections
+      [-1,1].forEach(function(sd){
+        wingA(sd,[[11,-26],[17,-40],[28,-47],[39,-42]],
+          [[13,-30,17,-5],[16,-37,22,-9],[20,-43,28,-12],[26,-46,34,-15],[32,-46,40,-19],[37,-43,45,-25],[40,-40,47,-31]],
+          7,5,"#d8283c","#f05a68",O,"#b01f33","#7a1a28");
+        [[19,-19],[25,-21],[31,-23],[37,-27]].forEach(function(q){block(sd>0?q[0]:-q[0]-1,q[1],1,5,"#8a1a28")});
+      });
+      // feathered tail with a red plume
+      var ts=player?-1:1;
+      fth(ts,6,-6,13,-4,4,4,"#6a5c58","#8a7c78",O);fth(ts,13,-4,19,-9,4,4,"#6a5c58","#8a7c78",O);fth(ts,19,-9,20,-17,4,4,"#6a5c58","#8a7c78",O);
+      fth(ts,20,-17,16,-28,5,4,"#d8283c","#f05a68",O);fth(ts,20,-17,21,-29,5,4,"#b01f33","#f05a68",O);fth(ts,20,-17,26,-26,4,3,"#d8283c","#f05a68",O);
+    }else if(kk==="emily"){
+      [-1,1].forEach(function(sd){
+        fth(sd,11,-34,26,-56,7,6,"#f2f5ff","#ffffff",O);fth(sd,11,-30,32,-45,8,7,"#f2f5ff","#ffffff",O);
+        fth(sd,11,-26,35,-33,9,8,"#f2f5ff","#ffffff",O);fth(sd,11,-22,34,-21,9,8,"#e4e9ff","#ffffff",O);
+        fth(sd,11,-18,30,-9,8,7,"#e4e9ff","#ffffff",O);fth(sd,11,-16,24,-3,6,5,"#cdd6fb","#f4f6ff",O);
+        var cb=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+        // long periwinkle tresses with white tips (no solid hair block)
+        cb(9,-43,9,36,O);cb(10,-42,7,34,"#9aa6ee");cb(10,-42,1,30,"#b9c3f8");cb(10,-14,7,8,"#f4f6ff");cb(11,-7,5,2,O);cb(11,-8,5,1,"#f4f6ff");
+      });
+    }else if(kk==="sera"){
+      [-1,1].forEach(function(sd){
+        fth(sd,10,-34,25,-58,7,6,"#e9ecfb","#ffffff",O);fth(sd,10,-30,32,-46,8,7,"#e9ecfb","#ffffff",O);
+        fth(sd,10,-26,35,-34,9,8,"#d6dcf6","#ffffff",O);fth(sd,10,-22,35,-22,9,8,"#d6dcf6","#ffffff",O);
+        fth(sd,10,-18,32,-10,8,7,"#c3cbf0","#e9ecfb",O);fth(sd,10,-15,26,-2,6,5,"#c3cbf0","#e9ecfb",O);
+        [[24,-50],[30,-38],[32,-27],[29,-15]].forEach(function(q){block(sd>0?q[0]:-q[0]-2,q[1],2,2,"#4a7bd0")});
+        var cb=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+        // hip-length silver-ombre ringlets
+        cb(9,-44,6,42,O);cb(10,-43,4,40,"#c9ccd8");cb(10,-26,4,18,"#9ea3b8");cb(10,-14,4,10,"#8b90a6");
+        cb(7,-30,3,3,O);cb(8,-29,2,2,"#c9ccd8");cb(16,-24,3,3,O);cb(16,-23,2,2,"#9ea3b8");cb(7,-16,3,3,O);cb(8,-15,2,2,"#8b90a6");cb(16,-9,3,3,O);cb(16,-8,2,2,"#8b90a6");
+      });
+    }else if(kk==="vaggie"){
+      // knee-length grayish-white hair shaped like folded moth wings, faded-purple tips, two long torn-bow tails
+      var VK="#17101f",VW="#f1eef5",VS="#d2cbe0",VP="#a591c9",VR="#b02c60",VRd="#7a1738";
+      [-1,1].forEach(function(sd){
+        var cb=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+        cb(10,-41,8,30,VK);cb(11,-40,6,28,VW);cb(11,-40,1,26,"#ffffff");cb(15,-38,1,24,VS);
+        cb(11,-14,6,2,VP);                                   // faded-purple stripe above the tips
+        cb(10,-12,8,9,VK);cb(11,-11,6,7,VW);cb(11,-11,6,2,VP);cb(12,-9,4,4,VP);   // lower sheet + purple tips
+        cb(11,-5,2,3,VK);cb(12,-5,1,2,VP);cb(15,-5,2,3,VK);cb(15,-5,1,2,VP);        // pointed tips like a wing edge
+        // bow tails hanging to mid-thigh, torn at the ends
+        cb(13,-33,3,27,VK);cb(14,-32,1,25,VR);cb(13,-7,1,2,VK);cb(15,-8,1,2,VK);cb(14,-9,1,2,VRd);
+      });
+    }else if(kk==="carmilla"){
+      [-1,1].forEach(function(sd){
+        var cb=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+        cb(13,-40,7,28,O);cb(14,-39,5,26,"#f6f2f4");cb(14,-14,6,17,O);cb(15,-14,4,15,"#f6f2f4");
+        cb(16,-34,1,14,"#1d1721");cb(17,-24,1,10,"#1d1721");cb(16,-12,1,9,"#1d1721");cb(14,-39,1,22,"#d9d2dc");
+      });
+    }else if(kk==="velvette"){
+      [-1,1].forEach(function(sd){var hb=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+        // big curly pigtails: red outside, faded navy inside, white swirl streaks
+        hb(9,-44,15,27,O);hb(10,-43,13,25,"#d0283c");hb(10,-41,5,21,"#2a3a7a");hb(10,-30,5,10,"#1b2455");
+        hb(17,-40,1,8,"#ffffff");hb(19,-33,1,7,"#ffffff");hb(15,-26,1,5,"#ffffff");hb(21,-27,1,4,"#ffffff");
+        hb(10,-20,6,4,O);hb(11,-19,4,3,"#d0283c");hb(17,-22,6,4,O);hb(18,-21,4,3,"#d0283c");
+        hb(8,-34,4,3,O);hb(9,-33,2,1,"#4a4a58");
+      });
+    }else if(kk==="valentino"){
+      [[1,21,-37,17,15],[1,18,-14,13,12],[-1,21,-37,17,15],[-1,18,-14,13,12]].forEach(function(w){
+        var sd=w[0],cx=w[1],cy=w[2],rx=w[3],ry=w[4];
+        ellp(sd,cx,cy,rx+1,ry+1,O);ellp(sd,cx,cy,rx,ry,"#fffafc");ellp(sd,cx,cy,rx-3,ry-3,"#d4172f");ellp(sd,cx,cy,rx-7,ry-6,"#b0122a");ellp(sd,cx-1,cy-2,rx-10,ry-9,"#e8344a");
+        for(var an=0;an<360;an+=24){var ax=Math.round(cx+(rx-1)*Math.cos(an*Math.PI/180)),ay=Math.round(cy+(ry-1)*Math.sin(an*Math.PI/180));block(sd>0?ax:-ax-1,ay,1,2,"#17101f")}
+      });
+    }else if(kk==="stpeter"){
+      [-1,1].forEach(function(sd){
+        fth(sd,11,-30,24,-53,7,5,"#fbf1d0","#ffffff",O);fth(sd,11,-27,31,-41,8,6,"#fbf1d0","#ffffff",O);
+        fth(sd,11,-23,34,-28,9,7,"#8fcdf5","#c4e6ff",O);fth(sd,11,-19,33,-18,9,7,"#fbf1d0","#ffffff",O);
+        fth(sd,11,-16,29,-6,8,6,"#8fcdf5","#c4e6ff",O);
+      });
+    }else if(kk==="charlie"){
+      // long blonde ponytail with two black ties and coral streaks, hanging on the side away from the mic
+      var ps=player?-1:1;
+      var PB=function(x,y,w,h,col){block(ps>0?x:-x-w,y,w,h,col)};
+      var segs=[[10,-34,9,11],[11,-24,9,11],[12,-13,7,9],[13,-5,5,8]];
+      segs.forEach(function(r){PB(r[0]-1,r[1]-1,r[2]+2,r[3]+2,O)});
+      segs.forEach(function(r){PB(r[0],r[1],r[2],r[3],"#f4d58f");PB(r[0]+1,r[1]+1,1,r[3]-2,"#fff0c0");PB(r[0]+r[2]-3,r[1]+2,1,r[3]-3,"#f08a78")});
+      PB(10,-24,9,2,O);PB(12,-14,7,2,O);
+    }else if(kk==="adam"){
+      [-1,1].forEach(function(sd){
+        wingA(sd,[[11,-26],[17,-41],[28,-49],[40,-45]],
+          [[13,-30,16,-3],[16,-37,22,-7],[20,-43,28,-11],[26,-47,35,-15],[32,-48,41,-20],[37,-46,46,-26],[41,-43,48,-33]],
+          7,5,"#e9b930","#ffe27a",O,"#f6d25a",null);
+        wingA(sd,[[12,-28],[18,-40],[28,-46]],[[14,-31,18,-15],[18,-38,24,-20],[23,-43,30,-24],[28,-45,35,-27]],5,4,"#fff0b0","#ffffff",O,"#ffe8a0",null);
+      });
+    }else if(kk==="pentious"){
+      // black cobra hood, yellow front, four cerise eye markings
+      var YY="#f2d73a",PP="#e03e86",BB="#1a1a20";
+      block(-15,-43,30,6,O);block(-21,-38,42,14,O);block(-16,-25,32,9,O);
+      block(-14,-42,28,5,BB);block(-20,-37,40,12,BB);block(-15,-25,30,8,BB);
+      block(-12,-40,24,4,YY);block(-18,-35,36,8,YY);block(-13,-27,26,8,YY);
+      [[-18,-34],[-17,-28]].forEach(function(e){block(e[0],e[1],5,3,PP);block(e[0]+2,e[1],1,3,BB);block(-e[0]-5,e[1],5,3,PP);block(-e[0]-3,e[1],1,3,BB)});
+    }else if(kk==="lute"){
+      // exorcist wings: white flight feathers with black tips over a black bone and black coverts
+      [-1,1].forEach(function(sd){
+        wingA(sd,[[11,-26],[17,-40],[27,-46],[37,-42]],
+          [[13,-30,16,-4],[16,-37,21,-8],[20,-42,27,-12],[25,-45,33,-15],[30,-45,38,-19],[35,-42,43,-24]],
+          7,5,"#f1eff5","#ffffff",O,"#d9d6e0","#2b2430");
+        wingA(sd,[[12,-28],[18,-39],[27,-44]],[[14,-31,18,-18],[18,-37,23,-22],[23,-41,29,-25]],5,4,"#2b2430","#4a4256",O,"#3a3444",null);
+      });
+    }else if(kk==="maestro"){
+      // curled grey antler-horns and a flickering teal flame tail
+      [-1,1].forEach(function(s){var hb=function(x,y,w,h,col){block(s>0?x:-x-w,y,w,h,col)};
+        hb(7,-52,4,8,O);hb(8,-51,2,7,"#b9bac4");hb(10,-60,4,9,O);hb(11,-59,2,8,"#b9bac4");hb(13,-68,4,9,O);hb(14,-67,2,8,"#9a86c8");hb(16,-72,5,5,O);hb(17,-71,3,3,"#b9bac4");hb(19,-69,3,3,O);hb(19,-68,2,1,"#b9bac4");
+        hb(12,-54,6,3,O);hb(13,-53,5,1,"#b9bac4");hb(16,-56,4,3,O);hb(17,-55,2,1,"#b9bac4")});
+      var fl=Math.sin(t*9)*1.5;block(9,-6,10,6,O);block(10,-5,8,4,"#2fb7a8");block(14,-12-fl,6,8,O);block(15,-11-fl,4,6,"#5fe0cf");block(16,-18-fl,3,7,O);block(16,-17-fl,2,5,"#a8f5ea");
+    }else if(kk==="hatchet"){
+      // long black clubbed tail with red spikes
+      block(8,-8,14,5,O);block(9,-7,12,3,"#1c1a22");block(18,-14,6,9,O);block(19,-13,4,7,"#1c1a22");block(20,-26,8,14,O);block(21,-25,6,12,"#1c1a22");block(22,-25,2,10,"#3a3644");
+      block(27,-24,3,2,"#d6303a");block(27,-19,3,2,"#d6303a");block(24,-29,2,3,"#d6303a");block(21,-29,2,3,"#d6303a");block(22,-12,3,2,"#d6303a");
+    }else if(kk==="prick"){
+      // ragged poncho tails and a red satchel hanging behind the cactus body
+      block(-17,-18,34,16,O);block(-16,-17,32,14,"#3b2a22");block(-16,-5,32,3,"#2a1c16");
+    }else if(kk==="zeezi"){
+      // enormous wild neon-green mane falling past her calves, with pink streaks and jagged tips; thick dino tail
+      [-1,1].forEach(function(sd){var hb=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+        hb(11,-62,9,24,O);hb(12,-61,7,22,"#5dff72");hb(12,-61,3,22,"#b9ffc6");hb(16,-58,3,20,"#1fae3c");
+        hb(9,-40,15,38,O);hb(10,-39,13,36,"#5dff72");hb(10,-39,4,34,"#b9ffc6");hb(18,-38,4,34,"#1fae3c");
+        hb(13,-52,3,6,"#ff8fb4");hb(13,-34,3,7,"#ff8fb4");hb(11,-24,3,6,"#ff8fb4");
+        [[8,-15,4,16],[12,-15,4,22],[16,-14,4,14],[19,-26,3,12]].forEach(function(q){hb(q[0]-1,q[1]-1,q[2]+2,q[3]+2,O);hb(q[0],q[1],q[2],q[3],"#5dff72");hb(q[0]+q[2]-1,q[1],1,q[3],"#1fae3c")});
+        hb(22,-48,3,10,O);hb(22,-47,2,8,"#5dff72");hb(23,-34,3,10,O);hb(23,-33,2,8,"#5dff72")});
+      [[6,-17,9,6],[12,-13,9,6],[18,-9,9,6],[24,-6,8,5]].forEach(function(q){block(q[0]-1,q[1]-1,q[2]+2,q[3]+2,O)});
+      [[6,-17,9,6],[12,-13,9,6],[18,-9,9,6],[24,-6,8,5]].forEach(function(q){block(q[0],q[1],q[2],q[3],"#e07896");block(q[0],q[1],q[2],1,"#f4bccb")});
+      block(27,-8,2,2,"#5dff72");block(21,-12,2,2,"#5dff72");block(15,-16,2,2,"#5dff72");
+    }else if(kk==="abel"){
+      // big golden wings, softer and rounder than his father's, plus wavy shoulder-length blonde hair behind the head
+      [-1,1].forEach(function(s){
+        strokes(s,[[12,-16,30,-5,7],[12,-22,32,-25,7],[12,-28,29,-46,7]],"#efc045","#ffe58a",O);
+        strokes(s,[[12,-20,25,-10,3],[12,-25,27,-31,3],[12,-30,25,-41,3]],"#fff0b8","#ffffff",O);
+      });
+      [-1,1].forEach(function(sd){var hb=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+        hb(9,-42,7,26,O);hb(10,-41,5,24,"#f1dc9a");hb(10,-41,1,22,"#fff2c0");hb(13,-36,1,18,"#d2b66a");
+        hb(12,-18,4,3,O);hb(12,-17,3,2,"#f1dc9a");hb(8,-22,3,4,O);hb(9,-21,2,3,"#f1dc9a")});
+    }else if(kk==="susan"){
+      var hs=player?-1:1;block(hs>0?7:-17,-29,10,11,O);block(hs>0?8:-16,-28,8,9,"#7a1f33");
+    }else if(kk==="zestial"){
+      // long black cloak, lime web lining showing at the flared hem
+      block(-17,-26,34,29,O);block(-16,-25,32,27,"#0d0b13");
+      block(-15,-3,30,3,"#8ee02e");block(-13,-2,26,1,"#5aa01a");
+      for(var wv=0;wv<6;wv++)block(-14+wv*5,-3,1,3,"#0d0b13");
+      block(-17,-22,2,22,"#1a1722");block(15,-22,2,22,"#1a1722");
+    }
+  })();
+
+  // Low-resolution silhouette, hard 1px outline, two-tone highlights: modeled after FNF's chunky pixel stages.
+  block(-13,1,26,3,"#17101f");block(-12,0,24,2,"#463047");
+  if(c.kind!=="huskettes"&&c.kind!=="zeezi"&&c.kind!=="sera"&&c.kind!=="alastor"&&c.kind!=="rosie"){
+  // legs and oversized shoes
+  block(-9,-9,7,11,c.dark);block(2,-9,7,11,c.dark);block(-11,-1,10,4,c.body);block(1,-1,11,4,c.body);
+  block(-13,1,12,4,"#17101f");block(0,1,13,4,"#17101f");block(-12,0,10,2,shade(c.accent,8));block(1,0,10,2,shade(c.accent,8));
+  // torso and sleeves
+  block(-11,-22,22,15,"#17101f");block(-10,-21,20,13,c.body);block(-8,-22,16,2,shade(c.body,28));
+  block(-13,-20,4,11,c.dark);block(9,-20,4,11,c.dark);block(-14,-19,4,8,c.body);block(10,-19,4,8,c.body);
+  block(-12,-14,24,3,shade(c.body,-22));
+  // directional arm poses: each lane gets a visibly different shoulder/hand pose
+  if(lane===0){block(-17,-20,5,4,(c.hand||c.skin));block(-19,-24,4,5,(c.hand||c.skin));block(-18,-25,4,2,shade(c.hand||c.skin,20))}
+  else if(lane===1){block(-16,-18,5,6,(c.hand||c.skin));block(-17,-23,4,5,(c.hand||c.skin))}
+  else if(lane===2){block(10,-25,5,6,(c.hand||c.skin));block(12,-30,4,6,(c.hand||c.skin));block(11,-31,4,2,shade(c.hand||c.skin,20))}
+  else{block(11,-20,6,4,(c.hand||c.skin));block(15,-24,5,5,(c.hand||c.skin))}
+  // head outline and face
+  block(-10,-37,20,17,"#17101f");block(-9,-36,18,15,c.skin);block(-11,-31,2,6,c.skin);block(9,-31,2,6,c.skin);
+  }
+  // individual recognizable hair, headgear, and costume silhouettes
+  var k=c.kind;
+  if(k==="charlie"){
+    var K="#17101f",H="#f4d58f",HL="#fff0c0",CO="#f08a78",RD="#d8283c",CR="#e0384e";
+    // red trousers, white-and-black saddle shoes
+    block(-9,-9,7,9,"#a81a30");block(2,-9,7,9,"#a81a30");
+    block(-11,-1,10,4,"#f7efe4");block(1,-1,11,4,"#f7efe4");block(-8,-1,3,4,K);block(4,-1,3,4,K);
+    // open red tuxedo jacket, white shirt, suspenders, black bow tie
+    block(-10,-21,20,13,"#b91f38");block(-4,-21,8,13,"#fbf7f0");block(-6,-21,2,12,"#7e0f24");block(4,-21,2,12,"#7e0f24");
+    block(-3,-20,1,12,K);block(2,-20,1,12,K);
+    block(-4,-21,3,2,K);block(1,-21,3,2,K);block(-1,-20,2,2,"#3a3a44");
+    // big yellow-sclera eyes with red irises, grey lids
+    [-7,2].forEach(function(ex,i){
+      block(ex,-33,5,5,"#fff4b0");block(ex+1,-32,3,4,RD);block(ex+(i?1:2),-31,1,2,K);block(ex+1,-32,1,1,"#fff");
+      block(ex-1,-34,7,1,"#7d7d88");
+    });
+    block(-9,-35,2,2,K);block(7,-35,2,2,K);block(-3,-35,1,1,K);block(2,-35,1,1,K);
+    // round red cheeks, black nose
+    block(-9,-27,4,2,CR);block(-8,-28,2,4,CR);block(5,-27,4,2,CR);block(6,-28,2,4,CR);
+    block(-1,-29,3,2,K);
+    // black lips with little fangs
+    if(singing){block(-4,-26,8,4,K);block(-3,-26,1,2,"#fff");block(2,-26,1,2,"#fff");block(-2,-24,4,1,"#c0405a")}
+    else{block(-3,-25,7,1,K);block(-3,-24,1,1,"#fff");block(3,-24,1,1,"#fff")}
+    // blonde hair, side bangs flipping to her left with a red underside
+    block(-12,-44,24,9,K);block(-11,-43,22,8,H);
+    block(-13,-42,4,19,K);block(-12,-41,3,17,H);block(9,-42,4,19,K);block(10,-41,3,17,H);
+    block(-9,-36,5,2,H);block(3,-36,7,3,H);block(8,-34,3,3,H);block(9,-32,2,1,RD);
+    block(-8,-42,6,1,HL);block(2,-41,5,1,HL);block(-5,-41,1,4,CO);block(4,-42,1,5,CO);
+  }else if(k==="alastor"){
+    // Alastor, the Radio Demon: 7ft deer-like overlord. Drawn from a pixel map (see AL_ROWS) so every detail is exact.
+    var AK="#17101f",AGOLD="#f2cf4a",AI=0;
+    var AL_PAL={"R": "#c91f35", "H": "#ff7d96", "q": "#c9a27a", "x": "#3d383f", "P": "#2e2229", "t": "#ff3a50", "O": "#ff6a78", "D": "#6a0b1b", "S": "#f0485a", "y": "#fff0a0", "N": "#a01c2e", "G": "#c99a26", "f": "#ee3a50", "h": "#ee4d6d", "K": "#17101f", "r": "#ec2a40", "s": "#d92a3f", "b": "#ecd2b0", "a": "#3b2c37", "c": "#c4142e", "e": "#8f1530", "w": "#f4efe6", "T": "#e0243a", "d": "#c23556", "i": "#ff7a88", "o": "#d8283c", "X": "#57515a", "p": "#1b1217", "C": "#8e0f23", "g": "#f2cf4a", "B": "#d6b48a"};
+    var AL_ROWS=["KKKK..........................KKKK", "KKKKK........................KKKKK", "KKKKKK.....KKKK....KKKK.....KKKKKK", "KKKKKKK....KaaK....KaaK....KKKKKKK", "KhhhhhKK.KKKaaK....KaaKKK.KKhhhhhK", "KhhHhhhKKKaaaaK....KaaaaKKKhhhHhhK", "KKhhHdhhKKaaaaK....KaaaaKKhhdHhhKK", ".KhhHhdhhKaaaaK....KaaaaKhhdhHhhK.", ".KKhhHhdhKKKaaKKKKKKaaKKKhdhHhhKK.", "..KhhHhhhhKhaahhhhhhaahKhhhhHhhK..", "..KKhhHhhhhhHhhdhhhhhdhhhhhHhhKK..", "...KhhHhhhhhhHhhdhhdhhdhhhhHhhK...", "...KKhhHhhhHhhHhhdhhdhhhhhHhhKK...", "....KKhhhHhhhhhhhhhhhhhhdhhhKK....", ".....KhhhhhdhdhhhhddhhhhdhhhK.....", ".....KhhdeeeehhebbeheehhedhhK.....", ".....KhdeeeeeeeebbeeeeeeeehhK.....", ".....KhhKKKKKKKKbbbKKKKKKbhhK.....", ".....KhhKSSiiSSKbbbssiissbhhK.....", ".....KhhKSiyKiSKbbbsyKiisbhhK.....", ".....KhhKSiiKiSKbbbsiKiisbhhK.....", ".....KhhKSiiKiSKbbbsiKiisBhhK.....", ".....KhhKSSiiSSKqqbssiissBKKK.....", ".....KhhKKKKKKKbbbbbbbbbbKKKK.....", ".....KhhKKKKKKKKKKKKKKKKKKKKK.....", ".....KhhKygKygKyggyKgyKgyKKKK.....", ".....KKKBgGKgGKgGGgKGgKGgBK.......", ".....KKKBKKKKKKKKKKKKKKKKBK.......", ".....KKKKggKggKggggKggKggKK.......", ".....KKKKKgKggKggggKggKgKK........", "...KKKKKKDDDKKbKKKKbKKDDDKKKKKK...", "...KcCccDDDDDDDDDDDDDDDDDDccCcK...", "...KcCcccDDKaKKKKKKKKaKDDcccCcK...", "...KcCccCDDKKKKKttKKKKKDDCccCcK...", "...KcCccCDDDKKKKttKKKKDDDCccCcK...", "...KcCccCDDDDwrrrrrrwDDDDCccCcK...", "...KcCccCDDDDwrrKKrrwDDDDCccCcK...", "...KcCccCDDDwcrrKKrrcwDDDCccCcK...", "...KcCcccDDDwcKKKKKKcwDDDcccCcK...", "...KcCccCDDDwcKKKKKKcwDDDCccCcK...", "...KcCccCDDDwcrrKKrrcwDDDCccCcK...", "...KcCccCDDwccrrKKrrccwDDCccCcK...", "...KcCccCDDwccrrKKrrccwDDCccCcK...", "...KcCccCDDwccrrKKrrccwDDCccCcK...", "...KffffcDwCccrrKKrrccCwDcffffK...", "...KffffCCcCccrrrrrrccCcCCffffK...", "...KffffCCcCccrrrrrrccCcCCffffK...", "...KKXxxCCcCccrrrrrrccCcCCxxXKK...", "....KXxxCCcCccrrrrrrccCcCCxxXK....", "....KXxxCCcCccrrrrrrccCcCCxxXK....", "....KxxxCCcCccRrrrrRccCcCCxxxK....", "....KTTTccccccccccccccccccTTTK....", "....KKKccccccccccccccccccccKKK....", "......KKccPpccrrccrrccpPccKK......", ".......KKcPppcRRRcRRRcpPKcK.......", "........KKPppRRRRRRRRppPKKK.......", ".........KPppppKKKKppppPK.........", ".........KPppppK..KppppPK.........", ".........KPppppK..KppppPK.........", ".........KPppppK..KppppPK.........", ".........KPppppK..KppppPK.........", ".........KccCccK..KccCccK.........", ".........KccCccK..KccCccK.........", ".........KcccccK..KcccccK.........", ".........KCCCCCK..KCCCCCK.........", "........KKPppppK..KppppPKK........", "......KKKOOOOooKKKKooOOOOKKK......", "....KKKOOOOoooooKKoooooOOOOKKK....", "..KKKoooooooooooKKoooooooooooKKK..", "..KoooooooooooooKKoooooooooooooK..", "..KNNNNNNNNNNNNNKKNNNNNNNNNNNNNK..", "..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.."];
+    art(-17,-67,AL_ROWS,AL_PAL,0);
+    // staff: planted on the floor, held by the mic hand (follows the hand when he sings)
+    var asd=player?1:-1,awob=singing?Math.round(Math.sin(t*16)):0,aox=singing?-asd*4:0,aoy=singing?-6+awob:0,ahx=(player?11:-14)+aox,ahy=-14+aoy;
+    block(ahx,ahy+3,2,3-ahy-3,"#4a3d4f");block(ahx+1,ahy+3,1,3-ahy-3,"#2a2030");block(ahx-1,-4,4,1,"#e8405e");
+    // open mouth when singing: black inside, gold teeth below
+    if(singing){block(-8,-38,16,3,AK);for(AI=0;AI<5;AI++)block(-7+AI*3,-37,2,2,AGOLD);block(-3,-36,6,1,"#7a1a30")}
+    poseHands("#3d383f");
+  }else if(k==="vox"){
+    var K="#17101f",NV="#1a2f66",CY="#4ff6ff",RD="#e8283c",SC="#0e1530",mt=singing?6:4;
+    // navy tailcoat, cyan lapels, red-and-black vest, bluish shirt collar, big red bow tie
+    block(-10,-21,20,13,NV);block(-6,-21,2,11,CY);block(4,-21,2,11,CY);block(-7,-21,1,11,RD);block(6,-21,1,11,RD);
+    block(-3,-20,6,11,RD);block(-2,-20,1,11,K);block(0,-20,1,11,K);block(2,-20,1,11,K);
+    block(-3,-21,6,2,"#dfe8ff");block(-6,-21,5,4,RD);block(1,-21,5,4,RD);block(-1,-20,2,3,"#8a1020");
+    block(-9,-9,7,9,"#0b1a3a");block(2,-9,7,9,"#0b1a3a");
+    // flat-screen TV head
+    block(-14,-47,28,26,K);block(-13,-46,26,24,"#20366e");block(-13,-46,26,2,"#3a56a0");
+    block(-11,-44,22,20,SC);for(var sl=-43;sl<-24;sl+=3)block(-11,sl,22,1,"#16224a");
+    // red eyes with small cyan pupils: black outline on his right, cyan outline on his left
+    block(-10,-41,9,8,K);block(-9,-40,7,6,RD);block(-7,-39,2,4,CY);block(-9,-40,1,1,"#ff8a98");
+    block(1,-41,9,8,CY);block(2,-40,7,6,RD);block(4,-39,2,4,CY);block(2,-40,1,1,"#ff8a98");
+    // jagged cyan teeth and tongue
+    block(-9,-32,18,mt+1,SC);teeth(-9,-32,9,3,CY);teeth(-8,-32+mt+1,8,3,CY,1);if(singing)block(-1,-28,3,4,CY);
+    // black top hat: light-blue brim, RED wifi symbol, antennas with red tips (right one zig-zags)
+    block(-9,-61,18,15,K);block(-8,-60,16,13,"#141a30");block(-13,-48,26,3,K);block(-12,-47,24,2,"#7fb8ff");
+    block(-5,-56,10,1,RD);block(-6,-55,1,1,RD);block(5,-55,1,1,RD);block(-3,-54,6,1,RD);block(-4,-53,1,1,RD);block(3,-53,1,1,RD);block(-1,-52,2,2,RD);
+    block(-8,-49,16,1,"#2a63d8");
+    block(-5,-69,1,8,K);block(-7,-72,4,4,RD);block(-6,-71,2,2,"#ff8a98");
+    block(4,-65,1,4,K);block(5,-68,1,4,K);block(4,-71,1,3,K);block(2,-75,4,4,RD);block(3,-74,2,2,"#ff8a98");
+  }else if(k==="adam"){
+    var K="#17101f",G="#e9b930",GL="#ffe27a",GD="#c98f10",Y="#ffd23a",W="#f4efe4",WS="#cfc7b4",PU="#7a4aa8",MB="#23202c",mt=singing?3:1;
+    // white boots with black V stripes, jeans under a long white-and-gold cloak with a flared hem
+    block(-9,-9,7,8,"#36508a");block(2,-9,7,8,"#36508a");block(-11,-3,10,5,K);block(1,-3,11,5,K);block(-10,-3,8,4,"#fbfbff");block(2,-3,9,4,"#fbfbff");
+    [-8,4].forEach(function(bx){block(bx,-3,1,1,K);block(bx+1,-2,1,1,K);block(bx+2,-3,1,1,K)});
+    block(-10,-21,20,13,W);block(-12,-12,24,5,W);block(-12,-8,24,1,G);block(-10,-14,20,1,PU);block(-12,-9,24,1,PU);
+    block(-6,-12,1,5,WS);block(5,-12,1,5,WS);block(0,-12,1,5,WS);
+    // gold shoulder plates, tall spiked gold collar
+    block(-14,-23,7,4,G);block(7,-23,7,4,G);block(-14,-23,7,1,GL);block(7,-23,7,1,GL);block(-13,-25,2,2,G);block(11,-25,2,2,G);
+    block(-6,-23,12,2,G);for(var cs=-6;cs<=4;cs+=3)block(cs,-26,2,4,G);
+    // big gold A on the chest
+    block(-1,-20,2,1,G);block(-2,-19,1,2,G);block(1,-19,1,2,G);block(-3,-17,1,3,G);block(2,-17,1,3,G);block(-2,-17,4,1,G);
+    // long smooth horns with gold tips
+    [-1,1].forEach(function(sd){
+      fth(sd,9,-43,14,-45,5,5,W,"#ffffff",K);fth(sd,14,-45,17,-50,5,4,W,"#ffffff",K);fth(sd,17,-50,16,-56,4,3,W,"#ffffff",K);fth(sd,16,-56,12,-60,3,2,W,"#ffffff",K);
+      block(sd>0?11:-13,-61,3,2,G);block(sd>0?11:-12,-61,1,1,GL);
+    });
+    // black mask: rounded helmet with gold trim and glowing YELLOW face
+    block(-8,-47,16,2,K);block(-11,-45,22,25,K);block(-10,-45,20,24,MB);block(-8,-46,16,1,MB);
+    block(-10,-45,20,1,G);block(-10,-22,20,1,G);block(-10,-45,1,24,G);block(9,-45,1,24,G);
+    block(-8,-40,6,1,Y);block(2,-40,6,1,Y);
+    block(-8,-38,5,1,Y);block(-8,-37,6,1,Y);block(-7,-36,5,1,Y);block(-6,-35,3,1,Y);
+    block(3,-38,5,1,Y);block(2,-37,6,1,Y);block(2,-36,5,1,Y);block(3,-35,3,1,Y);
+    block(-8,-33,16,1,Y);block(-9,-34,1,1,Y);block(8,-34,1,1,Y);
+    if(singing){block(-7,-32,14,3,K);for(var yt=-7;yt<7;yt+=2){block(yt,-32,1,1,Y);block(yt,-30,1,1,Y)}}
+    else{for(var yt2=-7;yt2<7;yt2+=2)block(yt2,-32,1,2,Y)}
+    // halo
+    ring(0,-66,9,3,0,"#ffd84a","#9a7a10",2);block(-1,-72,2,4,G);block(-1,-64,2,3,G);
+  }else if(k==="vaggie"){
+    var K="#17101f",HW="#f1eef5",HS="#d2cbe0",HP="#a591c9",RB="#b02c60",RBl="#d24a7c",RBd="#7a1738",SL="#4b5260",SD="#343a47",PKS="#f6c4d4",PW="#f3c8d6",SK2="#9a8aae";
+    // ---- outfit: dark gray pencil skirt with thick pale-pink waistband, stockings, white flats ----
+    block(-9,-9,7,11,SD);block(2,-9,7,11,SD);block(-11,-1,10,4,"#f6f2f8");block(1,-1,11,4,"#f6f2f8");block(-13,1,12,4,K);block(0,1,13,4,K);block(-12,0,10,2,"#ffffff");block(1,0,10,2,"#ffffff");
+    block(-10,-13,20,9,K);block(-9,-12,18,7,SL);block(-9,-6,18,1,SD);block(-4,-12,1,6,SD);block(4,-12,1,6,SD);
+    block(-10,-15,20,4,K);block(-9,-14,18,2,PW);block(-9,-14,18,1,"#fde4ec");
+    // ---- short-sleeved red blouse, dark gray pointed Peter Pan collar, scalloped sleeve trim, two buttons ----
+    block(-10,-22,20,8,RB);block(-8,-22,16,1,RBl);block(-10,-17,20,2,RBd);
+    block(-7,-22,6,3,K);block(-6,-22,5,2,SL);block(1,-22,6,3,K);block(1,-22,5,2,SL);block(-5,-20,2,2,SL);block(3,-20,2,2,SL);block(-1,-20,2,1,K);
+    block(-3,-22,6,1,SD);                                  // choker
+    block(0,-18,1,1,SD);block(0,-15,1,1,SD);               // two buttons
+    block(-14,-12,5,1,SL);block(-14,-11,1,1,SL);block(-12,-11,1,1,SL);block(-10,-11,1,1,SL);
+    block(10,-12,5,1,SL);block(10,-11,1,1,SL);block(12,-11,1,1,SL);block(14,-11,1,1,SL);
+    // ---- right eye (screen left): light-pink sclera, ivory iris, long feathery lashes ----
+    block(-7,-34,6,1,K);block(-8,-33,1,2,K);block(-9,-35,1,1,K);block(-8,-36,1,1,K);
+    block(-7,-33,5,5,PKS);block(-6,-32,3,4,"#fffdf4");block(-5,-31,1,2,K);block(-6,-32,1,1,"#fff");
+    block(-8,-37,6,1,SD);block(-4,-38,3,1,SD);
+    // ---- eyepatch over the left eye: slate gray with the red-pink X ----
+    block(2,-35,9,9,K);block(3,-34,7,7,SL);block(3,-34,7,1,"#5c6474");block(9,-34,1,7,SD);block(9,-33,3,1,SL);block(-10,-32,1,1,SL);
+    // ---- hawk-like nose, black-ish lips with little fangs ----
+    block(-1,-31,2,4,SK2);block(-2,-28,2,1,SK2);block(0,-28,2,1,SK2);
+    if(singing){block(-4,-26,8,4,SD);block(-3,-26,1,2,"#fff");block(2,-26,1,2,"#fff");block(-2,-24,4,1,"#c06a86")}
+    else{block(-3,-25,7,1,SD);block(-3,-24,1,1,"#fff");block(3,-24,1,1,"#fff")}
+    // ---- hair: grayish-white crown, long jagged bangs sweeping over the left side, faded-purple tips ----
+    block(-12,-42,24,8,K);block(-11,-43,22,8,HW);block(-9,-43,6,1,"#ffffff");block(2,-42,6,1,"#ffffff");block(-3,-42,1,2,HS);block(4,-41,1,2,HS);
+    block(-13,-40,4,18,K);block(-12,-39,3,16,HW);block(-12,-39,1,14,"#ffffff");block(-12,-27,3,1,HP);block(-12,-25,3,3,HP);block(-11,-22,1,1,HP);
+    block(-10,-36,5,3,HW);block(-5,-36,3,2,HW);block(-2,-36,2,3,HW);block(-9,-36,2,1,HS);
+    block(8,-40,5,19,K);block(9,-39,4,17,HW);block(9,-39,1,13,"#ffffff");block(11,-30,2,1,HS);
+    block(11,-28,2,2,HP);block(10,-26,3,3,HP);block(11,-23,1,1,HP);
+    block(7,-37,4,4,HW);block(6,-36,2,2,HW);block(9,-33,3,6,HW);block(8,-30,2,3,HW);block(10,-27,2,3,HW);    // jagged bangs over the patch
+    block(4,-33,1,1,"#c02a5f");block(8,-33,1,1,"#c02a5f");block(5,-32,1,1,"#c02a5f");block(7,-32,1,1,"#c02a5f");block(6,-31,1,1,"#c02a5f");block(5,-30,1,1,"#c02a5f");block(7,-30,1,1,"#c02a5f");block(4,-29,1,1,"#c02a5f");block(8,-29,1,1,"#c02a5f");  // X shows through the bangs
+    // ---- torn red hair bow, loops showing at the back of the head ----
+    block(-13,-51,11,9,K);block(-12,-50,9,7,RB);block(-12,-50,9,1,RBl);block(-11,-45,7,1,RBd);block(-9,-51,2,1,RB);block(-14,-47,1,2,K);block(-13,-46,1,1,RBd);
+    block(2,-51,11,9,K);block(3,-50,9,7,RB);block(3,-50,9,1,RBl);block(4,-45,7,1,RBd);block(8,-51,2,1,RB);block(13,-47,1,2,K);block(12,-46,1,1,RBd);
+    block(-3,-49,6,6,K);block(-2,-48,4,4,RBd);block(-1,-47,2,1,RB);
+    }else if(k==="velvette"){
+    var K="#17101f",SK=c.skin,RDh="#d0283c",NV="#2a3a7a",mt=singing?5:3;
+    // black turtleneck crop, navy coat with burgundy lining, fluffy collar with hearts, mismatched gloves
+    block(-10,-21,20,13,"#1b1b22");block(-10,-21,5,13,NV);block(5,-21,5,13,NV);block(-5,-21,1,13,"#7a1630");block(4,-21,1,13,"#7a1630");
+    block(-10,-23,20,4,K);block(-9,-23,18,3,"#f4eef0");art(-8,-22,["x.x","xxx",".x."],{x:RDh});art(5,-22,["x.x","xxx",".x."],{x:RDh});
+    art(-2,-17,["x.x","xxx",".x."],{x:"#d0283c"});
+    block(-14,-20,5,10,"#d0283c");block(-14,-12,5,2,"#f4f4f8");block(9,-20,5,10,"#f4f4f8");block(9,-12,5,1,K);block(9,-10,5,1,K);
+    block(-9,-9,7,9,"#14141a");block(2,-9,7,9,"#14141a");block(-11,-1,10,4,K);block(1,-1,11,4,K);block(-12,-1,3,3,"#ffffff");block(10,-1,3,3,"#ffffff");
+    // face: red scleras with white pupils, sharp white teeth with longer canines, skull earrings
+    block(-8,-36,6,1,K);block(2,-36,6,1,K);block(-9,-35,1,2,K);block(8,-35,1,2,K);
+    block(-8,-35,6,5,"#d0283c");block(2,-35,6,5,"#d0283c");block(-6,-34,2,3,"#ffffff");block(4,-34,2,3,"#ffffff");
+    block(-1,-31,2,1,"#7a5040");
+    block(-6,-28,12,mt,"#40101d");for(var vt=0;vt<6;vt++){block(-6+vt*2,-28,1,2+(vt%2),"#ffffff");if(vt<5)block(-5+vt*2,-28+mt-1-(vt%2),1,1+(vt%2),"#ffffff")}block(-6,-28,1,4,"#ffffff");block(5,-28,1,4,"#ffffff");
+    block(-12,-27,2,3,"#f4f4f8");block(10,-27,2,3,"#f4f4f8");block(-12,-28,2,1,K);block(10,-28,2,1,K);
+    // curly red hair with white swirls and navy inside; black ties
+    block(-13,-46,26,11,K);block(-12,-45,24,10,RDh);block(-10,-38,7,3,RDh);block(3,-38,7,3,RDh);block(-3,-38,2,2,RDh);block(1,-38,2,3,RDh);
+    block(-6,-44,1,6,"#ffffff");block(4,-43,1,5,"#ffffff");block(-11,-42,3,3,NV);block(8,-42,3,3,NV);
+    block(-12,-41,3,5,K);block(9,-41,3,5,K);
+  }else if(k==="pentious"){
+    var K="#17101f",CH="#33343b",CHL="#4a4b54",Y="#f2d73a",PK="#e03e86",BK="#1a1a20",T="#f6e04a",mt=singing?6:3;
+    // snake tail coil: black with thick yellow stripes and cerise eyes
+    block(-15,-9,30,13,K);block(-14,-8,28,11,BK);
+    [-12,-6,0,6,12].forEach(function(x,i){block(x,-8,3,11,Y);if(i%2===0){block(x,-5,3,2,PK);block(x+1,-5,1,2,K)}});
+    block(15,-5,5,7,K);block(16,-4,3,5,BK);block(17,-9,3,5,K);block(18,-8,1,3,Y);
+    // charcoal pinstripe jacket, yellow shirt with an eye, black bow tie
+    block(-10,-21,20,13,CH);for(var px2=-9;px2<10;px2+=3)block(px2,-21,1,13,"#c9ae2a");
+    block(-3,-21,6,9,Y);block(-1,-17,2,2,PK);block(0,-17,1,2,K);
+    block(-5,-21,4,3,K);block(1,-21,4,3,K);block(-1,-20,2,2,PK);
+    // face: cerise eyes with slit pupils, extra forehead eyes
+    block(-7,-34,5,5,PK);block(-5,-34,1,5,K);block(-7,-34,1,1,"#ffc0e0");
+    block(2,-34,5,5,PK);block(4,-34,1,5,K);block(2,-34,1,1,"#ffc0e0");
+    block(-8,-36,2,2,PK);block(6,-36,2,2,PK);
+    block(-7,-28,14,mt,K);teeth(-7,-28,7,2,T);if(singing)teeth(-6,-28+mt,6,2,T,1);
+    block(-6,-28,1,4,T);block(5,-28,1,4,T);
+    // big living top hat: eye, teeth, goggles
+    block(-11,-66,22,26,K);block(-10,-65,20,24,CH);block(-10,-65,2,22,CHL);
+    block(-15,-42,30,4,K);block(-14,-42,28,3,CH);
+    block(-6,-58,12,9,K);block(-5,-57,10,7,PK);block(-1,-57,2,7,K);block(-4,-56,2,2,"#fff");
+    block(-10,-47,20,3,K);teeth(-10,-47,10,2,T);
+    block(-10,-62,20,2,"#8a6a2a");block(-9,-65,6,4,K);block(-8,-64,4,2,"#a8dff0");block(3,-65,6,4,K);block(4,-64,4,2,"#a8dff0");
+  }else if(k==="carmilla"){
+    var K="#1d1721",HW="#f6f2f4",HS="#d9d2dc",MK="#8b8294",RS="#d3263f",PK="#e8397f",mt=singing?4:2;
+    // black off-shoulder dress, white arms, spiked skirt, X stockings, steel slippers
+    block(-10,-22,20,3,c.skin);block(-3,-19,6,11,K);block(-2,-19,1,9,"#fff");block(2,-19,1,9,"#fff");
+    block(0,-18,1,1,"#fff");block(0,-15,1,1,"#fff");block(0,-12,1,1,"#fff");
+    block(-13,-20,4,11,HW);block(-14,-19,4,8,HW);block(9,-20,4,11,HW);block(10,-19,4,8,HW);block(-14,-12,4,1,K);block(10,-12,4,1,K);
+    block(-13,-11,26,6,K);block(-13,-6,26,1,"#fff");block(-12,-5,24,2,PK);for(var sp=0;sp<7;sp++)block(-13+sp*4,-3,2,1,K);
+    block(-9,-4,7,4,K);block(2,-4,7,4,K);
+    [-7,4].forEach(function(lx){block(lx,-3,1,1,"#fff");block(lx+2,-3,1,1,"#fff");block(lx+1,-2,1,1,"#fff");block(lx,-1,1,1,"#fff");block(lx+2,-1,1,1,"#fff")});
+    block(-11,-1,10,4,"#aab3c4");block(1,-1,11,4,"#aab3c4");block(-10,-1,6,1,"#e6ecf7");block(2,-1,6,1,"#e6ecf7");
+    // face: darker mask markings, slanted red eyes, black lips with small sharp teeth
+    block(-9,-35,18,7,MK);block(-1,-28,2,1,MK);
+    block(-8,-34,6,4,RS);block(2,-34,6,4,RS);block(-6,-33,3,3,"#fff");block(3,-33,3,3,"#fff");block(-5,-33,1,3,K);block(4,-33,1,3,K);
+    block(-9,-36,2,1,K);block(-8,-35,7,1,K);block(7,-36,2,1,K);block(1,-35,7,1,K);
+    if(singing){block(-5,-27,10,4,K);for(var tq=0;tq<5;tq++){block(-4+tq*2,-27,1,1+(tq%2),"#fff");block(-4+tq*2,-24,1,1+((tq+1)%2),"#fff")}block(-2,-24,4,1,"#b03060")}
+    else{block(-4,-26,8,2,K);for(var tq2=0;tq2<4;tq2++)block(-3+tq2*2,-26,1,1+(tq2%2),"#fff")}
+    // white hair with a dark streak; two thick curved horn-shaped hair coils tied with black ribbon
+    block(-12,-44,24,9,K);block(-11,-43,22,8,HW);block(-3,-43,2,8,"#4a3a44");block(-9,-37,4,1,HS);
+    [-1,1].forEach(function(sd){var hh=function(x,y,w,h,col){block(sd>0?x:-x-w,y,w,h,col)};
+      var hr=[[-46,4,10],[-49,6,9],[-52,8,8],[-55,10,7],[-58,12,5],[-61,13,3]];
+      hr.forEach(function(r){hh(r[1]-1,r[0]-1,r[2]+2,5,K)});
+      hr.forEach(function(r,i){hh(r[1],r[0],r[2],3,HW);hh(r[1],r[0],r[2],1,i%2?HS:"#2b2330");hh(r[1]+r[2]-2,r[0]+1,1,2,HS)});
+    });
+  }else if(k==="zestial"){
+    var K="#07050a",lm="#a6f03a",lmD="#5aa01a",mr="#7a1428",rd="#d4283c",gy="#b4b8c0",sk="#cfd2d8";
+    // high cloak collar, chest spider (black with lime-striped legs)
+    block(-11,-24,22,5,K);block(-9,-23,18,3,"#15121c");
+    block(-13,-22,4,3,K);block(9,-22,4,3,K);
+    block(-2,-18,4,4,"#000");block(-1,-17,2,2,lm);block(-1,-20,2,2,"#000");block(-1,-20,1,1,lm);block(0,-20,1,1,lm);
+    [[-3,-19],[-4,-20],[-5,-20],[-6,-19],[-3,-17],[-5,-17],[-6,-16],[-3,-16],[-5,-15],[-6,-14],[-2,-14],[-3,-13],[-4,-12]].forEach(function(p){block(p[0],p[1],1,1,lm);block(-p[0]-1,p[1],1,1,lm)});
+    // cloak edge + sleeves
+    block(-12,-22,1,13,"#1f1b28");block(11,-22,1,13,"#1f1b28");
+    // red-and-black boots
+    block(-11,-1,10,4,"#1a1218");block(1,-1,11,4,"#1a1218");block(-12,0,10,2,rd);block(1,0,10,2,rd);
+    // dark gray gaunt face: four lime eyes (top pair larger)
+    block(-8,-35,5,4,K);block(-7,-34,3,2,lm);block(-7,-34,1,1,"#e8ffb0");
+    block(3,-35,5,4,K);block(4,-34,3,2,lm);block(4,-34,1,1,"#e8ffb0");
+    block(-6,-30,4,3,K);block(-5,-29,2,1,lm);
+    block(2,-30,4,3,K);block(3,-29,2,1,lm);
+    block(-9,-31,1,6,"#464a53");block(8,-31,1,6,"#464a53");
+    if(singing){block(-4,-26,8,4,K);block(-3,-26,6,1,"#e8f0e0");block(-2,-23,4,1,"#7a2030")}
+    else{block(-4,-25,8,1,K);block(-5,-26,1,1,K);block(4,-26,1,1,K);block(-2,-24,1,1,"#e8f0e0");block(1,-24,1,1,"#e8f0e0")}
+    // tall black top hat, light gray front patch, skull, striped lime/maroon feather
+    block(-14,-41,28,4,K);block(-13,-40,26,2,"#1b1820");
+    block(-10,-65,20,25,K);block(-9,-64,18,24,"#0f0c15");block(-7,-64,2,20,"#241f2e");
+    block(-5,-58,10,10,"#2a2a30");block(-4,-57,8,8,gy);block(-4,-57,8,1,"#d6d9e0");
+    block(-9,-45,18,2,"#1b1820");
+    block(5,-49,7,6,K);block(6,-48,5,4,sk);block(7,-47,1,2,K);block(9,-47,1,2,K);block(7,-44,3,1,K);
+    for(var fi=0;fi<16;fi++){var fx=9+Math.floor(fi*.7),fy=-50-fi;block(fx,fy,3,1,K);block(fx+1,fy,2,1,fi%4<2?lm:mr);block(fx,fy+1,1,1,fi%4<2?lmD:"#4a0c1a")}
+}else if(k==="angel"){
+    var K="#17101f",WH="#fdf9fa",PKd="#f0509a",PKl="#f9a8c8",mt=singing?5:2;
+    // white fur thighs, hot-pink heeled boots, black mini skirt
+    block(-8,-6,6,6,WH);block(2,-6,6,6,WH);block(-9,-9,18,4,"#312039");
+    block(-11,-1,10,4,"#c8387a");block(1,-1,11,4,"#c8387a");block(-10,-1,6,1,"#f06aa8");block(2,-1,6,1,"#f06aa8");
+    // pink-and-white striped jacket with a heart, fluffy chest, dark pink bow tie
+    block(-10,-21,20,13,WH);block(-10,-18,20,2,PKl);block(-10,-14,20,2,PKl);block(-10,-10,20,1,"#312039");
+    heartPx(-3,-17,PKd,WH);
+    block(-9,-23,18,3,K);block(-8,-22,16,3,WH);block(-9,-19,3,1,WH);block(-4,-19,3,1,WH);block(1,-19,3,1,WH);block(6,-19,3,1,WH);
+    block(-5,-22,4,3,"#c8387a");block(1,-22,4,3,"#c8387a");block(-1,-21,2,2,"#8a1e56");
+    // four arms: top pair in long pink gloves with white cuffs, lower pair in white gloves
+    block(-14,-20,5,10,PKd);block(-14,-12,5,2,WH);block(9,-20,5,10,PKd);block(9,-12,5,2,WH);
+    block(-19,-13,5,5,K);block(-18,-12,3,3,WH);block(14,-13,5,5,K);block(15,-12,3,3,WH);
+    // heterochromia: pale-yellow eye and black eye, pink pupils, pink lids, three pink dots under each eye
+    block(-8,-35,6,1,PKl);block(2,-35,6,1,PKl);block(-9,-36,1,2,K);block(8,-36,1,2,K);
+    block(-8,-34,6,5,"#fff3a0");block(-6,-33,2,3,PKd);block(-6,-33,1,2,K);
+    block(2,-34,6,5,K);block(4,-33,2,3,PKd);block(4,-33,1,1,"#ffd0e4");
+    block(-7,-29,1,1,PKd);block(-5,-28,1,1,PKd);block(-3,-29,1,1,PKd);block(3,-29,1,1,PKd);block(5,-28,1,1,PKd);block(7,-29,1,1,PKd);
+    // wide mouth, white teeth, one gold fang
+    block(-5,-26,10,mt,"#40101d");teeth(-5,-26,5,2,"#ffffff");block(-3,-26,1,2,"#f2c230");if(singing)block(-1,-23,3,2,PKd);
+    // fluffy white hair with pink patches and puffy side tufts
+    block(-13,-46,26,11,K);block(-12,-45,24,10,WH);
+    [[-12,-48,6,3],[-5,-49,6,4],[2,-48,6,3],[8,-47,5,3]].forEach(function(r){block(r[0]-1,r[1]-1,r[2]+2,r[3]+2,K)});
+    [[-12,-48,6,3],[-5,-49,6,4],[2,-48,6,3],[8,-47,5,3]].forEach(function(r){block(r[0],r[1],r[2],r[3],WH)});
+    block(-14,-43,4,17,K);block(-13,-42,3,15,WH);block(10,-43,4,17,K);block(10,-42,3,15,WH);
+    block(-16,-38,3,5,K);block(-15,-37,2,3,WH);block(13,-38,3,5,K);block(13,-37,2,3,WH);
+    block(-8,-46,4,2,PKl);block(3,-45,5,2,PKl);block(-13,-37,2,2,PKl);block(11,-40,2,2,PKl);
+    block(-9,-38,4,2,WH);block(-3,-38,3,2,WH);block(3,-38,3,2,WH);block(6,-38,3,2,WH);
+  }else if(k==="valentino"){
+    var K="#17101f",RDc="#d4172f",WHf="#fffafc",GDv="#e8b83a",mt=singing?5:3;
+    // wing-coat, zebra trim, gold chain and heart brooch, black boots, extra pair of arms at the hips
+    block(-10,-21,20,13,RDc);block(-11,-9,22,4,"#a8101f");block(-9,-5,7,6,K);block(2,-5,7,6,K);
+    block(-1,-21,2,13,WHf);for(var zz=-20;zz<-8;zz+=2)block(-1,zz,2,1,K);
+    block(-12,-14,3,3,K);block(9,-14,3,3,K);block(-14,-12,4,2,WHf);block(10,-12,4,2,WHf);
+    block(-5,-18,10,1,GDv);block(-1,-17,2,2,GDv);
+    // neck fluff with little red hearts
+    block(-11,-24,22,6,K);block(-10,-23,20,5,WHf);block(-9,-18,4,1,WHf);block(-2,-18,5,1,WHf);block(6,-18,4,1,WHf);
+    block(-6,-22,1,1,"#e0284c");block(0,-21,1,1,"#e0284c");block(5,-22,1,1,"#e0284c");block(-3,-20,1,1,"#e0284c");block(8,-20,1,1,"#e0284c");
+    // heart-shaped gold sunglasses with pink lenses, gold fang, long pink tongue
+    heartPx(-8,-35,GDv,"#ff3d9a");heartPx(1,-35,GDv,"#ff3d9a");block(-1,-34,2,1,GDv);
+    block(0,-29,1,1,"#6c6078");
+    block(-5,-27,10,mt,"#7a0f30");teeth(-5,-27,5,2,"#f3d4dc");block(-3,-27,2,2,"#f2c230");
+    if(singing)block(-1,-24,3,4,"#ff4fa0");else block(3,-26,4,1,"#ff4fa0");
+    // bald head with moth antennae (white heart-striped feather, thin black one) and red top hat with zebra band
+    block(2,-62,5,16,K);block(3,-61,3,14,"#ffffff");block(3,-58,3,1,K);block(3,-54,3,1,K);block(3,-50,3,1,K);
+    block(-7,-58,1,12,K);block(-8,-60,1,3,K);
+    block(-9,-50,18,12,K);block(-8,-49,16,10,RDc);block(-12,-40,24,3,K);block(-11,-40,22,2,RDc);
+    block(-8,-43,16,3,"#ffffff");for(var zx=-8;zx<8;zx+=2)block(zx,-43,1,3,K);
+  }else if(k==="husk"){
+    var K="#17101f",fur="#6a5c58",furD="#4a403f",wh="#f2eee7",rd="#d8283c",rdD="#9c1a2c",gd="#e0b94a",yl="#f2d13a",mt=singing?5:2;
+    // sleeveless: taupe fur with white chest + upper arms, black trousers, suspenders, gold buttons
+    block(-14,-21,5,12,K);block(-13,-20,3,10,wh);block(-13,-14,3,5,fur);
+    block(9,-21,5,12,K);block(10,-20,3,10,wh);block(10,-14,3,5,fur);
+    block(-10,-21,20,10,fur);block(-7,-21,14,10,wh);block(-9,-14,1,3,furD);block(8,-14,1,3,furD);
+    block(-10,-11,20,4,"#1a1a24");block(-10,-11,20,1,"#2e2e3c");
+    block(-8,-21,2,10,K);block(6,-21,2,10,K);block(-8,-12,2,2,gd);block(6,-12,2,2,gd);
+    // white feet
+    block(-11,-1,10,4,fur);block(1,-1,11,4,fur);block(-12,0,10,2,wh);block(1,0,10,2,wh);
+    // head: taupe fur, white lower face + cheek fluff
+    block(-11,-31,2,6,wh);block(9,-31,2,6,wh);block(-9,-26,18,5,wh);block(-6,-30,12,5,wh);
+    // triangular cat ears beside the hat: white inside, red tip + heart, black fluff tufts
+    [-1,1].forEach(function(sd){
+      var r,x0,w,ex=function(x,ww){return sd<0?x:-x-ww};
+      for(r=0;r<12;r++){x0=-14-Math.floor(r*.3);w=2+Math.floor(r*.65);block(ex(x0-1,w+2),-56+r,w+2,1,K)}
+      block(ex(-17,10),-44,10,1,K);
+      for(r=0;r<12;r++){x0=-14-Math.floor(r*.3);w=2+Math.floor(r*.65);block(ex(x0,w),-56+r,w,1,r<3?rd:fur);
+        if(r>=3&&w>=5)block(ex(x0+2,w-4),-56+r,w-4,1,r===7?rd:wh)}
+      block(ex(-19,3),-47,3,3,K);block(ex(-19,2),-46,2,1,furD);
+    });
+    // long red feathery eyebrows w/ black stripes
+    block(-10,-36,9,2,rd);block(-8,-36,1,2,K);block(-5,-36,1,2,K);block(1,-36,9,2,rd);block(3,-36,1,2,K);block(6,-36,1,2,K);
+    // black sclera, yellow iris, slit pupil
+    block(-8,-34,6,5,K);block(-7,-33,4,3,yl);block(-6,-33,1,3,K);block(-7,-33,1,1,"#fff6b0");
+    block(2,-34,6,5,K);block(3,-33,4,3,yl);block(5,-33,1,3,K);block(3,-33,1,1,"#fff6b0");
+    // nose + mouth with sharp yellow teeth
+    block(-1,-29,3,2,"#c9707e");block(0,-27,1,1,K);
+    if(singing){block(-5,-26,10,5,K);block(-4,-25,8,3,"#40101d");teeth(-4,-26,4,2,yl);block(-3,-22,6,1,"#c9707e")}
+    else{block(-4,-26,8,1,K);block(-3,-25,1,1,yl);block(2,-25,1,1,yl)}
+    // black top hat: red band + gold button
+    block(-13,-43,26,4,K);block(-12,-42,24,2,"#2b2530");
+    block(-9,-55,18,13,K);block(-8,-54,16,12,"#17101f");block(-6,-54,2,9,"#322a3a");
+    block(-8,-46,16,3,rd);block(-8,-46,16,1,"#f05a68");block(-2,-46,4,3,gd);block(-1,-45,2,1,"#fff2a8");
+    // red bow tie
+    block(-7,-22,6,5,rdD);block(1,-22,6,5,rdD);block(-6,-22,4,4,rd);block(2,-22,4,4,rd);block(-1,-21,2,3,"#7a1020");
+}else if(k==="lucifer"){
+    var K="#17101f",WT="#f7f3ec",RDl="#d52b3f",GDl="#e8b83a",HY="#f4d58f",mt=singing?5:3;
+    // white high-collared suit with red lining, red-and-white striped waistcoat, black bow tie, black boots
+    block(-10,-21,20,13,WT);block(-5,-21,1,12,RDl);block(4,-21,1,12,RDl);block(-10,-24,5,4,WT);block(5,-24,5,4,WT);
+    block(-4,-20,8,11,"#fbf7f2");block(-3,-20,1,11,RDl);block(-1,-20,1,11,RDl);block(1,-20,1,11,RDl);block(3,-20,1,11,RDl);
+    block(-1,-18,2,1,GDl);block(-1,-14,2,1,GDl);block(-1,-10,2,1,GDl);
+    block(-4,-21,3,3,K);block(1,-21,3,3,K);block(-1,-21,2,3,RDl);
+    block(-9,-9,7,5,WT);block(2,-9,7,5,WT);block(-9,-4,7,6,K);block(2,-4,7,6,K);
+    // face: black brows, yellow eyes with red slit pupils, purple lids, rosy cheeks, sharp teeth
+    block(-9,-37,7,2,K);block(2,-37,7,2,K);block(-8,-35,6,1,"#a58ac8");block(2,-35,6,1,"#a58ac8");
+    block(-8,-34,6,4,"#fff2a0");block(-6,-34,2,4,RDl);block(-6,-33,1,2,K);block(2,-34,6,4,"#fff2a0");block(4,-34,2,4,RDl);block(4,-33,1,2,K);
+    block(-9,-30,3,2,"#f08a90");block(6,-30,3,2,"#f08a90");
+    if(singing){block(-5,-27,10,4,K);teeth(-5,-27,5,2,"#ffffff");block(-1,-24,3,1,"#c0405a")}else{block(-4,-26,8,1,K);for(var lq=0;lq<4;lq++)block(-3+lq*2,-25,1,1,"#ffffff")}
+    // slicked blond ducktail with coral streaks
+    block(-12,-41,3,10,K);block(-11,-40,2,8,HY);block(9,-41,3,10,K);block(9,-40,2,8,HY);block(-9,-40,18,3,HY);block(-4,-40,1,3,"#f08a78");block(4,-40,1,3,"#f08a78");
+    // wide-brimmed white top hat, gold snake, spiked golden crown and a red apple
+    block(-17,-45,34,4,K);block(-16,-45,32,3,"#fbf7f2");block(-9,-60,18,16,K);block(-8,-59,16,14,"#fbf7f2");block(-8,-49,16,2,RDl);
+    block(-7,-55,2,1,GDl);block(-5,-54,2,1,GDl);block(-3,-53,2,1,GDl);block(-1,-52,2,1,GDl);block(1,-51,2,1,GDl);block(3,-50,2,1,GDl);
+    block(-8,-63,2,4,GDl);block(-4,-65,2,6,GDl);block(0,-65,2,6,GDl);block(4,-65,2,6,GDl);block(7,-63,2,4,GDl);block(-8,-60,16,1,GDl);
+    block(-3,-72,6,6,K);block(-2,-71,4,4,RDl);block(-2,-71,1,1,"#ff8a98");
+  }else if(k==="emily"){
+    var K="#17101f",PW="#c3cbf5",PD="#7f8fe0",BL="#9fdcff",GL="#9aa0c8",mt=singing?4:2;
+    // light periwinkle gown, frilled turtleneck, star, puffed blue sleeves, long gloves, triangle hem, blue ballet shoes
+    block(-10,-21,20,13,PW);block(-5,-23,10,4,PD);block(-5,-24,2,1,"#ffffff");block(-1,-24,2,1,"#ffffff");block(3,-24,2,1,"#ffffff");
+    art(-2,-18,["..x..","xxxxx",".xxx.","xx.xx"],{x:"#5a6fd0"});
+    block(-15,-22,7,6,BL);block(8,-22,7,6,BL);block(-15,-17,7,1,PD);block(8,-17,7,1,PD);
+    block(-14,-16,5,8,GL);block(9,-16,5,8,GL);
+    block(-11,-9,22,9,"#dfe4ff");for(var et=0;et<5;et++){block(-10+et*4,-4,3,2,"#6f86e0");block(-9+et*4,-6,1,1,"#6f86e0")}
+    block(-11,-1,10,4,"#6f9fe8");block(1,-1,11,4,"#6f9fe8");
+    // face: pale-blue sclera, large dark-blue irises, deep purple lashes, white freckles, black lips
+    block(-8,-34,6,5,"#dff0ff");block(-7,-34,4,5,"#2c3fa8");block(-7,-34,1,1,"#ffffff");block(2,-34,6,5,"#dff0ff");block(3,-34,4,5,"#2c3fa8");block(3,-34,1,1,"#ffffff");
+    block(-9,-35,8,1,"#3b1f6a");block(1,-35,8,1,"#3b1f6a");block(-9,-34,1,2,"#3b1f6a");block(8,-34,1,2,"#3b1f6a");
+    [[-8,-29],[-6,-28],[-4,-29],[4,-29],[6,-28],[8,-29],[-1,-31],[1,-31],[0,-30]].forEach(function(q){block(q[0],q[1],1,1,"#ffffff")});
+    if(singing){block(-3,-26,6,3,K);block(-2,-24,4,1,"#6a2a5a")}else block(-3,-25,6,1,K);
+    // periwinkle hair with white roots, messy bangs
+    block(-12,-44,24,9,K);block(-11,-43,22,8,"#9aa6ee");block(-9,-43,6,1,"#f4f6ff");block(1,-43,7,1,"#f4f6ff");
+    block(-12,-41,3,12,K);block(-11,-40,2,10,"#9aa6ee");block(9,-41,3,12,K);block(9,-40,2,10,"#9aa6ee");
+    block(-10,-37,6,3,"#9aa6ee");block(-4,-37,4,2,"#9aa6ee");block(3,-37,7,3,"#9aa6ee");block(-2,-35,2,1,"#9aa6ee");
+    // light-blue tiara-spiked halo
+    ring(0,-52,9,3,0,"#bfe4ff","#4a7ab0",2);block(-6,-57,1,3,"#bfe4ff");block(-3,-58,1,4,"#bfe4ff");block(0,-58,1,4,"#bfe4ff");block(3,-58,1,4,"#bfe4ff");block(6,-57,1,3,"#bfe4ff");
+  }else if(k==="sera"){
+    var K="#17101f",SK=c.skin,GW="#a9b1d8",GL2="#dfe4ff",mt=singing?4:2;
+    // slim A-line gown, floor length, diamond hem
+    var rowsS=[[-13,6],[-10,7],[-7,8],[-4,9],[-1,10]];
+    rowsS.forEach(function(r){block(-r[1]-1,r[0],2*r[1]+2,3,K)});rowsS.forEach(function(r){block(-r[1],r[0],2*r[1],3,GW)});
+    block(-9,-3,18,1,GL2);for(var dq=0;dq<5;dq++){block(-8+dq*4,-2,2,2,"#ffffff")}block(-1,-13,2,12,"#8a93bc");
+    // narrow bodice, high frilled collar, bouffant sleeves, slim arms
+    block(-7,-23,14,11,K);block(-6,-22,12,9,GW);block(-6,-14,12,1,"#8a93bc");
+    block(-7,-26,14,5,K);block(-6,-25,12,4,GL2);block(-7,-27,2,1,GL2);block(-3,-27,2,1,GL2);block(1,-27,2,1,GL2);block(5,-27,2,1,GL2);
+    block(-13,-24,7,7,K);block(-12,-23,5,5,GL2);block(-12,-23,5,1,"#ffffff");block(6,-24,7,7,K);block(7,-23,5,5,GL2);block(7,-23,5,1,"#ffffff");
+    block(-12,-17,3,9,K);block(-11,-17,1,9,"#8a93bc");block(9,-17,3,9,K);block(10,-17,1,9,"#8a93bc");
+    poseHands(SK);
+    // head and long neck
+    block(-2,-24,4,3,SK);block(-9,-39,18,16,K);block(-8,-38,16,14,SK);
+    // face: blue-grey sclera, white irises, purple pupils and lashes, black lips, white freckles and nose streak
+    block(-8,-34,6,4,"#8aa0c0");block(-7,-34,4,4,"#ffffff");block(-6,-33,2,2,"#4b2a8a");block(2,-34,6,4,"#8aa0c0");block(3,-34,4,4,"#ffffff");block(4,-33,2,2,"#4b2a8a");
+    block(-9,-35,8,1,"#4b2a8a");block(1,-35,8,1,"#4b2a8a");block(-9,-34,1,2,"#4b2a8a");block(8,-34,1,2,"#4b2a8a");
+    block(0,-33,1,6,"#ffffff");[[-7,-29],[-5,-28],[-3,-29],[4,-29],[6,-28],[8,-29]].forEach(function(q){block(q[0],q[1],1,1,"#ffffff")});
+    if(singing){block(-3,-26,6,3,K);block(-2,-24,4,1,"#5a2a5a")}else block(-3,-25,6,1,K);
+    // silver-ombre curled hair
+    block(-11,-45,22,9,K);block(-10,-44,20,8,"#c9ccd8");block(-8,-44,5,1,"#e8eaf2");block(-10,-37,6,3,"#c9ccd8");block(-4,-37,8,2,"#c9ccd8");block(4,-37,6,3,"#c9ccd8");
+    block(-11,-41,3,13,K);block(-10,-40,2,11,"#c9ccd8");block(8,-41,3,13,K);block(8,-40,2,11,"#c9ccd8");
+    // spiked white halo with blue gems and a second halo above
+    ring(0,-53,10,3,0,"#ffffff","#6b78c0",2);[-8,-4,0,4,8].forEach(function(hx){block(hx,-58,1,4,"#ffffff");block(hx,-54,1,1,"#4a7bd0")});
+    ring(0,-63,6,2,0,"#ffffff","#6b78c0",1);
+  }else if(k==="rosie"){
+    var K="#17101f",SK2="#bcb8c6",MR="#a04860",BG="#8a3a50",PKh="#f0a0c0",RSh="#d8607f";
+    // big bell skirt with three black hem stripes, narrow waist, puffed shoulders, long sleeves with black cuffs
+    var rowsR=[[-14,7],[-11,9],[-8,11],[-5,12],[-2,13]];
+    rowsR.forEach(function(r){block(-r[1]-1,r[0],2*r[1]+2,4,K)});rowsR.forEach(function(r){block(-r[1],r[0],2*r[1],4,BG)});
+    block(-13,-4,26,1,K);block(-13,-2,26,1,K);block(-12,0,24,1,K);block(-5,3,4,2,K);block(1,3,4,2,K);
+    block(-6,-31,12,17,K);block(-5,-30,10,16,MR);block(-6,-16,12,2,K);
+    block(-5,-34,10,5,K);block(-3,-33,1,1,MR);block(0,-32,1,1,MR);block(2,-33,1,1,MR);
+    block(-13,-32,8,8,K);block(-12,-31,6,6,MR);block(-12,-31,6,1,"#c06880");block(5,-32,8,8,K);block(6,-31,6,6,MR);block(6,-31,6,1,"#c06880");
+    block(-12,-24,4,11,K);block(-11,-24,2,10,MR);block(-12,-15,4,2,K);block(8,-24,4,11,K);block(9,-24,2,10,MR);block(8,-15,4,2,K);
+    poseHands(SK2);
+    // head: pale grey skin, pitch-black eyes, rosy cheeks, wide pink-toothed smile
+    block(-9,-52,18,19,K);block(-8,-51,16,17,SK2);
+    block(-7,-47,5,5,K);block(2,-47,5,5,K);block(-6,-46,1,1,"#3a3040");block(3,-46,1,1,"#3a3040");block(-8,-48,2,1,K);block(6,-48,2,1,K);
+    block(-8,-42,3,2,"#d8a0b0");block(5,-42,3,2,"#d8a0b0");
+    block(-7,-39,1,1,K);block(6,-39,1,1,K);block(-6,-38,12,1,K);block(-5,-37,10,2,"#f4c0d0");block(-1,-37,1,2,K);block(2,-37,1,2,K);block(-3,-37,1,2,K);block(4,-37,1,2,K);
+    if(singing){block(-5,-36,10,4,K);block(-4,-36,8,1,"#f4c0d0");block(-3,-33,6,1,"#e07aa2")}else block(-4,-35,8,1,K);
+    // pink bob with deeper rose streaks and pale highlights
+    block(-11,-57,22,9,K);block(-10,-56,20,8,PKh);block(-12,-53,3,16,K);block(-11,-52,2,14,PKh);block(9,-53,3,16,K);block(9,-52,2,14,PKh);
+    block(-8,-52,16,2,PKh);block(-8,-55,1,6,RSh);block(2,-55,1,5,RSh);block(-11,-44,2,4,RSh);block(9,-46,2,4,RSh);block(-6,-56,4,1,"#ffe0ec");
+    // wide-brimmed dusty-pink hat: black band with a bow, frilled edge, two big curled plumes
+    block(-18,-60,36,5,K);block(-17,-60,34,4,"#e8a0b8");for(var rf=0;rf<9;rf++)block(-17+rf*4,-56,3,2,"#f4c4d4");
+    block(-9,-72,18,13,K);block(-8,-71,16,12,"#e8a0b8");block(-8,-63,16,3,K);block(-1,-64,2,4,RSh);block(-4,-65,3,3,RSh);block(1,-65,3,3,RSh);
+    fth(1,5,-71,13,-75,5,5,"#f8d4e0","#ffffff",K);fth(1,13,-75,20,-71,5,4,"#f8d4e0","#ffffff",K);fth(1,20,-71,23,-63,4,3,"#f8d4e0","#ffffff",K);fth(1,23,-63,22,-58,3,2,"#f8d4e0","#ffffff",K);
+    fth(1,-5,-71,-13,-74,5,5,RSh,"#f08aa8",K);fth(1,-13,-74,-19,-69,5,4,RSh,"#f08aa8",K);fth(1,-19,-69,-21,-62,4,3,RSh,"#f08aa8",K);
+  }else if(k==="lute"){
+    var K="#17101f",WH="#f4f0f2",WS="#d3cfd8",UN="#3a3a46",UNl="#5a5a68",BL="#2b2430",RDs="#a12437",GAR="#d8b248",HW="#f3eef4",mt=singing?4:2;
+    // dark exorcist uniform with a feather-pattern collar, white sash, blood stains, black leggings and boots
+    block(-10,-21,20,10,UN);for(var fy=-19;fy<-12;fy+=3)for(var fx=-9;fx<8;fx+=4)block(fx,fy,3,1,UNl);
+    block(-7,-25,14,5,UNl);block(-7,-26,2,1,UNl);block(-3,-26,2,1,UNl);block(1,-26,2,1,UNl);block(5,-26,2,1,UNl);block(-6,-24,12,1,UN);
+    block(-10,-14,20,2,"#e4e2ea");block(-12,-12,24,3,UN);block(-12,-10,24,1,UNl);
+    block(-3,-19,3,3,RDs);block(3,-16,2,2,RDs);block(-7,-12,2,2,"#7a1c2c");block(6,-11,2,2,RDs);
+    block(-9,-9,7,9,BL);block(2,-9,7,9,BL);block(-9,-9,7,1,UNl);block(2,-9,7,1,UNl);block(-11,-1,10,4,K);block(1,-1,11,4,K);
+    // arms: dark glove on one side, gold-and-black armour on the other
+    block(-13,-20,4,11,UN);block(-14,-19,4,8,"#d8d6de");
+    block(9,-20,4,11,UN);block(10,-19,4,8,GAR);block(10,-19,4,1,K);block(10,-16,4,1,K);block(10,-13,4,1,K);block(9,-20,1,3,GAR);
+    // asymmetrical white bob: long on one side, short with an undercut on the other
+    block(-12,-44,24,9,K);block(-11,-43,22,8,HW);block(-14,-42,4,21,K);block(-13,-41,3,19,HW);block(10,-42,4,11,K);block(10,-41,3,9,HW);block(10,-32,3,6,WS);block(-9,-37,9,2,HW);block(-9,-37,3,3,HW);
+    // pale face: narrow, sharp gold eyes with slit pupils, grey shadow, black lips
+    block(-9,-35,1,1,K);block(8,-35,1,1,K);block(-8,-34,7,1,K);block(1,-34,7,1,K);block(-8,-33,7,1,"#8f8e9c");block(1,-33,7,1,"#8f8e9c");
+    block(-7,-32,5,2,"#f3d97a");block(2,-32,5,2,"#f3d97a");block(-5,-32,1,2,K);block(4,-32,1,2,K);
+    block(0,-30,1,2,"#d3cfd8");
+    if(singing){block(-4,-27,8,4,K);block(-3,-27,6,1,"#e8e4ec")}else{block(-3,-26,6,2,K);block(-4,-27,1,1,K);block(3,-27,1,1,K)}
+    // mask pushed up on the forehead with black horns sweeping back, black halo with white glow
+    block(-6,-50,12,6,K);block(-5,-49,10,4,"#e6e3ec");block(-4,-48,2,2,K);block(2,-48,2,2,K);block(3,-47,1,1,"#ffffff");
+    [-1,1].forEach(function(sd){fth(sd,6,-50,12,-54,5,4,"#2b2430","#4a4256",K);fth(sd,12,-54,15,-62,4,2,"#2b2430","#4a4256",K)});
+    ring(0,-56,7,2,0,"#2b2430","#ffffff",2);block(-1,-62,2,4,BL);block(0,-58,1,1,"#ffffff");
+  }else if(k==="susan"){
+    var K="#17101f",MR="#7a1f33",MD="#4b1220",PU="#4a2a6a",BG="#bdb29a",SK=c.skin,mt=singing?4:2;
+    // long maroon 1910s dress, lace collar, long sleeves
+    block(-10,-21,20,13,MR);block(-11,-9,22,10,MR);block(-11,-2,22,2,MD);block(-5,-22,10,3,"#e8dcd0");block(-4,-19,8,1,"#e8dcd0");
+    block(-13,-20,4,11,MR);block(-14,-19,4,8,MR);block(9,-20,4,11,MR);block(10,-19,4,8,MR);
+    block(-14,-12,4,3,SK);block(10,-12,4,3,SK);
+    // black squinting eyes behind round dark-purple glasses
+    block(-9,-35,8,7,PU);block(-8,-34,6,5,K);block(1,-35,8,7,PU);block(2,-34,6,5,K);block(-1,-33,2,1,PU);
+    block(-7,-33,1,1,"#9a86b8");block(3,-33,1,1,"#9a86b8");
+    block(-6,-29,1,1,"#a89396");block(5,-29,1,1,"#a89396");block(-1,-30,2,1,"#bfa9ad");
+    // sharp teeth in a permanent scowl
+    block(-5,-26,10,mt,K);block(-6,-25,1,1,K);block(5,-25,1,1,K);
+    block(-4,-26,1,1,"#fff");block(-1,-26,1,1,"#fff");block(2,-26,1,1,"#fff");block(4,-26,1,1,"#fff");
+    // grayish-blonde chin-length 1910s bob
+    block(-12,-44,24,9,K);block(-11,-43,22,8,BG);block(-13,-41,4,14,K);block(-12,-40,3,12,BG);block(9,-41,4,14,K);block(10,-40,3,12,BG);
+    block(-9,-37,8,2,BG);block(2,-37,7,2,BG);block(-8,-43,6,1,"#d6cdb8");
+  }else if(k==="niffty"){
+    var K="#17101f",RD="#e0506e",HP="#ff5fa0",YL="#f6e27a",WH="#fbf7f2",HR="#e4506c",T="#f8ecb0",mt=singing?4:2;
+    // black tights, red-pink maid dress, white apron with three hot-pink drips, black neckerchief, long black gloves
+    block(-9,-9,7,9,K);block(2,-9,7,9,K);
+    block(-10,-21,20,13,RD);block(-11,-9,22,3,RD);block(-6,-21,12,13,WH);block(-5,-21,10,4,WH);
+    block(-4,-15,2,3,HP);block(1,-17,2,4,HP);block(3,-11,2,3,HP);
+    block(-5,-22,10,3,K);block(-2,-19,4,3,K);
+    block(-13,-20,4,11,K);block(-14,-19,4,8,K);block(9,-20,4,11,K);block(10,-19,4,8,K);
+    // red-pink choppy bob with a curl each side and a yellow streak
+    block(-12,-44,24,9,K);block(-11,-43,22,8,HR);block(-13,-41,4,12,K);block(-12,-40,3,10,HR);block(9,-41,4,12,K);block(10,-40,3,10,HR);
+    block(-15,-31,4,4,K);block(-14,-30,2,2,HR);block(11,-31,4,4,K);block(12,-30,2,2,HR);block(-1,-43,2,7,YL);
+    // one huge eye: hot-pink sclera fading to yellow, pale iris, pie-cut pupil, thick lashes
+    block(-7,-38,14,12,K);block(-6,-37,12,10,HP);block(-6,-32,12,2,"#ff9a7a");block(-6,-30,12,3,"#ffd85a");
+    block(-4,-36,8,7,"#fff3a0");block(-2,-35,4,5,K);block(0,-35,2,2,"#fff3a0");
+    block(-9,-39,3,2,K);block(6,-39,3,2,K);block(-4,-39,2,1,K);block(2,-39,2,1,K);
+    // black lips, pale yellow sharp teeth, hot-pink dots at the corners
+    block(-5,-25,10,mt,K);teeth(-5,-25,5,2,T);block(-6,-25,1,1,HP);block(5,-25,1,1,HP);
+  }else if(k==="mimzy"){
+    var K="#17101f",MA="#8e2748",PK="#b83a62",YL="#f3e6a0",PL="#efe9e0",CE="#e8397f",MV="#a77ba8",mt=singing?4:2;
+    // strapless maroon-pink flapper dress with film-tape edges, striped mauve skirt, tattered hem, maroon opera gloves and pumps
+    block(-12,-21,24,13,PK);block(-12,-21,2,13,K);block(10,-21,2,13,K);
+    for(var fy=-20;fy<-8;fy+=3){block(-12,fy,2,1,YL);block(10,fy,2,1,YL)}
+    block(-13,-9,26,9,MV);for(var sy=-8;sy<0;sy+=2)block(-13,sy,26,1,"#c7a3c9");
+    for(var ti=0;ti<6;ti++)block(-13+ti*5,0,4,1,MV);
+    block(-9,-1,7,2,"#d9c8e6");block(2,-1,7,2,"#d9c8e6");
+    block(-11,-1,10,4,MA);block(1,-1,11,4,MA);
+    block(-13,-20,4,11,MA);block(-14,-19,4,8,MA);block(9,-20,4,11,MA);block(10,-19,4,8,MA);
+    block(-5,-22,10,1,K);block(-1,-21,2,2,CE);
+    // face: black sclera, cerise pie-cut pupils, silver lids, rosy cheeks, beak nose
+    block(-8,-35,6,1,"#c9c9d6");block(2,-35,6,1,"#c9c9d6");
+    block(-8,-34,6,4,K);block(2,-34,6,4,K);block(-6,-33,2,3,CE);block(4,-33,2,3,CE);block(-6,-32,1,1,K);block(4,-32,1,1,K);
+    block(-9,-36,3,1,"#7a1048");block(6,-36,3,1,"#7a1048");block(-9,-35,1,1,"#7a1048");block(8,-35,1,1,"#7a1048");
+    block(-9,-29,3,2,"#f08aa8");block(6,-29,3,2,"#f08aa8");
+    block(-1,-31,2,3,"#bba7cf");block(0,-28,2,1,"#a58ac0");
+    block(-4,-26,8,mt,"#5a0d3a");teeth(-4,-26,4,2,YL);
+    // platinum 1920s bob, black feather headband with a cerise gem
+    block(-12,-44,24,8,K);block(-11,-43,22,7,PL);block(-13,-41,4,13,K);block(-12,-40,3,11,PL);block(9,-41,4,13,K);block(10,-40,3,11,PL);
+    block(-8,-42,5,1,"#d8d0c8");block(0,-41,6,1,"#d8d0c8");block(-12,-34,2,1,"#d8d0c8");
+    block(-11,-39,22,2,K);block(5,-41,4,4,CE);block(6,-40,1,1,"#fff");
+    block(6,-48,3,7,MA);block(7,-47,1,1,YL);block(7,-44,1,1,YL);block(9,-51,3,8,"#a8325a");block(10,-49,1,1,YL);block(10,-46,1,1,YL);
+  }else if(k==="stpeter"){
+    var K="#17101f",SK="#f6e4d6",HL="#f1dc9a",HD="#d8bf72",BLv="#92d0f4",BLd="#5fa8d8",CR="#f8ecb0",GD="#d8b248",mt=singing?4:2;
+    // light-blue robe over a pale-yellow shirt with gold cuffs, gold cross and hem, pink-red bow tie
+    block(-10,-21,20,21,BLv);block(-3,-21,6,9,CR);block(-3,-21,1,9,GD);block(2,-21,1,9,GD);
+    block(-14,-20,5,11,CR);block(9,-20,5,11,CR);block(-14,-12,5,2,GD);block(9,-12,5,2,GD);
+    block(-5,-9,1,8,BLd);block(4,-9,1,8,BLd);block(-1,-7,2,7,GD);block(-3,-5,6,2,GD);block(-11,-1,22,2,GD);
+    block(-4,-21,3,3,"#e88a8a");block(1,-21,3,3,"#e88a8a");block(-1,-20,2,2,"#c86060");
+    // turquoise eyes, royal-blue brows, rosy cheeks, big smile
+    block(-8,-36,6,1,"#2c46b8");block(2,-36,6,1,"#2c46b8");block(-9,-35,1,1,"#2c46b8");block(8,-35,1,1,"#2c46b8");
+    block(-7,-34,5,4,"#26b8a8");block(-7,-34,5,1,"#1a8a7c");block(-7,-34,1,1,"#bffff4");block(2,-34,5,4,"#26b8a8");block(2,-34,5,1,"#1a8a7c");block(2,-34,1,1,"#bffff4");
+    block(-9,-30,2,1,"#f4a8a0");block(7,-30,2,1,"#f4a8a0");
+    if(singing){block(-3,-27,7,3,"#7a2a2a");block(-3,-27,7,1,"#ffffff")}else{block(-3,-27,7,1,"#a05050");block(-4,-28,1,1,"#a05050");block(4,-28,1,1,"#a05050")}
+    // short curly pale-blonde hair with gold tufts
+    block(-12,-44,24,9,K);block(-11,-43,22,8,HL);for(var cq=0;cq<5;cq++){block(-11+cq*5,-46,4,3,K);block(-10+cq*5,-45,2,2,HL)}
+    block(-8,-42,2,1,HD);block(0,-41,2,1,HD);block(6,-42,2,1,HD);block(-13,-41,3,9,K);block(-12,-40,2,7,HL);block(10,-41,3,9,K);block(10,-40,2,7,HL);
+    block(-9,-37,18,2,HL);
+    ring(0,-52,9,3,0,"#ffffff","#2c3a5a",2);
+  }else if(k==="cannibal"){
+    var K="#17101f",VE="#6b4a3a",CP="#4a3a30",SH="#e8e0d4",PT="#f4c8d4",mt=singing?5:3;
+    // generic Cannibal Town resident: pale, pitch-black eyes, no nose, sharp pink teeth, 1910s vest and flat cap
+    block(-10,-21,20,13,SH);block(-8,-21,16,13,VE);block(-3,-21,6,13,SH);block(-1,-20,2,2,K);block(-7,-21,1,12,K);block(6,-21,1,12,K);
+    block(-13,-20,4,11,SH);block(-14,-19,4,8,SH);block(9,-20,4,11,SH);block(10,-19,4,8,SH);
+    block(-9,-9,7,9,"#3b2f2a");block(2,-9,7,9,"#3b2f2a");block(-11,-1,10,4,K);block(1,-1,11,4,K);
+    block(-8,-34,5,5,K);block(3,-34,5,5,K);block(-7,-33,1,1,"#3a3340");block(4,-33,1,1,"#3a3340");
+    block(-6,-27,12,mt,K);teeth(-6,-27,6,2,PT);teeth(-5,-27+mt,5,2,PT,1);block(-7,-28,1,2,K);block(6,-28,1,2,K);
+    block(-6,-31,12,1,"#b6a7ad");
+    block(-12,-44,24,8,K);block(-11,-43,22,7,CP);block(-14,-38,28,3,K);block(-13,-38,26,2,"#3b2f2a");block(-5,-43,6,1,"#6a5648");
+  }else if(k==="cherri"){
+    var K="#17101f",PK="#f27d97",PL="#f7e3cf",CO="#ff8f70",CD="#e0654a",YL="#fff0a0",T="#f6e7a0",mt=singing?5:3;
+    // torn pink-red crop top with black X, bare midriff, torn skirt, ripped black leggings
+    block(-10,-21,20,7,"#e8506a");block(-10,-14,20,3,c.skin);block(-10,-11,20,4,"#d83f58");block(-8,-7,3,1,"#d83f58");block(3,-7,4,1,"#d83f58");
+    block(4,-22,6,2,K);
+    block(-8,-20,1,1,K);block(-6,-20,1,1,K);block(-7,-19,1,1,K);block(-8,-18,1,1,K);block(-6,-18,1,1,K);
+    block(-9,-21,1,1,YL);block(-5,-21,1,1,YL);block(-9,-17,1,1,YL);block(-5,-17,1,1,YL);
+    block(-8,-5,2,2,"#e8b4a8");block(4,-4,2,2,"#e8b4a8");
+    // bare arms: coral bomb tattoo on one, coral fingerless glove on the other
+    block(-13,-20,4,11,c.skin);block(-14,-19,4,8,c.skin);block(-13,-18,1,2,CO);block(-12,-16,2,1,CO);block(-13,-14,2,1,CO);
+    block(9,-20,4,11,c.skin);block(10,-19,4,8,c.skin);block(10,-15,4,5,CO);block(10,-15,4,1,K);
+    // hair: flamingo pink with platinum streaks
+    block(-12,-44,24,8,K);block(-11,-43,22,7,PK);block(-9,-42,4,1,PL);block(2,-41,5,1,PL);block(-3,-43,2,3,PL);
+    block(-13,-41,4,16,K);block(-12,-40,3,14,PK);block(-12,-34,2,3,PL);block(9,-41,4,16,K);block(10,-40,3,14,PK);block(10,-34,2,3,PL);
+    block(-10,-37,4,3,PK);block(6,-37,4,3,PK);
+    // high side ponytail shaped like a bomb with a lit fuse
+    block(-16,-58,11,11,K);block(-15,-57,9,9,PK);block(-14,-56,2,5,PL);block(-10,-52,3,4,"#e55c7a");
+    block(-13,-48,7,5,K);block(-12,-46,5,2,PK);block(-11,-62,2,4,PL);block(-12,-65,4,3,"#ffe36e");block(-11,-66,2,1,"#ff7a3a");
+    // the single big eye: coral sclera, light-yellow X pupil, heavy mascara
+    block(-6,-35,12,10,K);block(-5,-34,10,8,CO);block(-5,-34,10,2,CD);
+    [[-3,-33,2],[1,-33,2],[-2,-32,4],[-1,-31,2],[-1,-30,2],[-2,-29,4],[-3,-28,2],[1,-28,2]].forEach(function(r){block(r[0],r[1],r[2],1,YL)});
+    block(-8,-36,2,1,K);block(6,-36,2,1,K);block(-3,-36,1,1,K);block(2,-36,1,1,K);
+    block(-8,-27,1,1,CO);block(-6,-25,1,1,CO);block(7,-28,1,1,CO);block(5,-24,1,1,CO);block(-8,-31,1,1,CO);block(7,-32,1,1,CO);
+    // black lips, sharp pale-yellow teeth
+    block(-6,-25,12,mt,K);teeth(-6,-25,6,2,T);teeth(-5,-25+mt,5,2,T,1);
+  }else if(k==="baxter"){
+    var K="#17101f",SK="#8fa9b8",SKh="#b4cad5",SKs="#6a8598",HB="#26379a",HBd="#19246e",HBh="#4766d0",HBs="#8aa4c8",CY="#42e8f2",CYd="#1cb0bf",CO="#ff8090",COd="#c9506a",YLs="#f6dd62",YLh="#fff7b4",YLd="#d6a63a",LC="#7d968e",LCh="#a3bab1",LCd="#586f68",BT="#3c4249",BTh="#5d6772",BU="#f7e47c",mt=singing?5:2;
+    // long greenish-grey lab coat that reaches the boots, low-heeled black boots
+    block(-12,-10,24,11,K);block(-11,-9,22,9,LC);block(-11,-9,22,1,LCh);block(-11,-3,22,2,LCd);block(-1,-9,2,8,LCd);block(-8,-6,1,3,LCd);block(7,-6,1,3,LCd);
+    block(-13,-1,11,6,K);block(-12,0,9,4,BT);block(-12,0,9,1,BTh);block(-12,3,9,1,"#2a2e33");block(2,-1,11,6,K);block(3,0,9,4,BT);block(3,0,9,1,BTh);block(3,3,9,1,"#2a2e33");
+    // coat front: collar, seam, yellow buttons, breast pocket with pens, hip pocket
+    block(-6,-21,12,3,LCh);block(-6,-21,12,1,"#cfe2da");block(-1,-21,2,13,LCd);
+    [-18,-14,-10].forEach(function(by){block(2,by,3,3,K);block(3,by,1,2,BU)});
+    block(-9,-17,6,5,K);block(-8,-16,4,4,LCd);block(-8,-19,1,3,CY);block(-6,-19,1,3,CO);block(-5,-18,1,2,BU);
+    block(-14,-12,5,1,LCh);block(9,-12,5,1,LCh);
+    // fin-ears (same blue-grey as skin) with ridges
+    var FIN={K:K,b:SKh,a:SK,c:SKs};
+    art(-19,-37,["........K",".......KK","....KKKbK","..KKbbaaK",".KbbaaaacK","KbbaaaaccK",".KKbaaaccK","...KKaaccK",".....KKcK.","......KK.."],FIN,0);
+    art(-19,-37,["........K",".......KK","....KKKbK","..KKbbaaK",".KbbaaaacK","KbbaaaaccK",".KKbaaaccK","...KKaaccK",".....KKcK.","......KK.."],FIN,1);
+    // swept-back royal blue hair with blue-grey streaks, cyan dots and a scalloped hairline
+    block(-12,-45,24,10,K);block(-11,-44,22,8,HB);block(-11,-44,22,2,HBh);
+    block(-12,-40,3,7,K);block(-11,-39,2,5,HB);block(9,-40,3,7,K);block(9,-39,2,5,HB);
+    [[-8,-43,2,5],[-3,-43,1,6],[3,-43,2,5],[7,-42,1,5],[-6,-37,3,1],[2,-37,3,1]].forEach(function(r){block(r[0],r[1],r[2],r[3],HBs)});
+    [[-10,-38],[-5,-41],[0,-42],[4,-39],[8,-40],[-1,-38]].forEach(function(d){block(d[0],d[1],1,1,CY)});
+    block(-9,-36,3,1,HBd);block(-3,-36,3,1,HBd);block(3,-36,3,1,HBd);block(7,-36,2,1,HBd);
+    // heavy coral goggles with yellow lenses over cyan eyes
+    block(-10,-37,10,10,K);block(0,-37,10,10,K);block(-2,-34,4,4,K);block(-2,-33,4,2,CO);
+    var GF={C:CO,Y:YLs,h:YLh,e:COd};
+    art(-9,-36,[".CCCCCC.","CYYYYYYC","CYYYYYYC","CYYYYYYC","CYYYYYYC","CYYYYYYC","CYYYYYYC",".eeeeee."],GF,0);
+    art(-9,-36,[".CCCCCC.","CYYYYYYC","CYYYYYYC","CYYYYYYC","CYYYYYYC","CYYYYYYC","CYYYYYYC",".eeeeee."],GF,1);
+    [-1,1].forEach(function(s){var ex=function(x,y,w,h,c){block(s<0?x:-x-w,y,w,h,c)};
+      ex(-7,-34,4,4,CY);ex(-6,-33,2,3,CO);ex(-5,-33,1,3,K);ex(-7,-34,1,1,"#e8ffff");ex(-8,-35,2,1,YLh);ex(-4,-31,1,1,CYd);
+      // three cyan freckles under each eye
+      ex(-8,-27,1,1,CY);ex(-6,-26,1,1,CY);ex(-4,-27,1,1,CY)});
+    // wide curled grin: interlocking pointed cyan teeth, underbite
+    block(-9,-26,1,2,K);block(8,-26,1,2,K);block(-8,-25,16,mt+2,K);
+    for(var ti=0;ti<8;ti++){block(-7+ti*2,-24,1,singing?2:1,CY)}
+    for(var tj=0;tj<8;tj++){block(-8+tj*2,-24+mt,1,1,CY)}
+    if(singing){block(-5,-22,10,1,"#6a2038");block(-3,-21,6,1,"#e0607a")}
+    // nostril dots
+    block(-2,-27,1,1,SKs);block(1,-27,1,1,SKs);
+    // anglerfish lure: glowing yellow bulb, two cyan stripes, curved stalk (glow pulses on the beat)
+    var gl=.16+(p.beat||0)*.22;block(-3,-61,7,7,"rgba(255,244,150,"+gl+")");block(-4,-60,9,5,"rgba(255,244,150,"+(gl*.8)+")");block(-2,-62,5,9,"rgba(255,244,150,"+(gl*.8)+")");
+    art(-3,-62,["..KKK..",".KcccK.",".KdddK.",".KcccK.","KKKKKKK","KyyyyyK","KyhhhyK","KyhwhyK","KyhhhyK","KooyooK",".KoooK.","..KKK..","...KdK..","...KdK..","..KdK...","..KdK...","..KdK..."],{K:K,c:CY,d:HBd,y:YLs,h:"#fff0a0",w:"#ffffff",o:YLd},0);
+  }else if(k==="abel"){
+    var K="#17101f",SKn="#fbe6d6",SKh="#fff2e8",SKs="#ecc3b0",HR="#f3de9e",HRh="#fff4c4",HRs="#d2b66a",AM="#f2b434",AMd="#c98a1c",CRM="#f6ecc0",CRs="#dccd90",YEL="#f2d466",GD="#e8b93a",GDh="#ffe27a",PK="#f08aa8",PKd="#c85f80",BLK="#2a2530",WH="#ffffff",WHs="#dbe3f2",mt=singing?5:2;
+    // chubby cassock-style marching-band coat with gold hem and dark boots
+    block(-14,-1,10,6,K);block(-13,0,8,4,"#3a3345");block(-13,0,8,1,"#5a5068");block(4,-1,10,6,K);block(5,0,8,4,"#3a3345");block(5,0,8,1,"#5a5068");
+    block(-16,-23,32,24,K);block(-15,-22,30,22,CRM);block(-15,-22,30,2,"#fff8d6");block(-15,-2,30,2,GD);block(-15,-3,30,1,GDh);
+    block(-15,-9,3,7,CRs);block(12,-9,3,7,CRs);block(-1,-20,2,18,CRs);block(-8,-8,1,6,CRs);block(7,-8,1,6,CRs);
+    [-19,-15,-11].forEach(function(by){block(-10,by,8,1,PK);block(-10,by+1,8,1,PKd);block(-3,by-1,3,4,K);block(-2,by,2,2,GD);block(2,by,8,1,PK);block(2,by+1,8,1,PKd);block(0,by-1,3,4,K);block(1,by,2,2,GD)});
+    block(-14,-8,28,2,PK);block(-14,-6,28,1,PKd);
+    [-1,1].forEach(function(s){var ex=function(x,y,w,h,c){block(s<0?x:-x-w,y,w,h,c)};
+      ex(-19,-24,9,5,K);ex(-18,-23,7,3,YEL);ex(-18,-23,7,1,GDh);ex(-19,-19,9,1,GD);
+      for(var f=0;f<4;f++)ex(-19+f*2,-18,1,2,GD);
+      ex(-17,-20,6,8,K);ex(-16,-19,4,4,YEL);ex(-16,-15,4,3,"#f7ecaa");ex(-17,-13,6,1,PK);ex(-16,-12,4,2,BLK)});
+    poseHands(BLK);
+    // round, chubby face: wider through the cheeks, soft jaw
+    [[-43,-36,20],[-35,-26,24],[-25,-23,20],[-22,-22,14]].forEach(function(b){block(-b[2]/2-1,b[0]-1,b[2]+2,b[1]-b[0]+3,K)});
+    [[-43,-36,20],[-35,-26,24],[-25,-23,20],[-22,-22,14]].forEach(function(b){block(-b[2]/2,b[0],b[2],b[1]-b[0]+1,SKn)});
+    block(-9,-42,18,2,SKh);block(-10,-24,20,2,SKs);block(-7,-22,14,1,SKs);
+    [-1,1].forEach(function(s){var ex=function(x,y,w,h,c){block(s<0?x:-x-w,y,w,h,c)};
+      ex(-9,-34,7,1,K);ex(-10,-35,1,2,K);ex(-9,-33,7,4,AM);ex(-9,-33,7,1,"#e09a20");ex(-8,-32,2,2,"#fff3b0");ex(-9,-30,7,1,AMd);ex(-8,-36,5,1,HRs);
+      ex(-9,-29,7,1,"#e2b6c0");ex(-11,-28,4,3,"#f7a6b2");ex(-10,-27,2,1,"#ffc4cc")});
+    block(-1,-29,2,2,SKs);block(-1,-29,1,1,"#e0a898");
+    if(singing){block(-5,-26,10,5,K);block(-4,-26,3,2,WH);block(1,-26,3,2,WH);block(-3,-22,6,2,"#e0607a")}else{block(-4,-25,8,2,K);block(-3,-25,2,1,WH);block(1,-25,2,1,WH);block(-5,-26,1,1,K);block(4,-26,1,1,K)}
+    // wavy pale-blonde fringe and locks framing the face
+    block(-11,-45,22,5,K);block(-10,-44,20,4,HR);block(-10,-44,20,1,HRh);
+    art(-11,-41,["KHHHHHH","KHHHHhH","KHHHHK.","KHHHK..","KHHK...","KHHK...","KHHHK.."," KHHK.."],{K:K,H:HR,h:HRh},0);
+    art(-11,-41,["KHHHHHH","KHHHHhH","KHHHHK.","KHHHK..","KHHK...","KHHK...","KHHHK.."," KHHK.."],{K:K,H:HR,h:HRh},1);
+    block(-12,-37,3,14,K);block(-11,-36,2,12,HR);block(-11,-36,1,12,HRh);block(-10,-24,3,3,K);block(-10,-24,2,2,HR);block(9,-37,3,14,K);block(9,-36,2,12,HR);block(10,-36,1,10,HRs);block(8,-24,3,3,K);block(8,-24,2,2,HR);
+    // dented golden halo, tilted off to one side
+    ring(-2,-64,12,3,3,GD,K,2,-.9,"#b8892a");
+    // pale-yellow shako: pink bands, big pink A, visor
+    block(-11,-45,22,3,K);block(-10,-44,20,2,"#f7ecaa");block(-10,-43,20,1,PK);
+    block(-9,-57,18,13,K);block(-8,-56,16,11,"#f7ecaa");block(-8,-56,16,2,"#fff8d0");block(-8,-56,16,1,PK);block(-8,-47,16,2,PK);block(-8,-45,16,1,PKd);
+    art(-3,-53,[".PPP.","PP.PP","PPPPP","PP.PP","PP.PP"],{P:PK},0);
+    // big fluffy white plume off the right side of the hat
+    block(5,-62,5,6,K);block(6,-61,3,4,PK);
+    art(3,-72,["....KKKK....","..KKWWWWKK..",".KWWWwWWWWK.","KWWWWWWwWWWK","KWwWWWWWWWWK","KWWWWWWWwWWK","KWWWwWWWWWK.",".KWWWWWWWWK.",".KWWwWWWWK..","..KWWWWWWK..","..KWWWwWK...","...KWWWWK...","...KKWWK....","....KWK....."],{K:K,W:WH,w:WHs},0);
+  }else if(k==="speaker"){
+    // The Speaker of God, drawn from a pixel map traced from the official art (SP_ROWS)
+    var SP_PAL={"h": "#f9e49a", "B": "#b8661a", "P": "#eeb08c", "y": "#fff6c0", "G": "#e8c260", "E": "#78d6ee", "m": "#8a3a5c", "C": "#fff8d8", "M": "#5a2040", "c": "#f1e2a6", "L": "#8a6a34", "p": "#f8cdac", "Y": "#fdee9c", "n": "#b8661a", "e": "#e4fbff", "g": "#f7dc8a", "b": "#e08a3a"};
+    var SP_ROWS=["....................................y...................................", "....................................y...................................", ".........LLLL...............y................y...............LLLL.......", "........LLGGLL..............y...yyyyyyyyyy...y..............LLGGLL......", "........LGGYYLL..............yyy..........yyy..............LLYYGGL......", "........LGGYYYL.............yy..............yy.............LYYYGGL......", ".......LLGGYYYLL...........yy................yy...........LLYYYGGLL.....", "......LLGGYYYYYLL.........yy..................yy.........LLYYYYYGGLL....", "......LGGYYYYYYYL.....yy.yy.LLLLLLLLLLLLLLLLLL.yy.yy.....LYYYYYYYGGL....", "......LGGYYYYYYYLL......yLLLLghhhhhhhhhhgggggLLLLy......LLYYYYYYYGGL....", ".....LLGGYYYYYYYYLL....LLLghhhhhhhhhhhggggggggggLLL....LLYYYYYYYYGGLL...", "....LLGGYYYYYYYYYYLL..LLghhCChhhhhhgCCgggggggCCgggLL..LLYYYYYYYYYYGGLL..", "....LGGYYYYYYYYYYYYLLLLgghhhhhhhCCggCCgggCCggggggggL.LLYYYYYYYYYYYYGGL..", "....LGGYYYYYYYYYYYYYLyyghhhhhhhhCCggCCgggCCggggggggLLLYYYYYYYYYYYYYGGL..", "...LLGGYYYYYYYYYYYYYLyggggggggggCCggCCgggCCgggggggggLLYYYYYYYYYYYYYGGLL.", "...LGGYYYYYYYYYYYYYYYyggggggggggCCggCCgggCCgggggggggLYYYYYYYYYYYYYYYGGL.", "..LLGGYYYYYYYYYYYYYYYyggggggggggCCggCCgggCCgggggggggYYYYYYYYYYYYYYYYGGLL", "..LGGYYYYYYYYYYYYYYYYyggggggggggCCgggCgggCCgggggggggYYYYYYYYYYYYYYYYYGGL", "..LGGYYYYYYYYYYYYYYYYyggggggggggMggMggMggMCgggggggggYYYYYYYYYYYYYYYYYGGL", "..LGGYYYYYYYYYYYYYYYYGggggggggggMggMggMggMggggggggggGYYYYYYYYYYYYYYYYGGL", "..LGGYYYYYYYYYYYYYYGMMMMgggggggggMMggggMMgggggggggMMMMGYYYYYYYYYYYYYYGGL", "..LGGYYYYYYYYYYYYGGYYyGmMMMMMGGGGGGGGGGGGGGGGMMMMMmGYYYGGYYYYYYYYYYYYGGL", "..LGGYYYYYYYYYYYGYYYYygGGGGGmmmmmmmmGGmmmmmmmmGGGGGgYYYYYGYYYYYYYYYYYGGL", "..LGGYYYYYYYYYGGYYYYYygmmmmmmmmmmmmmCCmmmmmmmmmmmmmgYYYYYYGGYYYYYYYYYGGL", "..LGGYYYYYYYYGYYYYYYYygggmmmmmmmCeEeCCeEeCmmmmmmmgggYYYYYYYYGYYYYYYYYGGL", "..LGGYYYYYYGGYYYYYYYGMMMMMMMMMMcCCCCCCCCCCcMMMMMMMMMMGYYYYYYYGGYYYYYYGGL", "..LLGGYYYYGYYYYYYYGGYyggMMMMMMMcLCCbbbbCCCcMMMMMMMggYYGGYYYYYYYGYYYYGGLL", "...LGGYYYYYYYYYYGGYYYyggggggggLcLCCbbbbCCLcLggggggggYYYYGGYYYYYYYYYYGGL.", "...LLGGYYYYYYYGGYYYYYyggggggggLLLCCCbbCCLLLLggggggggYYYYYYGGYYYYYYYGGLL.", "....LGGYYYYYGGYYYYYYYygggggggCCCCCCCBBCCCCCCCgggggggYYYYYYYYGGYYYYYGGL..", "....LGGYYYGGYYYYYYYGGGygggggCCCCCCMCCCCMCCCCCCgggggYGGGYYYYYYYGGYYYGGL..", "....LLGGGGYYYYYYYGGYYyyggggCCCCCCCLCCCCLCCCCCCCggggYYYYGGYYYYYYYGGGGLL..", ".....LLGGYYYYYGGGYYYYyygggCCCCCCCCLCCCCLCCCCCCCCgggYYYYYYGGGYYYYYGGLL...", "......LGGYYYGGYYYYYYYyyggCpppppCCCLCCCCLCCCpppppCggYYYYYYYYYGGYYYGGL....", "......LGGYGGYYYYYYYYYyyggppppppCCLLCCCCLLCCppppppggYYYYYYYYYYYGGYGGL....", "..LLLLLLGGYYYYYYYYYYYYYYCppppppCCLLCCCCLLCCppppppCYYYYYYYYYYYYYYGGLLLLLL", "..LCCCCCcLLLLLLLLLLLLLLLCpppppCCcLggggggLcCCpppppCLLLLLLLLLLLLLLLcCCCCCL", "..LCCCCCCCCCCcLLLLLL..LCCpppppCCcLcggggcLcCCpppppCCL..LLLLLLcCCCCCCCCCCL", "..LCCCCCGCCCCGCCCCGLLLLCCpppppCCLcgyyyygcLCCpppppCCLLLLGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCCCCpppCCGLLgyyyygLLGCCpppCCCCCCCGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCCCCCCCCCGLpggyyggpLGCCCCCCCCCCCCGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCCCCCCCCGGLpggggggpLGGCCCCCCCCCCCGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCCCCCCCCGGLpggggggpLGGCCCCCCCCCCCGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCGCCCCCGGLppggggggppLGCCCCCCGCCCCGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCGCCCCCGGLppppppppppLGCCCCCCGCCCCGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCGCCCCCGGLppppppppppLGCCCCCCGCCCCGCCCCGCCCCGCCCCCL", "..LCCCCCGCCCCGCCCCGCCCCGCCCCCCCLppppppppppLGCCCCCCGCCCCGCCCCGCCCCGCCCCCL", "..LcccccGCCCCGCCCCGCCCCGCCCCCCCLppppppppppLGnnnCCCGCCCCGCCCCGCCCCGcccccL", "..LcccccGCCCCGCCCCGCCCCGCggCCCCppppppppppppLnnnggCGCCCCCCCCCGCCCCGcccccL", "..LcccccGCCCCGCCCCGCCCCGgggCCCCppppppppppppLGGggggCCCCCCCCCCCCCCCGcccccL", "..LLLLLLGCCCCGCCCCGccccGgggnnnLppppppppppppLGGggggCCCCCCCCCCCCCCCGLLLLLL", ".......LccccccccccccccccgggnnnLppppppppppppLGGggggCCCcCccCCCCCCCccL.....", ".......LccccccccccccccccggggGGLppppppppppppLGGggggcccccccccCCCCCCcL.....", ".......LcccccccccccLLLLggggGGLppppppppppppppLGGggggLLLLccccccCCCCCLL....", ".......LLLLLLLLLLLLL..LggggGGLppppppppppppppLGGggggL..LLLLLLLLCCCCCL....", "....LLLLLLL..........LLggggGGLppppppppppppppLGGggggLL........LLCCCCLL...", "...LLppcCcLL.........LggggGGLppppppppppppppppLGGggggL.........LLCCCCL...", "...LpPPcCccL.........LggggGGLppppppppppppppppLGGggggL..........LCCCCLL..", "...LpPPcCccL........LLggggGGLppppppppppppppppLGGggggLL.........LLCCCCL..", "...LpPPcCccL........LggggGGLppppppppppppppppppLGGggggL..........LCCCCL..", "...LpPPccccL........LggggGGLppppppppppppppppppLGGggggL..........LLCCCL..", "...LLppcccLL.......LLggggGGLppppppppppppppppppLGGggggLL..........LCCCLL.", ".LLLLLLLLLL........LggggGGLppppppppppppppppppppLGGggggL..........LCCCCL.", "LLppcCCCCcLL.......LggggGGLppppppppppppppppppppLGGggggL..........LCCCCL.", "LpPPcCCCCccL......LLggCCCGLppppppppppppppppppppLGCCCggLL.........LLCCCL.", "LpPPcCCCCccL......LgCCCCCLpCCCppppppppppppppCCCpLCCCCCgL..........LCCCL.", "LpPPcCCCCccLLLLLLLLCCCCCCLpCCCppCCCppppCCCppCCCpLCCCCCCLL........LLCCCL.", "LpPPcCCCCccLppcCCcCCCCCCGpCCCCppCCCppppCCCppCCCCpGCCCCCCL........LCCCCL.", "LpPPcCCCCccpPPcCCcCCCCCCLpCCCCppCCCppppCCCppCCCCpLCCCCCCLL......LLCCCCL.", "LpPPcccccccpPPcCCCCCCCCGLpCCCpppCCCppppCCCpppCCCpLGCCCCCCLL....LLCCCCLL.", "LLppccccccLpPPcCCCCCCCLLLpCCCpppCCCppppCCCpppCCCpLLLCCCCCCLL..LLCCCCCL..", ".LLLLLLLLLLpPPcCCCCCCCLLppCCCpppCCCppppCCCpppCCCppLLCCCCCCCLL.LCCCCCLL..", "..........LpPPCCCCCCCLLLppCCpppppCCppppCCpppppCCppLLLCCCCCCCLLLCCCCLL...", "..........LLpCCCCCCCCL.LppCCpppppCCppppCCpppppCCppL.LCCCCCCCCLLCcCLL....", "..........LLCCCLLLCCLL.LLCCCLLLLLCCLLLLCCLLLLLCCCLL.LLCCLLLCCCLLLLL.....", "..........LCCCLLLLCLL...LCCLL...LCCL..LCCL...LLCCL...LLCLLLLCCCL........", ".........LLCCLL.LCLL....LCCL....LCCL..LCCL....LCCL....LLCL.LLCCLL.......", "........LLCLLL.LLCL.....LCLL....LCLL..LLCL....LLCL.....LCLL.LLLCLL......", "........LCLL...LCLL....LLCL.....LCL....LCL.....LCLL....LLCL...LLCL......", "........LLL....LLL.....LCLL.....LCL....LCL.....LLCL.....LLL....LLL......", ".......................LCL......LCL....LCL......LCL.....................", ".......................LLL......LLL....LLL......LLL....................."];
+    art(-37,-73,SP_ROWS,SP_PAL,0);
+    // her beak opens when she sings
+    if(singing){block(-2,-45,4,2,"#7a2030");block(-1,-43,2,1,"#e08a3a");block(-1,-42,2,1,"#b8661a")}
+    poseHands("#fff8d8");
+  }else if(k==="zeezi"){
+    var K="#17101f",PK="#f4bccb",PKh="#ffdce6",PKd="#e07896",PKdd="#b8527a",GR="#5dff72",GRd="#1fae3c",GRh="#b9ffc6",DK="#2b1f3a",DKh="#4a3860",TT="#7dff8a",mt=singing?5:2;
+    function limb(x0,y0,x1,y1,c1){var n=9,i,x,y;for(i=0;i<=n;i++){x=Math.round(x0+(x1-x0)*i/n);y=Math.round(y0+(y1-y0)*i/n);block(x-2,y-2,5,5,K)}for(i=0;i<=n;i++){x=Math.round(x0+(x1-x0)*i/n);y=Math.round(y0+(y1-y0)*i/n);block(x-1,y-1,3,3,c1)}}
+    // long slim darker-pink legs with scale flecks, dark boots with neon soles
+    [-1,1].forEach(function(s){var ex=function(x,y,w,h,c){block(s<0?x:-x-w,y,w,h,c)};
+      ex(-8,-16,6,16,K);ex(-7,-15,4,14,PKd);ex(-7,-15,1,14,"#f09ab6");ex(-5,-11,1,1,PKdd);ex(-6,-7,1,1,PKdd);ex(-5,-3,1,1,PKdd);
+      ex(-10,-2,9,7,K);ex(-9,-1,7,5,DK);ex(-9,-1,7,1,DKh);ex(-9,3,7,1,GR)});
+    // hips: dark shorts with neon trim, spiked belt
+    block(-9,-24,18,10,K);block(-8,-23,16,8,DK);block(-8,-23,16,1,DKh);block(-8,-16,16,1,GR);block(-1,-23,2,8,K);[-6,-2,2,5].forEach(function(sx){block(sx,-26,2,3,K);block(sx,-25,1,2,GR)});
+    // narrow waist, chest piece
+    block(-6,-31,12,8,K);block(-5,-30,10,6,PK);block(-5,-30,2,6,PKh);block(1,-28,3,3,PKd);
+    block(-8,-40,16,11,K);block(-7,-39,14,9,DK);block(-7,-39,14,1,DKh);block(-7,-32,14,1,GR);block(-1,-39,2,8,K);block(-6,-36,2,2,GR);block(4,-36,2,2,GR);
+    // slim arms with neon feather cuffs
+    var lt=lane===0?[-15,-21]:(lane===1?[-13,-19]:[-9,-21]),rt=lane===2?[12,-28]:(lane===3?[13,-22]:[8,-21]);
+    limb(-7,-37,lt[0],lt[1],PK);limb(6,-37,rt[0],rt[1],PK);
+    poseHands(PK);
+    block(lt[0]-2,lt[1]+1,5,2,GR);block(rt[0]-2,rt[1]+1,5,2,GR);
+    // neck and big theropod head: darker pink brow, pale snout, slit green eyes, nostrils, neon teeth
+    block(-4,-44,8,5,K);block(-3,-43,6,4,PK);
+    var HD={K:K,d:PKd,p:PK,h:PKh,g:GR,n:PKdd};
+    var HA=["....KKKKKKKK","..KKdddddddd",".Kdddddddddd",".Kdddddddddd",".KdKKKKKKddd",".KdKggKgKddd",".KdKggKgKddd",".KdKKKKKKddd",".Kdddddddppp",".Kddddppppph",".Kdpppppppph",".Kpppppppnnp",".Kpppppppppp",".Kpppppppppp",".Kpppppppppp","..KKKKKKKKKK"];
+    art(-12,-58,HA,HD,0);art(-12,-58,HA,HD,1);
+    block(-12,-50,2,1,PKdd);block(10,-50,2,1,PKdd);block(-6,-52,1,1,PKh);block(5,-52,1,1,PKh);
+    if(singing){block(-10,-47,20,5,K);for(var gi=0;gi<10;gi++)block(-10+gi*2,-47,1,2+(gi%2),TT);for(var gj=0;gj<9;gj++)block(-9+gj*2,-44+(gj%2?1:0),1,2,TT);block(-5,-44,10,1,"#e0607a")}
+    else{block(-10,-46,20,3,K);for(var gk=0;gk<10;gk++)block(-10+gk*2,-46,1,1+(gk%2),TT);for(var gl=0;gl<9;gl++)block(-9+gl*2,-44,1,1,TT)}
+    // wild bangs and spiky crest, sweeping over the brow
+    block(-11,-63,22,6,K);block(-12,-62,24,5,GR);block(-12,-62,24,1,GRh);
+    var hs=[4,7,10,9,7,5],TP={K:K,G:GR,h:GRh};
+    for(var si=0;si<6;si++){var sx=-12+si*4;block(sx-1,-63-hs[si]-1,6,hs[si]+3,K)}
+    for(var sj=0;sj<6;sj++){var sx2=-12+sj*4;block(sx2,-63-hs[sj],4,hs[sj]+2,GR);block(sx2,-63-hs[sj],1,hs[sj]+2,GRh)}
+    block(-12,-62,24,5,GR);block(-12,-62,24,1,GRh);
+    art(-12,-58,["KGK","KGGK","KGGK",".KGK",".KK"],TP,0);art(-12,-58,["KGK","KGGK","KGGK",".KGK",".KK"],TP,1);block(-5,-58,2,3,"#ff8fb4");block(4,-58,2,3,"#ff8fb4");
+  }else if(k==="prick"){
+    var K="#17101f",GN="#4fa845",GNh="#7fd35f",GNd="#2d6e2e",SP="#f3ecd0",PW="#f4f1e4",PWs="#d6d2c4",YE="#ffd93a",BR="#7a5232",BRh="#9a6c44",BRd="#4a3224",PN="#3b2a22",PNh="#5a4034",GY="#9a9aa8",GYd="#6c6c7c",RD="#d8283c",RDd="#a01c2c",BK="#17141c",SK2="#c9c4b0",mt=singing?5:2;
+    // long baggy black pants and grey heeled shoes
+    block(-12,-10,11,12,K);block(-11,-9,9,10,"#2a2630");block(1,-10,11,12,K);block(2,-9,9,10,"#2a2630");block(-11,-9,2,10,"#403a48");block(2,-9,2,10,"#403a48");
+    block(-13,1,12,5,K);block(-12,2,10,3,GY);block(-12,2,10,1,"#c4c4d0");block(-13,5,3,1,GYd);block(1,1,12,5,K);block(2,2,10,3,GY);block(2,2,10,1,"#c4c4d0");block(10,5,3,1,GYd);
+    // spiky cactus torso under a ripped brown jacket, grey shirt with black stripe, belt with red buckle
+    block(-12,-22,24,15,K);block(-11,-21,22,13,GN);block(-11,-21,3,13,GNh);block(8,-21,3,13,GNd);
+    block(-6,-21,12,13,SK2);block(-6,-21,12,1,PWs);block(-6,-15,12,2,BK);block(-6,-21,1,13,"#a8a490");
+    block(-11,-22,6,15,K);block(-10,-21,4,13,BR);block(-10,-21,1,13,BRh);block(5,-22,6,15,K);block(6,-21,4,13,BR);block(9,-21,1,13,BRd);
+    block(-11,-9,22,2,BK);block(-2,-10,4,4,K);block(-1,-9,2,2,RD);
+    block(8,-8,5,6,K);block(9,-7,3,4,RD);block(9,-7,3,1,RDd);
+    // cactus arms with cream spines, black gloves
+    block(-16,-25,6,15,K);block(-15,-24,4,13,GN);block(-15,-24,1,13,GNh);block(10,-25,6,15,K);block(11,-24,4,13,GN);block(14,-24,1,13,GNd);
+    [[-17,-22],[-17,-16],[15,-22],[15,-16],[-11,-18],[10,-12]].forEach(function(q){block(q[0],q[1],2,1,SP);block(q[0]+(q[0]<0?-1:2),q[1],1,1,K)});
+    poseHands("#17141c");
+    // ripped dark poncho over the shoulders with a red bandana
+    block(-15,-27,30,8,K);block(-14,-26,28,6,PN);block(-14,-26,28,1,PNh);block(-14,-21,3,2,PN);block(-6,-21,4,3,PN);block(1,-21,5,2,PN);block(9,-21,4,3,PN);block(-9,-22,2,1,K);block(5,-22,2,1,K);
+    block(-8,-28,16,5,K);block(-7,-27,14,3,RD);block(-7,-27,14,1,"#f04a5c");block(-3,-24,6,4,K);block(-2,-24,4,3,RD);
+    // white pumpkin head: ridges, angry yellow eyes, jagged teeth
+    block(-12,-48,24,22,K);block(-11,-47,22,20,PW);block(-11,-47,22,2,"#ffffff");
+    block(-5,-47,1,19,PWs);block(0,-47,1,19,PWs);block(5,-47,1,19,PWs);block(-9,-45,1,3,"#ffffff");
+    [-1,1].forEach(function(s){var ex=function(x,y,w,h,c){block(s<0?x:-x-w,y,w,h,c)};
+      ex(-9,-40,6,4,K);ex(-8,-39,4,2,YE);ex(-6,-39,2,2,K);ex(-9,-41,6,1,K);ex(-4,-42,3,1,K)});
+    block(-1,-37,2,3,PWs);
+    if(singing){block(-8,-34,16,7,K);for(var a=0;a<8;a++){block(-8+a*2,-34,2,2+(a%2),PW)}for(var b=0;b<7;b++){block(-7+b*2,-29,2,2-(b%2?0:1)+1,PW)}block(-4,-28,8,1,"#c04060")}
+    else{block(-8,-34,16,4,K);for(var c1=0;c1<8;c1++){block(-8+c1*2,-34,2,2+(c1%2),PW)}for(var c2=0;c2<7;c2++){block(-7+c2*2,-32,2,1+(c2%2),PW)}}
+    // brown cowboy hat topped with a horned skull
+    block(-17,-49,34,5,K);block(-16,-48,32,3,BR);block(-16,-48,32,1,BRh);block(-14,-45,28,1,BRd);
+    block(-10,-59,20,11,K);block(-9,-58,18,9,BR);block(-9,-58,18,2,BRh);block(-9,-52,18,3,BRd);block(-9,-51,18,1,RD);
+    art(-7,-63,[".KK.........KK.","KbbK.KKKK.KbbK","KbK.KwwwwK.KbK",".K..KwKKwK..K.","....KwwwwK....","....KKwwKK...."],{K:K,b:"#d6d2c4",w:"#f4f1e4"},0);
+  }else if(k==="hatchet"){
+    var K="#17101f",WS="#f1eeea",WSs="#d4d0d6",RDh="#d6303a",RDd="#8f1f2c",RDl="#ff6a6a",BK="#1c1a22",BKh="#3a3644",GRY="#8a8c98",GRYd="#5d5f6c",YT="#f4d84a",YTd="#b99a2c",mt=singing?5:2;
+    // torn grey pants, black feet with two red toes
+    block(-10,-10,9,12,K);block(-9,-9,7,10,GRY);block(-9,-9,2,10,"#a9abb6");block(1,-10,9,12,K);block(2,-9,7,10,GRY);block(2,-9,2,10,"#a9abb6");
+    block(-8,-4,3,3,WS);block(4,-5,3,3,WS);block(-8,-4,3,1,WSs);
+    block(-13,1,10,5,K);block(-12,2,8,3,BK);block(-12,2,8,1,BKh);block(-11,4,2,2,RDh);block(-8,4,2,2,RDh);block(3,1,10,5,K);block(4,2,8,3,BK);block(4,2,8,1,BKh);block(5,4,2,2,RDh);block(8,4,2,2,RDh);
+    // cropped ripped black tank, bare midriff, belt with red skull buckle
+    block(-10,-22,20,6,K);block(-9,-21,18,4,BK);block(-9,-21,18,1,BKh);block(-9,-17,2,2,BK);block(-3,-17,3,1,BK);block(4,-17,3,2,BK);
+    block(-10,-16,20,8,K);block(-9,-15,18,6,WS);block(-9,-15,18,1,WSs);block(-6,-13,2,1,WSs);block(4,-12,2,1,WSs);
+    block(-10,-10,20,3,K);block(-9,-9,18,1,BK);block(-3,-11,6,4,K);block(-2,-10,4,2,RDh);block(-1,-10,1,1,"#ffffff");block(1,-10,1,1,"#ffffff");
+    // slim arms: white with black tribal tattoos and black claws
+    block(-14,-22,5,13,K);block(-13,-21,3,11,WS);block(-13,-19,3,1,BK);block(-13,-16,3,1,BK);block(-12,-18,1,2,BK);block(-13,-13,2,1,BK);
+    block(9,-22,5,13,K);block(10,-21,3,11,WS);block(10,-19,3,1,BK);block(10,-16,3,1,BK);block(11,-18,1,2,BK);block(11,-13,2,1,BK);
+    poseHands(WS);
+    // head: white skin, red sclera with yellow irises, dragon snout with sharp yellow teeth (one missing)
+    block(-10,-43,20,21,K);block(-9,-42,18,19,WS);block(-9,-30,18,8,WSs);
+    block(-8,-31,16,9,K);block(-7,-30,14,7,WS);block(-7,-30,14,1,"#ffffff");block(-5,-29,2,2,WSs);block(3,-29,2,2,WSs);
+    [-1,1].forEach(function(s){var ex=function(x,y,w,h,c){block(s<0?x:-x-w,y,w,h,c)};
+      ex(-9,-39,6,5,K);ex(-8,-38,4,3,RDh);ex(-7,-38,2,3,YT);ex(-6,-38,1,3,K);ex(-9,-40,7,1,K);ex(-4,-41,5,1,K);ex(-10,-41,2,1,K)});
+    if(singing){block(-7,-26,14,5,K);for(var a=0;a<7;a++){if(a!==4)block(-7+a*2,-26,1,3,YT)}for(var b=0;b<6;b++){block(-6+b*2,-22,1,2,YT)}block(-3,-23,6,1,"#c04060")}
+    else{block(-7,-26,14,2,K);for(var c1=0;c1<7;c1++){if(c1!==4)block(-7+c1*2,-26,1,2,YT)}for(var c2=0;c2<6;c2++){block(-6+c2*2,-25,1,1,YT)}}
+    // messy red hair swept into two tall black-striped horns
+    block(-11,-49,22,8,K);block(-10,-48,20,6,RDh);block(-10,-48,20,1,RDl);block(-12,-45,4,10,K);block(-11,-44,3,8,RDh);block(9,-45,4,10,K);block(9,-44,3,8,RDh);
+    block(-7,-41,3,2,RDh);block(2,-42,4,3,RDh);block(-2,-42,2,2,RDd);block(-9,-36,2,3,RDd);
+    var HH=["....KK.","...KrrK","..KrrbK","..KrrK.","..KrbK.",".KrrK..",".KrbK..",".KrrK..","..KrbK.",".KrrK..",".KrbK..",".KrrK..","KrbrK..","KrrK...","KrK...."],HP={K:K,r:RDh,b:BK};
+    art(-12,-64,HH,HP,0);art(-12,-64,HH,HP,1);
+    // black collar with red spikes
+    block(-8,-21,16,2,K);block(-7,-21,14,1,BK);[-6,-3,0,3,6].forEach(function(sx){block(sx,-23,2,3,K);block(sx,-23,1,2,RDh)});
+  }else if(k==="maestro"){
+    var K="#17101f",TL="#2fb7a8",TLm="#5fe0cf",TLl="#a8f5ea",TLw="#e8fffb",SKL="#b4b6c0",SKLh="#d8dae2",SKLd="#7a7c8a",VI="#9a86c8",COAT="#1c2a3a",COATh="#2c4258",SH="#2fb7a8",mt=singing?5:2;
+    var fl=Math.sin(t*8)*1.2,fl2=Math.sin(t*6+1)*1.2,fl3=Math.sin(t*10+2)*1.2;
+    // dark trousers + shoes
+    block(-9,-10,8,12,K);block(-8,-9,6,10,"#222838");block(1,-10,8,12,K);block(2,-9,6,10,"#222838");block(-13,1,11,5,K);block(-12,2,9,3,"#10141c");block(2,1,11,5,K);block(3,2,9,3,"#10141c");
+    // open conductor's tailcoat over a teal skeleton-print shirt with a pale teal collar
+    block(-12,-22,24,15,K);block(-11,-21,22,13,SH);block(-6,-21,12,13,"#1a8f86");
+    block(-3,-20,6,1,TLl);block(-3,-17,6,1,TLl);block(-3,-14,6,1,TLl);block(-3,-11,6,1,TLl);block(-1,-21,2,12,TLl);
+    block(-12,-22,7,15,K);block(-11,-21,5,13,COAT);block(-11,-21,1,13,COATh);block(5,-22,7,15,K);block(6,-21,5,13,COAT);block(10,-21,1,13,COATh);
+    block(-7,-22,14,3,K);block(-6,-22,12,2,TLm);block(-6,-22,12,1,TLl);
+    block(-13,-8,26,4,K);block(-12,-7,24,2,COAT);block(-14,-4,6,4,COAT);block(8,-4,6,4,COAT);
+    // arms: dark sleeves, teal fire hands, white baton on the free side
+    block(-15,-22,6,13,K);block(-14,-21,4,11,COAT);block(9,-22,6,13,K);block(10,-21,4,11,COAT);
+    poseHands(TLm);block(-17,-20,2,2,TLl);
+    var bs=player?-1:1;block(bs>0?16:-17,-30,2,14,K);block(bs>0?16:-17,-29,1,13,"#ffffff");block(bs>0?15:-18,-17,4,3,TLm);
+    // flaming head: flickering teal flames around a grey deer skull
+        [[-12,-44,6,18+fl],[-8,-52,5,24+fl2],[-3,-58,6,30+fl3],[3,-53,5,25+fl],[7,-46,6,19+fl2]].forEach(function(f){block(f[0]-1,f[1]-1,f[2]+2,f[3]+2,K);});
+    [[-12,-44,6,18+fl],[-8,-52,5,24+fl2],[-3,-58,6,30+fl3],[3,-53,5,25+fl],[7,-46,6,19+fl2]].forEach(function(f){block(f[0],f[1],f[2],f[3],TL);block(f[0]+1,f[1]+2,f[2]-2,f[3]-3,TLm)});
+    block(-12,-38,24,20,K);block(-11,-37,22,18,TL);block(-10,-36,20,16,TLm);block(-8,-35,16,14,TLl);
+    // skull face with violet patch, black sockets with teal glow, nose and teeth
+    block(-9,-37,18,17,K);block(-8,-36,16,15,SKL);block(-8,-36,16,2,SKLh);block(-8,-36,7,6,VI);block(-8,-36,7,1,"#b8a8e0");
+    block(-8,-31,6,5,K);block(2,-31,6,5,K);block(-6,-29,2,2,TLm);block(4,-29,2,2,TLm);block(-6,-29,1,1,TLw);block(4,-29,1,1,TLw);
+    block(-1,-26,2,3,K);block(-2,-24,1,1,K);block(1,-24,1,1,K);
+    block(-7,-22,14,mt+1,K);for(var q=0;q<7;q++){block(-7+q*2,-22,1,2,SKLh)}if(singing){block(-4,-19,8,1,TLm)}else{for(var q2=0;q2<7;q2++){block(-6+q2*2,-21,1,1,SKLd)}}
+    // flame tips over the horns' base
+    block(-9,-40,4,3,TLl);block(5,-41,4,4,TLl);block(-1,-44-fl,3,5,TLw);
+  }else if(k==="huskettes"){
+    var K="#17101f",WHT="#ffffff";
+    var HKS=[
+     {cx:-15,fur:"#6a5c58",wh:"#f4f1ee",hair:"#2a1c24",hairH:"#4a3a48",vest:"#d8283c",vestH:"#ff5a6a",bow:"#d8283c",acc:"#e8b84a",stock:"#2a1c24",shoe:"#d8283c",tail:"#d8283c"},
+     {cx:0,fur:"#7a6a64",wh:"#f7f4f0",hair:"#e0283c",hairH:"#ff6a6a",vest:"#2a2236",vestH:"#4a3a5c",bow:"#d8283c",acc:"#e8b84a",stock:"#8f1f2c",shoe:"#17101f",tail:"#d8283c"},
+     {cx:15,fur:"#5a4e4a",wh:"#f4f1ee",hair:"#17101f",hairH:"#3a2c38",vest:"#f06a98",vestH:"#ff9abc",bow:"#ffffff",acc:"#e8b84a",stock:"#c0406a",shoe:"#f06a98",tail:"#f06a98"}];
+    HKS.forEach(function(s,i){
+      var y0=singing?Math.round(Math.sin(t*10+i*2)):0,cx=s.cx;
+      function B(x,y,w,h,c2){block(cx+x,y+y0,w,h,c2)}
+      // tail ending in a red-black plume
+      B(5,-12,5,2,K);B(6,-11,4,1,s.fur);B(8,-17,4,6,K);B(9,-16,2,4,s.tail);B(9,-15,2,1,K);
+      // fishnet legs and heels
+      [-5,1].forEach(function(lx){B(lx,-13,4,12,K);for(var r=0;r<10;r++)B(lx+1,-12+r,2,1,r%2?s.wh:s.stock);B(lx,-1,5,3,K);B(lx+1,-1,3,2,s.shoe)});
+      // skirt, vest with gold buttons, bow tie
+      B(-7,-18,14,6,K);B(-6,-17,12,4,s.vest);B(-6,-17,12,1,s.vestH);for(var rf=0;rf<7;rf++){B(-6+rf*2,-13,1,1,K);B(-5+rf*2,-14,1,1,s.vestH)}
+      B(-5,-27,10,10,K);B(-4,-26,8,8,s.vest);B(-4,-26,8,1,s.vestH);B(0,-25,1,7,K);B(-1,-23,1,1,s.acc);B(1,-20,1,1,s.acc);B(-1,-20,1,1,s.acc);B(-3,-27,6,2,s.wh);
+      B(-4,-28,3,3,s.bow);B(1,-28,3,3,s.bow);B(-1,-28,2,3,K);
+      B(-8,-26,3,9,K);B(-7,-25,1,7,s.wh);B(5,-26,3,9,K);B(6,-25,1,7,s.wh);B(-8,-26,3,2,s.vest);B(5,-26,3,2,s.vest);
+      // cat head: tall pointed ears with red tips and a heart, white muzzle, black sclera with yellow slit pupils
+      B(-7,-44,5,7,K);B(-6,-43,3,5,s.fur);B(-6,-44,3,2,"#d8283c");B(-5,-41,1,2,"#f4a0b0");B(2,-44,5,7,K);B(3,-43,3,5,s.fur);B(3,-44,3,2,"#d8283c");B(4,-41,1,2,"#f4a0b0");
+      B(-7,-39,14,12,K);B(-6,-38,12,10,s.fur);B(-4,-33,8,5,s.wh);
+      B(-6,-41,12,4,s.hair);B(-6,-41,12,1,s.hairH);B(-7,-39,2,8,s.hair);B(5,-39,2,8,s.hair);B(-2,-38,2,2,s.hair);B(1,-38,3,2,s.hair);
+      B(-6,-38,5,1,"#d8283c");B(1,-38,5,1,"#d8283c");
+      B(-5,-36,4,4,K);B(-4,-36,2,4,"#ffcf3a");B(-3,-36,1,4,K);B(1,-36,4,4,K);B(2,-36,2,4,"#ffcf3a");B(3,-36,1,4,K);
+      B(-1,-32,2,1,"#f08aa0");
+      if(singing){B(-3,-30,6,3,K);B(-3,-30,1,1,WHT);B(2,-30,1,1,WHT);B(-1,-28,2,1,"#e0607a")}else{B(-3,-30,6,1,K);B(-3,-29,1,1,WHT);B(2,-29,1,1,WHT)}
+    });
+  }else if(k==="sinnercrowd"){
+    var K="#17101f",P="#4b3154",SK="#c6a8b7",A="#d78eea";for(var q=-2;q<=2;q++){var xx=q*9;block(xx-6,-38,12,18,K);block(xx-5,-37,10,16,P);block(xx-4,-33,8,5,SK);block(xx-4,-26,8,3,A);block(xx-5,-20,10,9,K);block(xx-8,-12,6,3,SK);block(xx+2,-12,6,3,SK);}block(-25,-47,50,3,K);block(-22,-46,44,1,"#7e5a87");
+  }
+  
+  // face, highlights, mouth and singing frame
+  if(["alastor","vox","vaggie","velvette","carmilla","angel","valentino","rosie","zestial","husk","emily","sera","charlie","adam","pentious","cherri","lute","susan","niffty","mimzy","cannibal","stpeter","lucifer","baxter","abel","speaker","zeezi","prick","hatchet","maestro","huskettes","sinnercrowd"].indexOf(k)<0){block(-6,-32,4,4,hurt?"#6b1728":"#fff8ed");block(3,-32,4,4,hurt?"#6b1728":"#fff8ed");block(-5,-31,2,3,c.dark);block(4,-31,2,3,c.dark);
+  if(singing){block(-3,-26,7,4,"#40101d");block(-2,-26,4,1,"#ff7896")}else block(-2,-26,6,2,c.dark);}
+  if(hurt){block(-8,-35,6,2,"#8e263b");block(3,-35,6,2,"#8e263b")}
+  // microphone in hand, with a dark outline and metallic grille
+  micGroup(player,singing,t,c.hand||c.skin,c.body);
+  if((p.beat||0)>.45){block(14,-43,3,3,"#ffe36e");block(-17,-28,3,3,"#ffe36e")}
+  g.restore();
+}
+function drawIcon(kind,x,y,r,bad){
+ g.save();g.translate(x,y);g.fillStyle=kind==="p"?"#ffd6b8":"#e8344a";g.strokeStyle="#12081a";g.lineWidth=3;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.stroke();
+ if(kind==="p"){g.fillStyle="#2a0f3a";g.beginPath();g.arc(0,-r*.3,r*.9,Math.PI,TAU);g.fill();g.fillStyle="#fff";g.fillRect(-r*.7,-r*1.05,r*1.4,r*.3)}
+ else{g.fillStyle="#2a0a18";g.beginPath();g.moveTo(-r*.7,-r*.6);g.lineTo(-r*.4,-r*1.3);g.lineTo(-r*.1,-r*.7);g.fill();g.beginPath();g.moveTo(r*.7,-r*.6);g.lineTo(r*.4,-r*1.3);g.lineTo(r*.1,-r*.7);g.fill()}
+ g.fillStyle="#12081a";var ey=-r*.1;if(bad){g.fillRect(-r*.5,ey,r*.3,3);g.fillRect(r*.2,ey,r*.3,3)}else{g.beginPath();g.arc(-r*.3,ey,r*.14,0,TAU);g.arc(r*.3,ey,r*.14,0,TAU);g.fill()}
+ g.beginPath();if(bad)g.arc(0,r*.55,r*.3,Math.PI,TAU);else g.arc(0,r*.25,r*.35,0,Math.PI);g.stroke();
+ g.restore()
+}
+
+/* ================= STATE ================= */
+var touchMode=!!((window.matchMedia&&(matchMedia("(pointer:coarse)").matches||matchMedia("(hover:none)").matches))||(navigator.maxTouchPoints>0&&!(window.matchMedia&&matchMedia("(pointer:fine)").matches)));
+var RES=1;
+var set=store.get("hh-set",{speed:1,down:touchMode,off:0});
+var best=store.get("hb-best",{});
+var showCue=false,scene="menu",sel=0,diff=1,menuSeason=1,list=SONGS.filter(function(s){return s.season===1}),G=null,keys=[false,false,false,false],ptrLane={},ui=[],mouse={x:-1,y:-1},prevUI=[],T0clock=0,status="",shake=0;
+function rebuildMenuList(){list=SONGS.filter(function(s){return menuSeason===0 || s.season===menuSeason || (menuSeason===3 && s.userBuf)});if(!list.length)list=SONGS.filter(function(s){return s.season===1});sel=Math.max(0,Math.min(sel,list.length-1));}
+function setMenuSeason(n){menuSeason=n;sel=0;rebuildMenuList();status="";draw()}
+rebuildMenuList();
+var ember=[];for(var e=0;e<70;e++)ember.push({x:Math.random()*W,y:Math.random()*H,v:10+Math.random()*30,r:1+Math.random()*2.5,p:Math.random()*6});
+function saveSet(){store.set("hh-set",set)}
+function LW(side){return side&&touchMode?96:62}
+function fx0(side){return side?(touchMode?W-22-4*96:690):22}
+function laneX(side,l){return fx0(side)+l*LW(side)+LW(side)/2}
+function recY(){return set.down?H-118:96}
+function speed(){return 340*set.speed}
+
+/* ================= GAME FLOW ================= */
+function resetG(song,notes,diff0,buf){
+ var pl=notes.filter(function(n){return n.side===1});
+ G={song:song,diff:diff0,notes:notes,buf:buf,cueK:buf?1:synthK(song),score:0,combo:0,maxCombo:0,health:.5,counts:[0,0,0,0],miss:0,wsum:0,total:pl.length,pops:[],fx:[],cam:{},camOrder:[],flash:[0,0,0,0],oflash:[0,0,0,0],oppSing:-9,plSing:-9,oppLane:1,plLane:1,hurt:-9,bot:false,
+  endT:(notes.length?notes[notes.length-1].t+(notes[notes.length-1].len||0):0)+2.5,paused:false,t0:0,songT:-2,over:false,beat:0,beatN:0,combo_pop:0};
+ if(buf)G.endT=Math.max(G.endT,buf.duration+.5)
+}
+function chartFor(buf,voc,d){var n=[];if(voc){n=chartAudio(voc,d);if(n.length>=25)return n}return chartAudio(buf,d)}
+function startSong(song,d,buf,opts,voc){
+ initAudio();musicStop();
+ var notes=buf?chartFor(buf,voc,d):genChart(song,d);
+ if(buf&&!notes.length)notes=genChart(song,d);
+ if(song.baseChar==null)song.baseChar=song.char;
+ ensurePlayable(song,notes,buf?1:synthK(song));
+ resetG(song,notes,d,buf);if(opts&&opts.bot)G.bot=true;
+ G.t0=T()+2.0;G.songT=-2;scene="play";keys=[false,false,false,false];
+ if(buf&&ac&&!fake){src=ac.createBufferSource();src.buffer=buf;src.connect(master);src.start(G.t0);
+  if(voc){vsrc=ac.createBufferSource();vsrc.buffer=voc;var vg=ac.createGain();vg.gain.value=1;vsrc.connect(vg);vg.connect(master);vsrc.start(G.t0);G.vg=vg;G.vgMuted=false;G.vgBack=0}}
+ else musicStart(song,notes,G.t0)
+}
+function fetchBuf(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){return new Promise(function(res,rej){ac.decodeAudioData(ab,res,rej)})})}
+function loadAndStart(song,d){
+ status="Loading…";scene="loading";
+ var go=function(buf,voc){status="";startSong(song,d,buf,null,voc)};
+ if(!ac||fake||!window.fetch)return go(null);
+ var base="audio/"+song.slug;
+ // 1) separate instrumental + vocals   2) one full mp3   3) built-in synth practice track
+ fetchBuf(base+"-inst.mp3").then(function(inst){
+  return fetchBuf(base+"-voc.mp3").then(function(voc){go(inst,voc)},function(){go(inst,null)})
+ },function(){
+  fetchBuf(base+".mp3").then(function(full){go(full,null)},function(){go(null)})
+ })
+}
+function judgeNote(n,ms){var a=Math.abs(ms),j=-1;for(var i=0;i<4;i++){if(a<=JUDGE[i].ms){j=i;break}}return j}
+function pop(txt,col,x,y){G.pops.push({t:txt,c:col,x:x,y:y,age:0})}
+function burst(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*TAU,v=80+Math.random()*220;G.fx.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.5+Math.random()*.3,a:0,c:col})}}
+function doHit(n,ms){
+ var j=judgeNote(n,ms);if(j<0)return;var J=JUDGE[j];vocBack();
+ n.hit=true;if(n.len>0){n.held=true}else n.done=true;
+ G.score+=J.sc+Math.min(G.combo,50)*2;G.combo=(j===3)?0:G.combo+1;G.maxCombo=Math.max(G.maxCombo,G.combo);
+ G.health=clamp(G.health+J.h,0,1);G.counts[j]++;G.wsum+=J.w;G.plSing=G.songT+Math.max(.25,n.len||0);G.plLane=n.lane;G.flash[n.lane]=1;G.combo_pop=1;
+ pop(J.n,J.c,laneX(1,n.lane),recY()+(set.down?-70:70));burst(laneX(1,n.lane),recY(),LANE.col[n.lane],j===0?14:7);
+ if(!G.song.userBuf&&!G.buf)playLead(G.song,n,ac?ac.currentTime:0);else sfxTick()
+}
+function vocMiss(){if(G&&G.vg&&ac&&!G.vgMuted&&playerTurn()){var t=ac.currentTime;G.vgMuted=true;G.vgBack=t+1.2;G.vg.gain.cancelScheduledValues(t);G.vg.gain.setTargetAtTime(0,t,.03)}}
+function vocBack(){if(G&&G.vg&&ac&&G.vgMuted){var t=ac.currentTime;G.vgMuted=false;G.vgBack=0;G.vg.gain.cancelScheduledValues(t);G.vg.gain.setTargetAtTime(1,t,.05)}}
+function doMiss(n){vocMiss();n.missed=true;n.done=true;G.combo=0;G.health=clamp(G.health-.06,0,1);G.miss++;G.hurt=G.songT;sfxMiss();pop("Miss",JUDGE[3].c,laneX(1,n.lane),recY()+(set.down?-70:70))}
+function press(l){
+ keys[l]=true;if(scene!=="play"||G.paused||G.songT<-.2)return;G.flash[l]=Math.max(G.flash[l],.5);
+ var best0=null;for(var i=0;i<G.notes.length;i++){var n=G.notes[i];if(n.side!==1||n.lane!==l||n.hit||n.missed)continue;if(n.t-G.songT>.18)break;var d=Math.abs(n.t-G.songT);if(d<=.17&&(!best0||d<Math.abs(best0.t-G.songT)))best0=n}
+ if(best0)doHit(best0,(G.songT-best0.t)*1000)
+}
+function release(l){keys[l]=false}
+function endSong(win){
+ restoreChars();musicStop();scene=win?"results":"over";if(win){var acc=accuracy();var k=G.song.slug+"|"+G.diff,b=best[k];if(!b||G.score>b.s){best[k]={s:G.score,a:acc};store.set("hb-best",best);G.newBest=true}sfxWin()}else sfxLose()
+}
+function accuracy(){return G.total?G.wsum/G.total:0}
+function rankOf(a){for(var i=0;i<RANKS.length;i++)if(a>=RANKS[i][1])return RANKS[i]}
+
+function update(dt){
+ if(scene!=="play"||G.paused)return;
+ G.songT=T()-G.t0-set.off/1000;if(G.vgMuted&&ac&&(ac.currentTime>G.vgBack||!playerTurn()))vocBack();var s=G.songT,spb=60/G.song.bpm;
+ var ph=((s%spb)+spb)%spb/spb;G.beat=Math.pow(1-ph,3);var bn=Math.floor(s/spb);if(bn!==G.beatN){G.beatN=bn;if(bn%4===0)shake=.35}
+ for(var i=0;i<G.notes.length;i++){
+  var n=G.notes[i];if(n.t-s>1.2&&!n.hit)break;
+  if(n.side===0){if(!n.done&&s>=n.t){n.done=true;G.oppSing=s+Math.max(.25,n.len||0);G.oppLane=n.lane;G.oflash[n.lane]=1}}
+  else{
+   if(G.bot&&!n.hit&&!n.missed&&s>=n.t){doHit(n,0)}
+   if(!n.hit&&!n.missed&&s-n.t>.17)doMiss(n);
+   if(n.held){var endT=n.t+n.len;if(s>=endT){n.held=false;n.done=true;G.score+=150;G.health=clamp(G.health+.03,0,1);burst(laneX(1,n.lane),recY(),LANE.col[n.lane],10)}
+    else if(!G.bot&&!keys[n.lane]){n.held=false;n.done=true;n.dropped=true;G.health=clamp(G.health-.04,0,1);G.combo=0;sfxMiss();vocMiss()}
+    else{G.flash[n.lane]=1;G.health=clamp(G.health+dt*.02,0,1)}}
+  }
+ }
+ for(var q=0;q<4;q++){G.flash[q]=Math.max(0,G.flash[q]-dt*4);G.oflash[q]=Math.max(0,G.oflash[q]-dt*4)}
+ G.combo_pop=Math.max(0,G.combo_pop-dt*5);
+ G.pops.forEach(function(p){p.age+=dt});G.pops=G.pops.filter(function(p){return p.age<.8});
+ G.fx.forEach(function(f){f.a+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=500*dt});G.fx=G.fx.filter(function(f){return f.a<f.l});
+ trackSinger();trackBackup(dt);
+ if(G.health<=0&&!G.bot){endSong(false);return}
+ if(s>G.endT)endSong(true)
+}
+
+/* ================= DRAW HELPERS ================= */
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function txt(s,x,y,size,col,al,font,stroke){g.font=(font===BODY?"700 ":"")+size+"px "+(font||DISP);g.textAlign=al||"center";g.textBaseline="middle";if(stroke){g.lineWidth=stroke;g.strokeStyle="#12081a";g.lineJoin="round";g.strokeText(s,x,y)}g.fillStyle=col||"#fff";g.fillText(s,x,y)}
+function btn(id,x,y,w,h,label,cb,o){
+ o=o||{};var hov=mouse.x>=x&&mouse.x<=x+w&&mouse.y>=y&&mouse.y<=y+h;ui.push({x:x,y:y,w:w,h:h,cb:cb,id:id});
+ g.save();g.fillStyle=o.on?(o.col||"#ff4fd8"):(hov?"#3a1a52":"#24103a");g.strokeStyle=o.on?"#fff":"#ff4fd8";g.lineWidth=o.on?3:2;rr(x,y,w,h,12);g.fill();g.stroke();
+ txt(label,x+w/2,y+h/2+1,o.size||18,o.on?"#12081a":"#fff",null,o.font||DISP);g.restore()
+}
+function arrow(x,y,s,lane,fill,alpha,line){
+ g.save();g.translate(x,y);g.rotate([-Math.PI/2,Math.PI,0,Math.PI/2][lane]);g.globalAlpha=alpha==null?1:alpha;
+ g.beginPath();g.moveTo(0,-s);g.lineTo(s,s*.1);g.lineTo(s*.42,s*.1);g.lineTo(s*.42,s);g.lineTo(-s*.42,s);g.lineTo(-s*.42,s*.1);g.lineTo(-s,s*.1);g.closePath();
+ if(fill){g.fillStyle=fill;g.fill()}g.strokeStyle=line||"#12081a";g.lineWidth=line?3:4;g.stroke();g.restore()
+}
+function stageBG(hue,beat,t){
+ var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"hsl("+hue+",70%,10%)");gr.addColorStop(.6,"hsl("+(hue+30)+",70%,18%)");gr.addColorStop(1,"hsl("+hue+",60%,8%)");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ var mg=g.createRadialGradient(W/2,170,10,W/2,170,260);mg.addColorStop(0,"hsla("+(hue+20)+",100%,70%,.55)");mg.addColorStop(1,"hsla("+hue+",100%,50%,0)");g.fillStyle=mg;g.fillRect(0,0,W,H);
+ g.fillStyle="hsla("+hue+",90%,75%,.35)";g.beginPath();g.arc(W/2,170,70+beat*6,0,TAU);g.fill();
+ // hotel-ish skyline silhouette
+ g.fillStyle="rgba(8,2,16,.85)";for(var i=0;i<16;i++){var bx=i*64,bh=60+((i*37)%5)*34;g.fillRect(bx,H*.62-bh,52,bh+H);if(i%3===0){g.fillRect(bx+20,H*.62-bh-34,12,34)}}
+ g.fillStyle="hsla("+(hue+60)+",100%,70%,.8)";for(var j=0;j<40;j++){var wx=(j*53)%W,wy=H*.62-30-((j*71)%180);if(Math.sin(t*2+j)>-.3)g.fillRect(wx,wy,4,6)}
+ // Song-specific landmarks so each level has its own recognizable setting.
+ var stage=(scene==="play"||scene==="results"||scene==="over")&&G&&G.song?G.song.stage:((list[sel]&&list[sel].stage)||"pentagram");
+ if(stage==="vox"){
+  g.fillStyle="#07132c";g.fillRect(0,0,W,H*.58);g.fillStyle="#173f8c";g.fillRect(330,65,300,205);g.fillStyle="#091329";g.fillRect(348,82,264,166);g.strokeStyle="#47eaff";g.lineWidth=5;g.strokeRect(348,82,264,166);txt("VOXTEK",480,115,30,"#64f5ff",null,DISP,4);g.fillStyle="#ff365e";g.fillRect(375,155,210,9);g.fillStyle="#2b72d9";g.fillRect(390,183,180,8);
+ }else if(stage==="court"||stage==="heaven"){
+  g.fillStyle="#d7c9ff";for(var q=0;q<7;q++){var xx=70+q*125;g.fillRect(xx,100,26,300);g.fillRect(xx-12,88,50,16)}g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.arc(480,130,105,0,TAU);g.fill();
+ }else if(stage==="club"){
+  g.fillStyle="#1b0825";g.fillRect(0,0,W,H*.7);for(var q2=0;q2<9;q2++){g.fillStyle=q2%2?"#ff4c9c":"#36d9ff";g.globalAlpha=.5;g.fillRect(q2*112,80+(q2%3)*28,64,260)}g.globalAlpha=1;g.fillStyle="#14091c";g.fillRect(0,300,W,70);
+ }else if(stage==="bar"){
+  g.fillStyle="#28152c";g.fillRect(0,0,W,H*.72);g.fillStyle="#a96a35";g.fillRect(120,205,720,28);g.fillStyle="#4c2635";g.fillRect(155,233,650,105);for(var q3=0;q3<6;q3++){g.fillStyle="#ffcf70";g.fillRect(190+q3*110,170,42,30)}
+ }else if(stage==="cannibal"){
+  g.fillStyle="#3b1726";for(var q4=0;q4<8;q4++){var bx=q4*130;g.fillRect(bx,190-(q4%3)*40,95,300);g.fillStyle="#d85c72";g.fillRect(bx+25,210-(q4%3)*40,9,18);g.fillStyle="#3b1726"}
+ }else if(stage==="carmine"){
+  g.fillStyle="#171c2d";g.fillRect(0,0,W,H*.72);g.fillStyle="#aeb8cb";g.fillRect(100,160,760,14);g.fillRect(130,174,16,180);g.fillRect(814,174,16,180);g.fillStyle="#b51f3a";g.fillRect(440,110,80,210);
+ }else if(stage==="battle"){
+  g.fillStyle="#1c0a1c";g.fillRect(0,0,W,H*.7);g.fillStyle="#8f2438";for(var q5=0;q5<12;q5++){g.fillRect(q5*88,220+(q5%2)*35,58,130)}g.fillStyle="#ffd0a0";g.fillRect(0,390,W,8);
+ }else if(stage==="garden"){
+  g.fillStyle="#35213c";g.fillRect(0,0,W,H*.7);g.fillStyle="#e6b2c9";g.beginPath();g.arc(480,260,160,Math.PI,TAU);g.fill();for(var q6=0;q6<8;q6++){g.fillStyle="#4f9b68";g.fillRect(q6*130+25,300,16,100);g.fillStyle="#f2a4cb";g.fillRect(q6*130+10,290,46,18)}
+ }
+ // spotlights
+ for(var k=0;k<4;k++){var a=Math.sin(t*.8+k*1.7)*.25+(k-1.5)*.18,cx=120+k*240;g.save();g.translate(cx,-10);g.rotate(a);var sg=g.createLinearGradient(0,0,0,H);sg.addColorStop(0,"hsla("+(hue+k*30)+",100%,70%,"+(.18+beat*.1)+")");sg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=sg;g.beginPath();g.moveTo(-8,0);g.lineTo(8,0);g.lineTo(90,H*1.1);g.lineTo(-90,H*1.1);g.fill();g.restore()}
+ // floor
+ var fg=g.createLinearGradient(0,H*.72,0,H);fg.addColorStop(0,"hsl("+hue+",50%,14%)");fg.addColorStop(1,"hsl("+hue+",60%,5%)");g.fillStyle=fg;g.fillRect(0,H*.72,W,H*.28);
+ g.strokeStyle="hsla("+(hue+40)+",100%,70%,.18)";g.lineWidth=1;for(var f=0;f<14;f++){g.beginPath();g.moveTo(W/2+(f-7)*20,H*.72);g.lineTo(W/2+(f-7)*160,H);g.stroke()}
+ for(var f2=0;f2<6;f2++){var yy=H*.72+Math.pow(f2/6,2)*H*.28;g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke()}
+ // embers
+ g.fillStyle="rgba(255,190,120,.7)";ember.forEach(function(e){var y=((e.y-t*e.v)%H+H)%H;g.globalAlpha=.3+.4*Math.sin(t*2+e.p)*.5+.2;g.beginPath();g.arc(e.x+Math.sin(t+e.p)*14,y,e.r,0,TAU);g.fill()});g.globalAlpha=1
+}
+
+/* ================= SCENES ================= */
+var clock=0;
+var HOTEL_K=["charlie","vaggie","angel","husk","niffty","alastor","cherri","pentious","lucifer","huskettes"];
+function teamOf(i){var k=CHARS[i]&&CHARS[i].kind;return HOTEL_K.indexOf(k)>=0?1:0}
+function drawPlay(){
+ var s=G.songT,song=G.song,ch=CHARS[song.char],t=clock;
+ g.save();if(shake>0){g.translate((Math.random()-.5)*shake*5,(Math.random()-.5)*shake*5)}
+ stageBG(song.hue,G.beat,t);
+ var op={open:s<G.oppSing?.6+.4*Math.sin(t*30)*.3:0,lane:G.oppLane||1,lean:s<G.oppSing?-1:0,hurt:false,beat:G.beat,t:t};
+ var pp={open:s<G.plSing?.6+.4*Math.sin(t*30)*.3:0,lane:G.plLane||1,lean:s<G.plSing?1:0,hurt:s-G.hurt<.4,beat:G.beat,t:t};
+ var cx=touchMode?412:W/2;
+ // background singers: animated and singing, no arrows. Behind the two main characters on desktop; stepping out in front between them on phones, where the stage is narrow.
+ var drawBk=function(){var nl=0,nr=0,plT=teamOf(song.p||0);(G.camOrder||[]).forEach(function(c,i){var e=G.cam[c];if(!e||e.a<.03)return;
+  var right=teamOf(c)===plT,sl;
+  if(touchMode)sl=[[412,488,2.5],[412,380,2.1],[322,300,2.0],[502,300,2.0],[412,262,1.8]][i%5];
+  else sl=right?[[742,452,2.8],[820,452,2.6],[898,452,2.4]][(nr++)%3]:[[226,452,2.8],[148,452,2.6],[72,452,2.4]][(nl++)%3];
+  var sx=sl[0],pose={open:.6+.4*Math.sin(t*30+i*2)*.3,lane:(Math.floor(t*2.5)+i)%4,lean:Math.sin(t*3+i)>0?1:-1,hurt:false,beat:G.beat,t:t};
+  g.globalAlpha=e.a;drawPixelChar(c,sx,sl[1]+(1-e.a)*14,sl[2],pose,!touchMode&&right);txt(CHARS[c].n,sx,sl[1]-Math.round(50*sl[2])-4,touchMode?11:13,"#ffd0ea",null,BODY,4);g.globalAlpha=1})};
+ if(!touchMode)drawBk();
+ drawPixelChar(song.char,touchMode?322:365,470,4.0,op,false);drawPixelChar(song.p||0,touchMode?498:610,475,4.0,pp,true);if(touchMode)drawBk();
+ // fields
+ [0,1].forEach(function(sd){
+  var x0=fx0(sd),lw=LW(sd),kk=lw/62,y0=recY();g.fillStyle="rgba(10,4,20,"+(sd?.55:.38)+")";g.fillRect(x0,0,lw*4,H);
+  g.strokeStyle="rgba(255,255,255,.12)";g.lineWidth=1;for(var l=0;l<=4;l++){g.beginPath();g.moveTo(x0+l*lw,0);g.lineTo(x0+l*lw,H);g.stroke()}
+  for(var l2=0;l2<4;l2++){var fl=sd?G.flash[l2]:G.oflash[l2],x=laneX(sd,l2);
+   if(fl>0){g.fillStyle=LANE.col[l2];g.globalAlpha=fl*.28;g.fillRect(x-lw/2,0,lw,H);g.globalAlpha=1}
+   if(sd&&keys[l2]){g.fillStyle=LANE.col[l2];g.globalAlpha=.16;g.fillRect(x-lw/2,0,lw,H);g.globalAlpha=1}
+   var pr=sd?keys[l2]:false;arrow(x,y0,24*kk*(1+fl*.2)*(pr?.9:1),l2,fl>.1||pr?LANE.col[l2]:"rgba(20,10,30,.7)",sd||fl>0?1:.7,"rgba(255,255,255,"+(.5+fl*.5)+")")}
+ });
+ // notes
+ var sp=speed(),dir=set.down?-1:1,y0=recY();
+ for(var i=0;i<G.notes.length;i++){
+  var n=G.notes[i];if(n.done&&!n.held)continue;if(n.t-s>(H/sp)+.3)break;
+  var sdN=n.side,x=laneX(sdN,n.lane),dy=(n.t-s)*sp*dir,y=n.held?y0:y0+dy,kn=sdN?LW(1)/62:1,sz=sdN?22*kn:17;
+  if(n.len>0){var ey=y0+(n.t+n.len-s)*sp*dir,top=Math.min(y,ey),h=Math.abs(ey-y);g.globalAlpha=n.dropped||n.missed?.25:.8;g.fillStyle=LANE.col[n.lane];rr(x-9*kn,top,18*kn,h,9*kn);g.fill();g.strokeStyle="#12081a";g.lineWidth=3;g.stroke();g.globalAlpha=1}
+  if(n.held&&n.len>0){}else arrow(x,y,sz,n.lane,LANE.col[n.lane],n.missed?.3:1);
+ }
+ // fx + pops
+ G.fx.forEach(function(f){g.globalAlpha=1-f.a/f.l;g.fillStyle=f.c;g.beginPath();g.arc(f.x,f.y,4,0,TAU);g.fill()});g.globalAlpha=1;
+ G.pops.forEach(function(p){var k=p.age/.8;g.globalAlpha=1-k*k;txt(p.t,p.x,p.y-k*28,22+(1-k)*6,p.c,null,DISP,5)});g.globalAlpha=1;
+ if(G.combo>=5){var cs=1+G.combo_pop*.25;g.save();g.translate(cx,H*.3);g.scale(cs,cs);txt(G.combo+" COMBO",0,0,30,"#fff",null,DISP,6);g.restore()}
+ // HUD
+ var hy=set.down?36:H-38,hx=touchMode?277:270,hw=touchMode?270:420;
+ g.fillStyle="#12081a";rr(hx-6,hy-12,hw+12,24,12);g.fill();
+ var fillW=hw*G.health;g.fillStyle=ch.body;rr(hx,hy-8,hw,16,8);g.fill();g.fillStyle="#ff4fd8";g.save();rr(hx,hy-8,hw,16,8);g.clip();g.fillRect(hx+hw-fillW,hy-8,fillW,16);g.restore();
+ drawIcon("o",hx+hw-fillW-24+0,hy,18+G.beat*3,G.health>.8);drawIcon("p",hx+hw-fillW+10,hy,18+G.beat*3,G.health<.2);
+ var acc=G.counts[0]+G.counts[1]+G.counts[2]+G.counts[3]+G.miss;
+ txt("Score "+G.score+"   Misses "+G.miss+"   "+(acc?Math.round(G.wsum/acc*100):100)+"%",cx,hy+(set.down?34:-34),touchMode?14:16,"#fff",null,BODY,4);
+ txt(CHARS[song.p||0].n+" VS "+CHARS[song.char].n+" · "+DIFFS[G.diff]+(G.bot?" · BOT":""),cx,set.down?H-18:16,touchMode?13:14,"#ffd0ea",null,BODY,4);
+ g.fillStyle="rgba(255,255,255,.2)";g.fillRect(hx,set.down?H-6:0,hw,5);g.fillStyle="#ff4fd8";g.fillRect(hx,set.down?H-6:0,hw*clamp(s/G.endT,0,1),5);
+ if(showCue){var dd=SING[song.slug],oo=dd&&ownersAt(dd,cueTime(song,s,G.cueK));
+  txt("cue "+cueTime(song,s,G.cueK).toFixed(1)+"s · singing: "+(oo?oo.c.map(function(c){return c>=0?CHARS[c].n:"?"}).join(" + "):"(break)"),cx,set.down?H-40:42,13,"#ffd84a",null,BODY,4)}
+ if(touchMode)btn("pause",cx-55,set.down?112:44,110,50,"❚❚ PAUSE",function(){pause()},{size:15});else btn("pause",622,30,58,30,"❚❚",function(){pause()},{size:14});
+ if(touchMode&&s<1.4){var ha=clamp(1.4-s,0,1);g.globalAlpha=ha;txt("TAP THE LANES",cx,H*.62,24,"#fff",null,DISP,6);txt("ON THE RIGHT ▶",cx,H*.62+32,24,"#ffd84a",null,DISP,6);g.globalAlpha=1}
+ if(s<0){var k=Math.floor((s+2)/.5);var lab=["3","2","1","GO!"][clamp(k,0,3)];var fr=((s+2)%.5)/.5;g.globalAlpha=1-fr*.5;txt(lab,cx,H*.42,110*(1.3-fr*.3),"#ffd84a",null,DISP,10);g.globalAlpha=1;
+  if(k!==G.lastCount){G.lastCount=k;sfxCount(k<3)}}
+ g.restore()
+}
+function pause(){if(scene!=="play")return;G.paused=!G.paused;if(ac){G.paused?ac.suspend():ac.resume()}}
+function drawPause(){
+ g.fillStyle="rgba(8,2,16,.78)";g.fillRect(0,0,W,H);txt("PAUSED",W/2,150,64,"#fff",null,DISP,8);if(touchMode)txt("Tap the 4 lanes on the right in time with the arrows",W/2,200,19,"#ffd0ea",null,BODY,4);
+ btn("resume",W/2-120,230,240,54,"Resume",function(){pause()},{on:true});
+ btn("retry",W/2-120,300,240,54,"Retry",function(){if(ac)ac.resume();musicStop();loadAndStart(G.song,G.diff)});
+ btn("quit",W/2-120,370,240,54,"Song select",function(){if(ac)ac.resume();musicStop();scene="menu"});
+}
+function drawResults(over){
+ stageBG(G.song.hue,0,clock);g.fillStyle="rgba(8,2,16,.7)";g.fillRect(0,0,W,H);
+ if(over){txt("YOU GOT ROASTED",W/2,110,58,"#ff4f6a",null,DISP,8);txt("Charlie ran out of health on "+G.song.t,W/2,170,20,"#ffd0ea",null,BODY,4);drawPixelChar(G.song.p||0,W/2,430,4.2,{open:0,lane:1,hurt:true,beat:0,t:clock},true)}
+ else{var a=accuracy(),r=rankOf(a);txt("SONG CLEARED",W/2,60,40,"#fff",null,DISP,6);txt(G.song.t+" · "+CHARS[G.song.p||0].n+" vs "+CHARS[G.song.char].n+" · "+DIFFS[G.diff],W/2,100,17,"#ffd0ea",null,BODY,4);
+  txt(r[0],250,260,190,r[2],null,DISP,12);
+  txt("Score "+G.score,520,190,34,"#fff","left",DISP,6);txt("Accuracy "+(a*100).toFixed(1)+"%",520,236,24,"#fff","left",BODY,5);txt("Max combo "+G.maxCombo,520,274,24,"#fff","left",BODY,5);
+  for(var i=0;i<4;i++)txt(JUDGE[i].n.replace("!!","")+": "+G.counts[i],520+(i%2)*190,320+Math.floor(i/2)*32,22,JUDGE[i].c,"left",BODY,4);
+  txt("Misses: "+G.miss,520,386,22,"#ff4f6a","left",BODY,4);if(G.newBest)txt("★ NEW BEST ★",W/2,440,30,"#ffd84a",null,DISP,6);
+  drawPixelChar(G.song.p||0,130,420,3.0,{open:0,lane:1,hurt:false,beat:Math.abs(Math.sin(clock*3))*.5,t:clock},true)}
+ btn("again",W/2-230,500,220,54,"Play again",function(){loadAndStart(G.song,G.diff)},{on:true});
+ btn("menu",W/2+10,500,220,54,"Song select",function(){scene="menu"});
+}
+function drawMenu(){
+ var song=list[sel]||SONGS[0],ch=CHARS[song.char],t=clock;
+ if(song.hue==null)song.hue=220;
+ stageBG(song.hue,Math.pow(1-((t*2)%1),3)*.7,t);
+ txt("HELLBEAT",W/2,34,44,"#fff",null,DISP,8);txt("HAZBIN HOTEL · PIXEL RHYTHM FAN GAME",W/2,66,15,"#ffd0ea",null,BODY,4);
+ btn("s1",22,84,150,40,"SEASON 1",function(){setMenuSeason(1)},{on:menuSeason===1,size:15});
+ btn("s2",180,84,150,40,"SEASON 2",function(){setMenuSeason(2)},{on:menuSeason===2,size:15});
+ if(SONGS.some(function(s){return s.userBuf}))btn("sc",338,84,150,40,"CUSTOM",function(){setMenuSeason(3)},{on:menuSeason===3,size:15});
+ txt(menuSeason===1?"SEASON 1 · ORIGINAL SONGS":menuSeason===2?"SEASON 2 · 20 SONGS":"CUSTOM AUDIO",555,104,13,"#ffd84a","left",DISP,3);
+ // list
+ g.fillStyle="rgba(10,4,20,.75)";rr(16,132,410,454,14);g.fill();g.strokeStyle="#ff4fd8";g.lineWidth=2;g.stroke();
+ var vis=6,rh=66,top=clamp(sel-2,0,Math.max(0,list.length-vis));
+ for(var i=0;i<vis&&top+i<list.length;i++){var idx=top+i,s2=list[idx],y=142+i*(rh+2),on=idx===sel,bk=best[s2.slug+"|"+diff];
+  ui.push({x:24,y:y,w:394,h:rh,id:"row"+idx,cb:(function(ix){return function(){if(sel===ix)playSel();else{sel=ix}}})(idx)});
+  g.fillStyle=on?"hsl("+s2.hue+",70%,35%)":"rgba(40,16,60,.8)";rr(24,y,394,rh,10);g.fill();if(on){g.strokeStyle="#fff";g.lineWidth=3;g.stroke()}
+  drawIcon("o",52,y+rh/2,16,false);g.save();g.beginPath();g.rect(76,y,334,rh);g.clip();txt(s2.t,243,y+22,s2.t.length>22?15:19,"#fff","center",DISP);
+  txt((s2.bpm+" BPM")+(bk?"  ·  Best "+bk.s:""),243,y+46,14,on?"#fff":"#c9a6e6","center",BODY);g.restore()}
+ if(list.length>vis){var th=500*vis/list.length;g.fillStyle="rgba(255,255,255,.3)";rr(420,136+(top/(list.length-vis))*(454-th-8),5,th,3);g.fill()}
+ // right panel
+ g.fillStyle="rgba(10,4,20,.6)";rr(440,132,504,454,14);g.fill();g.strokeStyle="#ff4fd8";g.lineWidth=2;g.stroke();
+ drawPixelChar(song.char,600,370,3.0,{open:0,lane:1,hurt:false,beat:Math.pow(1-((t*2)%1),3),t:t},false);drawPixelChar(song.p||0,810,370,3.0,{open:0,lane:1,hurt:false,beat:Math.pow(1-((t*2)%1),3),t:t},true);
+ txt("VS",705,250,30,"#ffd84a",null,DISP,6);
+ var sg=SING[song.slug];txt("▲ YOU",810,407,12,"#7dff5a",null,DISP,3);
+ if(sg){if(sg.elig.length>=2)btn("swap",660,270,90,32,"⇄ SWAP",function(){swapPlayer(song)},{size:13});
+  var lc=singShare(song.slug,song.char);txt(lc===0?"listening":(sg.elig.indexOf(song.char)<0?"cameo":""),600,407,12,"#c9a6e6",null,BODY,3)}
+txt(ch.n,600,392,18,"#fff",null,BODY,4);txt(CHARS[song.p||0].n,810,392,18,"#fff",null,BODY,4);
+ txt(song.t,692,155,song.t.length>20?20:28,"#fff",null,DISP,6);txt(song.episode||"HAZBIN HOTEL",692,179,13,"#ffd0ea",null,BODY,3);
+ if(song.matchup)txt(song.matchup,692,202,14,"#ffd84a",null,DISP,3);
+ if(song.cast)txt("CAST: "+song.cast.join(" · "),692,223,10.5,"#e4c9f2","center",BODY,2);
+ for(var d=0;d<3;d++)btn("d"+d,460+d*118,420,110,42,DIFFS[d],(function(dd){return function(){diff=dd}})(d),{on:diff===d,size:16});
+ var bk2=best[song.slug+"|"+diff];txt(bk2?"Best: "+bk2.s+" ("+(bk2.a*100).toFixed(0)+"%)":"No score yet",692,460,18,"#ffd0ea",null,BODY,4);
+ btn("play",470,500,464,44,"PLAY",playSel,{on:true,size:26});
+ 
+ (function(){var sy=syncOf(song.slug);
+  btn("sy-",470,548,34,28,"−",function(){nudgeSync(song,-.1)},{size:18});btn("sy+",900,548,34,28,"+",function(){nudgeSync(song,.1)},{size:18});
+  txt("Singer cues "+(sy>0?"+":"")+sy.toFixed(1)+"s  ( [ ] keys )",692,562,13,sy?"#ffd84a":"#c9a6e6",null,BODY,3)})();
+ if(status)txt(status,692,538,12,"#c9a6e6",null,BODY);
+ // settings row
+ btn("sp-",450,578,30,22,"−",function(){set.speed=Math.max(.6,Math.round((set.speed-.1)*10)/10);saveSet()},{size:20});txt("Speed "+set.speed.toFixed(1),515,592,16,"#fff",null,BODY,3);btn("sp+",548,578,30,22,"+",function(){set.speed=Math.min(1.8,Math.round((set.speed+.1)*10)/10);saveSet()},{size:20});
+ btn("dn",586,578,92,22,set.down?"Downscroll":"Upscroll",function(){set.down=!set.down;saveSet()},{size:13});
+ btn("of-",682,578,30,22,"−",function(){set.off=Math.max(-200,set.off-10);saveSet()},{size:20});txt("Offset "+set.off+"ms",745,592,14,"#fff",null,BODY,3);btn("of+",846,578,30,22,"+",function(){set.off=Math.min(200,set.off+10);saveSet()},{size:20});
+ btn("mute",886,578,40,22,muted?"🔇":"🔊",function(){initAudio();setMute(!muted)},{size:16});
+ if(touchMode)txt("Swipe the song list to scroll · tap a song to pick it · tap PLAY to start",W/2,H-4,12.5,"#a98bc9",null,BODY);
+ else txt("↑ ↓ pick song · ← → difficulty · Tab swap character · Enter play · arrows / WASD / IJKL to hit notes · P pause · H help",W/2,H-4,11.5,"#a98bc9",null,BODY);
+ btn("help",838,16,106,40,"? HELP",function(){helpTab=touchMode?0:1;scene="help"},{size:15});
+ if(touchMode&&fsOK())btn("fs",16,16,106,40,"⛶ FULL",toggleFS,{size:14});
+}
+var helpTab=0;
+function fsOK(){var d=document.documentElement;return !!(d.requestFullscreen||d.webkitRequestFullscreen)}
+function toggleFS(){try{var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var pr=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(pr&&pr.then)pr.then(function(){try{screen.orientation.lock("landscape").catch(function(){})}catch(x){}}).catch(function(){})}}catch(x){}}
+function closeHelp(){store.set("hb-help",true);scene="menu"}
+function drawHelp(){
+ var t=clock;stageBG(330,Math.pow(1-((t*2)%1),3)*.5,t);
+ g.fillStyle="rgba(8,2,16,.74)";g.fillRect(0,0,W,H);
+ txt("HOW TO PLAY",W/2,42,44,"#fff",null,DISP,8);
+ btn("tabT",W/2-175,76,170,40,"📱 TOUCH",function(){helpTab=0},{on:helpTab===0,size:16});
+ btn("tabK",W/2+5,76,170,40,"⌨ KEYBOARD",function(){helpTab=1},{on:helpTab===1,size:16});
+ g.fillStyle="rgba(10,4,20,.78)";rr(24,126,912,382,16);g.fill();g.strokeStyle="#ff4fd8";g.lineWidth=2;g.stroke();
+ if(helpTab===0){
+  // animated demo
+  var fx=58,lw=88,ry=410,fy=140;
+  g.fillStyle="rgba(10,4,20,.7)";g.fillRect(fx,fy,lw*4,356);g.strokeStyle="rgba(255,255,255,.14)";g.lineWidth=1;
+  for(var l=0;l<=4;l++){g.beginPath();g.moveTo(fx+l*lw,fy);g.lineTo(fx+l*lw,fy+356);g.stroke()}
+  for(var q=0;q<4;q++){
+   var x=fx+q*lw+lw/2,ph=((t*.5)+q*.23)%1,ny=fy+22+ph*(ry-fy-22),fl=ph<.14?1-ph/.14:0;
+   if(fl>0){g.fillStyle=LANE.col[q];g.globalAlpha=fl*.3;g.fillRect(x-lw/2,fy,lw,356);g.globalAlpha=1}
+   arrow(x,ry,28*(1+fl*.2),q,fl>.05?LANE.col[q]:"rgba(20,10,30,.7)",1,"rgba(255,255,255,.85)");
+   if(ph>=.14)arrow(x,ny,24,q,LANE.col[q],1);
+   if(fl>0){g.globalAlpha=fl;g.fillStyle="rgba(255,255,255,.5)";g.beginPath();g.arc(x,ry+52,22+(1-fl)*10,0,TAU);g.fill();g.strokeStyle="#fff";g.lineWidth=3;g.stroke();g.globalAlpha=1;txt("TAP!",x,ry-48,18,"#fff",null,DISP,4)}
+  }
+  var items=[
+   ["Arrows slide along the 4 lanes on the","right side of the screen."],
+   ["TAP a lane just as its arrow lands on the","glowing target.  Order: ← ↓ ↑ →"],
+   ["Long tails are HOLDS: keep your finger on","the lane until the tail ends, then lift."],
+   ["Use both thumbs! Some beats need two or","more lanes tapped at the same time."],
+   ["Good hits fill your health bar, misses drain","it. Empty bar = song over. ❚❚ pauses."],
+   ["Play sideways. iPhone: switch off silent mode","for sound. Laggy? Raise Offset in settings."]];
+  for(var i=0;i<items.length;i++){var y=160+i*58;
+   g.fillStyle="#ff4fd8";g.beginPath();g.arc(444,y+10,15,0,TAU);g.fill();txt(""+(i+1),444,y+11,17,"#12081a",null,DISP);
+   txt(items[i][0],472,y,17,"#fff","left",BODY);txt(items[i][1],472,y+24,17,"#ffd0ea","left",BODY)}
+ }else{
+  var rows=[["← ↓ ↑ →","A S W D","J K I L"],"Hit the four lanes (any one set works)",
+   ["P  /  Esc"],"Pause",
+   ["↑ ↓  /  W S"],"Menu: pick a song",
+   ["← →  /  A D"],"Menu: change difficulty",
+   ["Tab"],"Menu: swap who you play as",
+   ["Enter  /  Space"],"Start the song",
+   ["[  ]"],"Nudge singer-cue sync",
+   ["H"],"Open this help screen"];
+  var y2=158;for(var r=0;r<rows.length;r+=2){var ks=rows[r][0]+(rows[r][1]?"    "+rows[r][1]+"    "+rows[r][2]:"");
+   txt(ks,60,y2,rows[r][1]?19:21,"#ff9bea","left",DISP);txt(rows[r+1],540,y2,20,"#fff","left",BODY);y2+=(r===0?50:44)}
+  for(var q2=0;q2<4;q2++)arrow(700+q2*62,390,22,q2,LANE.col[q2],1);
+  txt("Hit a note as it reaches its arrow. Hold long notes!",480,455,19,"#ffd0ea",null,BODY,3);
+ }
+ btn("helpok",W/2-165,520,330,60,"GOT IT · LET'S PLAY",closeHelp,{on:true,size:22});
+}
+function playSel(){initAudio();loadAndStart(list[sel],diff)}
+
+/* ================= LOOP & INPUT ================= */
+function draw(){
+ ui=[];g.setTransform(RES,0,0,RES,0,0);g.clearRect(0,0,W,H);
+ if(scene==="menu"){restoreChars();drawMenu()}
+ else if(scene==="help"){drawHelp()}
+ else if(scene==="loading"){stageBG(200,0,clock);txt("Loading…",W/2,H/2,40,"#fff",null,DISP,6)}
+ else if(scene==="play"){drawPlay();if(G.paused)drawPause()}
+ else drawResults(scene==="over");
+ prevUI=ui;
+}
+var last=performance.now();
+function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;if(!fake){clock+=dt;shake=Math.max(0,shake-dt*2);update(dt);draw()}requestAnimationFrame(frame)}
+function toLocal(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function findUI(p){
+ for(var i=prevUI.length-1;i>=0;i--){var b=prevUI[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return b}
+ if(touchMode){var pad=9,bb=null,bd=1e9;for(var j=prevUI.length-1;j>=0;j--){var u=prevUI[j];if(/^row/.test(u.id))continue;if(p.x>=u.x-pad&&p.x<=u.x+u.w+pad&&p.y>=u.y-pad&&p.y<=u.y+u.h+pad){var d=Math.abs(p.x-(u.x+u.w/2))+Math.abs(p.y-(u.y+u.h/2));if(d<bd){bd=d;bb=u}}}return bb}
+ return null}
+function hitUI(p){var b=findUI(p);if(b){b.cb();return true}return false}
+function laneAt(p){var x0=fx0(1),lw=LW(1);if(p.x<x0-40)return -1;return clamp(Math.floor((p.x-x0)/lw),0,3)}
+var drag=null,rotOn=false;
+function ptrOK(e){return !rotOn&&(e.target===cv||e.target===document.body||e.target===document.documentElement)}
+window.addEventListener("pointermove",function(e){
+ if(!ptrOK(e)&&!drag)return;var p=toLocal(e);mouse.x=p.x;mouse.y=p.y;
+ if(drag&&drag.pid===e.pointerId){var dy=p.y-drag.y0;if(Math.abs(dy)>10)drag.moved=true;if(drag.moved)sel=clamp(drag.sel0-Math.round(dy/68),0,list.length-1)}
+});
+window.addEventListener("pointerdown",function(e){
+ if(!ptrOK(e))return;
+ if(scene!=="play"){if(e.pointerType==="touch"||e.pointerType==="pen"){touchMode=true}else if(e.pointerType==="mouse"){touchMode=false}}
+ initAudio();var p=toLocal(e);mouse.x=p.x;mouse.y=p.y;
+ if(scene==="play"&&!(G&&G.paused)){if(hitUI(p))return;var l=laneAt(p);if(l>=0){ptrLane[e.pointerId]=l;press(l);try{cv.setPointerCapture(e.pointerId)}catch(x){}}}
+ else if(scene==="menu"&&p.x<430&&p.y>132){var b=findUI(p);drag={pid:e.pointerId,y0:p.y,sel0:sel,moved:false,cb:(b&&/^row/.test(b.id))?b.cb:null};try{cv.setPointerCapture(e.pointerId)}catch(x){}}
+ else hitUI(p);
+ e.preventDefault()
+});
+function up(e){
+ var l=ptrLane[e.pointerId];if(l!=null){release(l);delete ptrLane[e.pointerId]}
+ if(drag&&drag.pid===e.pointerId){var d=drag;drag=null;if(!d.moved&&d.cb&&e.type==="pointerup")d.cb()}
+}
+window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+["touchend","click"].forEach(function(n){window.addEventListener(n,function(){initAudio()},{passive:true})});
+window.addEventListener("contextmenu",function(e){e.preventDefault()});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&scene==="play"&&G&&!G.paused)pause()});
+var rotEl=document.getElementById("rot"),rotDismissed=false;
+document.getElementById("rotok").addEventListener("click",function(){rotDismissed=true;fit()});
+function fit(){
+ var w=window.innerWidth,h=window.innerHeight,sc=Math.min(w/W,h/H),cw=Math.floor(W*sc),ch=Math.floor(H*sc);
+ cv.style.width=cw+"px";cv.style.height=ch+"px";cv.style.left=Math.floor((w-cw)/2)+"px";cv.style.top=Math.floor((h-ch)/2)+"px";
+ var r=clamp(sc*(window.devicePixelRatio||1),1,1.5),nw=Math.round(W*r),nh=Math.round(H*r);RES=r;
+ if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}
+ rotOn=touchMode&&h>w&&w<640&&!rotDismissed;rotEl.style.display=rotOn?"flex":"none";
+ if(rotOn&&scene==="play"&&G&&!G.paused)pause()
+}
+window.addEventListener("resize",fit);window.addEventListener("orientationchange",function(){setTimeout(fit,150)});
+if(window.visualViewport)visualViewport.addEventListener("resize",fit);
+document.addEventListener("fullscreenchange",fit);document.addEventListener("webkitfullscreenchange",fit);
+fit();
+if(touchMode&&!store.get("hb-help",false))scene="help";
+cv.addEventListener("wheel",function(e){if(scene==="menu"){sel=clamp(sel+(e.deltaY>0?1:-1),0,list.length-1);e.preventDefault()}},{passive:false});
+var KMAP={ArrowLeft:0,KeyA:0,KeyJ:0,ArrowDown:1,KeyS:1,KeyK:1,ArrowUp:2,KeyW:2,KeyI:2,ArrowRight:3,KeyD:3,KeyL:3};
+window.addEventListener("keydown",function(e){
+ if(e.repeat){if(KMAP[e.code]!=null||e.code==="Enter")e.preventDefault();return}
+ initAudio();
+ if(scene==="play"){
+  if(e.code==="Escape"||e.code==="KeyP"){pause();e.preventDefault();return}
+  if(e.code==="KeyV"){showCue=!showCue;e.preventDefault();return}
+  if(KMAP[e.code]!=null&&!G.paused){press(KMAP[e.code]);e.preventDefault()}
+ }else if(scene==="menu"){
+  if(e.code==="ArrowDown"||e.code==="KeyS"){sel=Math.min(list.length-1,sel+1)}else if(e.code==="ArrowUp"||e.code==="KeyW"){sel=Math.max(0,sel-1)}
+  else if(e.code==="ArrowLeft"||e.code==="KeyA"){diff=Math.max(0,diff-1)}else if(e.code==="ArrowRight"||e.code==="KeyD"){diff=Math.min(2,diff+1)}
+  else if(e.code==="Tab"){swapPlayer(list[sel])}
+  else if(e.code==="BracketLeft"){nudgeSync(list[sel],-.1)}else if(e.code==="BracketRight"){nudgeSync(list[sel],.1)}
+  else if(e.code==="KeyH"){helpTab=1;scene="help"}else if(e.code==="Enter"||e.code==="Space"){playSel()}else return;
+  e.preventDefault()
+ }else if(scene==="help"){
+  if(e.code==="Enter"||e.code==="Escape"||e.code==="Space"||e.code==="KeyH"){closeHelp();e.preventDefault()}
+ }else if(scene==="results"||scene==="over"){
+  if(e.code==="Enter")loadAndStart(G.song,G.diff);else if(e.code==="Escape")scene="menu"
+ }
+});
+window.addEventListener("keyup",function(e){if(KMAP[e.code]!=null)release(KMAP[e.code])});
+window.addEventListener("blur",function(){if(scene==="play"&&!G.paused)pause()});
+// test hooks
+window.__hb={
+ SING:SING,ownersAt:ownersAt,cueTime:cueTime,synthK:synthK,nudgeSync:nudgeSync,SYNC:SYNC,ci:ci,ENSEMBLE:ENSEMBLE,pickOpp:pickOpp,applyCues:applyCues,swapPlayer:swapPlayer,ensurePlayable:ensurePlayable,CHARS:CHARS,
+ start:function(i,d,bot){fake=true;fakeT=100;clock=0;sel=i;diff=d;var s=list[i];var notes=genChart(s,d);ensurePlayable(s,notes,synthK(s));resetG(s,notes,d,null);G.bot=!!bot;G.t0=T()+2;G.songT=-2;scene="play"},
+ step:function(sec,n){n=n||1;for(var k=0;k<n;k++){fakeT+=sec;clock+=sec;shake=Math.max(0,shake-sec*2);update(sec)}draw()},
+ press:press,release:release,get:function(){return{scene:scene,G:G&&{score:G.score,combo:G.combo,max:G.maxCombo,health:G.health,counts:G.counts,miss:G.miss,total:G.total,songT:G.songT,endT:G.endT,notes:G.notes.length}}},
+ scene:function(s){scene=s;draw()},drawNow:draw,setSel:function(i){sel=i},chartAudio:chartAudio,genChart:genChart,end:function(w){endSong(w)},SONGS:SONGS
+};
+requestAnimationFrame(frame);
+})();
+</script></body></html>
