@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "18jbMG8etanCMt6C5wFRDa",
-    title: "Lotta True Crime",
-    artist: "Penelope Scott",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0234702dd79ebdfb24ffbefb53"
+    id: "0Ji2g9AlYLVHAMG5PJoHPU",
+    title: "We R Who We R",
+    artist: "Kesha",
+    cover: "PASTE_SPOTIFY_COVER_URL_HERE"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-05": "18jbMG8etanCMt6C5wFRDa",
+  "2026-12-06": "0Ji2g9AlYLVHAMG5PJoHPU",
 };
