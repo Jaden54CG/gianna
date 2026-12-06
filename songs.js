@@ -13,7 +13,7 @@ window.SONGS = [
     id: "0Ji2g9AlYLVHAMG5PJoHPU",
     title: "We R Who We R",
     artist: "Kesha",
-    cover: "PASTE_SPOTIFY_COVER_URL_HERE"
+    cover: "https://i.scdn.co/image/ab67616d0000b27325c0ffb4eda4b7b34205185f"
   },
 ];
 
