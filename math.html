@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tile Quest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#23232e;--mut:#555567;--acc:#4558c9;--accT:#fff;--ln:#d6d0c2;--bub:#eceffd;--okb:#dcf2e4;--okl:#2a8a55;--hb:#e4ecff;--hl:#4a74d4;--x2:#3b82c4;--x1:#2f9e63;--x0:#d9a521;--neg:#d9485c;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15151c;--card:#1f1f2a;--ink:#ecebf4;--mut:#b0afc4;--acc:#8c9bff;--accT:#14141f;--ln:#3b3b4f;--bub:#2a2b40;--okb:#1d3a2b;--okl:#6fd69c;--hb:#222d4a;--hl:#86a8ff}}
+:root[data-theme=dark]{--bg:#15151c;--card:#1f1f2a;--ink:#ecebf4;--mut:#b0afc4;--acc:#8c9bff;--accT:#14141f;--ln:#3b3b4f;--bub:#2a2b40;--okb:#1d3a2b;--okl:#6fd69c;--hb:#222d4a;--hl:#86a8ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.7 Lexend,"Atkinson Hyperlegible",system-ui,sans-serif}
+#app{max-width:600px;margin:0 auto;padding:16px 16px 56px}
+h1{font:700 1.9rem/1.2 Lexend,system-ui,sans-serif;margin:.5em 0;text-align:center}
+.c{text-align:center}.big{font-size:1.2rem;margin:.4em 0 1em}
+.card{background:var(--card);border:2px solid var(--ln);border-radius:16px;padding:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.lv{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0;padding:14px 16px;min-height:68px;background:var(--card);border:2px solid var(--ln);border-radius:14px;text-align:left;font-size:1.05rem}
+.lv span{font-size:1.7rem}.lv div{flex:1}.lv b{font-weight:600}.lv small{display:block;color:var(--mut);font-size:.88rem;font-weight:400}
+.lv em{color:var(--mut);font-style:normal;font-size:.95rem;font-weight:600;white-space:nowrap}
+.lv:hover{border-color:var(--acc)}.lv.nxt{border-color:var(--acc);background:var(--bub)}.lv.nxt em{color:var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.95rem;color:var(--mut)}
+.bk{background:none;border:2px solid var(--ln);border-radius:10px;padding:6px 14px}
+.bar{height:10px;background:var(--ln);border-radius:6px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.op{display:grid;gap:10px}
+.ob,.go,.hb{width:100%;min-height:58px;padding:12px 14px;font-size:1.1rem;font-weight:500;border:2px solid var(--ln);border-radius:12px;background:var(--card);margin-top:10px}
+.go{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:600}
+.hb{min-height:48px;font-size:.98rem;background:none;border-style:dashed;color:var(--mut)}
+.ob:hover:not(:disabled){border-color:var(--acc);background:var(--bub)}
+.ob.ok{background:var(--okb);border-color:var(--okl)}.ob.ok:after{content:" ✓"}
+.ob.no{opacity:.55}.ob:disabled{cursor:default}
+.m{margin:14px 0 4px;padding:12px 14px;border-radius:12px}.g{background:var(--okb);border:2px solid var(--okl)}.h{background:var(--hb);border:2px solid var(--hl)}
+.gr{border-collapse:collapse;margin:0 auto 14px}.gr th{padding:8px 12px;color:var(--mut);font-size:1.15rem}
+.gr td{width:96px;height:92px;border:2px solid var(--ln);text-align:center;font-size:1.25rem;font-weight:700;position:relative;vertical-align:middle;color:var(--mut)}
+.gr td.f{color:var(--ink)}.gr td.cur{border-color:var(--acc);border-width:4px}
+.gr small{position:absolute;top:2px;left:6px;font-size:.75rem;color:var(--mut);font-weight:500}
+.gr td.k2{background:rgba(59,130,196,.28)}.gr td.k1{background:rgba(47,158,99,.28)}.gr td.k0{background:rgba(217,165,33,.28)}.gr td.ng{background:rgba(217,72,92,.3)}
+.cap{text-align:center;color:var(--mut);font-weight:600;margin-bottom:8px;font-size:1.05rem}
+.tl{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;margin:12px 0 6px;justify-content:center}
+.tl i{display:block;border-radius:4px}.t2{width:52px;height:52px;background:var(--x2)}.t1{width:52px;height:18px;background:var(--x1)}.t0{width:18px;height:18px;background:var(--x0)}
+.mi{display:block;margin:4px auto 0;border-radius:3px}.m2{width:26px;height:26px;background:var(--x2)}.m1{width:26px;height:9px;background:var(--x1)}.m0{width:9px;height:9px;background:var(--x0)}.rd{background:var(--neg)!important}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;font-size:.85rem;color:var(--mut);margin:-6px 0 14px}.lg i{display:inline-block!important;vertical-align:middle;margin:0 4px 0 0}
+.imp{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}.imp .f{font-size:2.6rem;line-height:1;flex:none}
+.sp{flex:1;background:var(--bub);border-radius:16px;padding:14px 16px;font-size:1.05rem;position:relative}
+.sp:before{content:"";position:absolute;left:-9px;top:18px;border:9px solid transparent;border-left:0;border-right-color:var(--bub)}
+.sp b{color:var(--acc);font-weight:600}
+.stars{font-size:2.4rem;text-align:center;margin:6px 0;letter-spacing:6px}
+table.cs{border-collapse:collapse;width:100%;font-size:1rem}.cs td{border-bottom:1px solid var(--ln);padding:10px 8px;vertical-align:top}
+.cf{position:fixed;top:-30px;font-size:1.7rem;pointer-events:none;z-index:9;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(420deg);opacity:.2}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s}@keyframes pop{50%{transform:scale(1.12)}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;min-height:54px;padding:0 20px;border-radius:30px;background:var(--acc);color:var(--accT);border:0;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.cp{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:600px;margin:0 auto;height:min(78vh,620px);background:var(--card);border:2px solid var(--ln);border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.cp[hidden]{display:none}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid var(--ln);font-weight:600}
+.cm{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.cm div{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;font-size:1rem}
+.cm .u{align-self:flex-end;background:var(--acc);color:var(--accT)}.cm .a{align-self:flex-start;background:var(--bub)}
+.cq{display:flex;gap:8px;padding:12px 16px;border-top:2px solid var(--ln)}
+.cq input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:2px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink)}
+.cq button{padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:var(--accT);font-weight:600}
+</style></head><body><main id="app"></main>
+<script>
+function Tm(c,e,v){var m=e==2?v+"²":e==1?v:"",a=Math.abs(c);return(c<0?"−":"")+((a==1&&m)?m:a+m)}
+function Pl(t,v){var s="";t.forEach(function(x){var c=x[0],e=x[1];if(!c)return;var m=e==2?v+"²":e==1?v:"",a=Math.abs(c),b=(a==1&&m)?m:a+m;s+=s?(c<0?" − ":" + ")+b:(c<0?"−":"")+b});return s||"0"}
+function P(a,b,c,v){return Pl([[a,2],[b,1],[c,0]],v)}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function uq(a,not){var o=[];a.forEach(function(x){if(x!==not&&o.indexOf(x)<0)o.push(x)});return o}
+function Q(q,a,w,h,why){return{q:q,a:a,o:[a].concat(w),h:h||"Go slowly, one piece at a time.",w:why||""}}
+function tl(a,b,c){var h='<div class=tl>',j,n=0;function t(k){return '<i class='+k+' style="animation-delay:'+(n++*.07)+'s"></i>'}for(j=0;j<a;j++)h+=t('t2');for(j=0;j<b;j++)h+=t('t1');for(j=0;j<c;j++)h+=t('t0');return h+'</div>'}
+function grid(g,cur){var L=["F","O","I","L"];function cell(k){var v=g.c[k],e=g.e[k],ng=v&&v.charAt(0)=="−";
+return '<td class="'+(v?"f k"+e+(ng?" ng":""):"")+(k===cur?" cur":"")+'">'+(g.nl?"":"<small>"+L[k]+"</small>")+(v||"?")+(v?'<i class="mi m'+e+(ng?" rd":"")+'"></i>':"")+'</td>'}
+return '<div class=cap>'+g.t+'</div><table class=gr><tr><th></th><th>'+g.h[0]+'</th><th>'+g.h[1]+'</th></tr><tr><th>'+g.rh[0]+'</th>'+cell(0)+cell(2)+'</tr><tr><th>'+g.rh[1]+'</th>'+cell(1)+cell(3)+'</tr></table>'}
+var LG='<div class=lg><span><i class="mi m2"></i>x²</span><span><i class="mi m1"></i>x</span><span><i class="mi m0"></i>1</span><span><i class="mi m1 rd"></i>negative</span></div>';
+function boxSteps(b){var p=b[0],q=b[1],r=b[2],s=b[3],v=b[4],out=[];
+var g={t:"Solving ("+Pl([[p,1],[q,0]],v)+")("+Pl([[r,1],[s,0]],v)+")",h:[Tm(p,1,v),Tm(q,0,v)],rh:[Tm(r,1,v),Tm(s,0,v)],c:[null,null,null,null],e:[2,1,1,0]};
+var cs=[[p,r,2,"F","First"],[p,s,1,"O","Outer"],[q,r,1,"I","Inner"],[q,s,0,"L","Last"]];
+cs.forEach(function(x,k){var c=x[0]*x[1],e=x[2],a=Tm(c,e,v),ha=k<2?g.h[0]:g.h[1],hb=k%2?g.rh[1]:g.rh[0];
+var w=uq([Tm(-c,e,v),Tm(c,e==2?1:e+1,v),Tm(x[0]+x[1],e,v)],a);
+out.push({q:"<b>"+x[3]+" box ("+x[4]+")</b><br>"+ha+" × "+hb+" = ?<br>(top × side)",a:a,o:[a].concat(w.slice(0,3)),g:g,k:k,
+h:(c<0?"Different signs → negative. ":"Multiply the numbers. ")+(e==2?v+" × "+v+" makes "+v+"² (v squared).":e==1?"One "+v+" is left over.":"No letters left, just a number."),
+w:ha+" × "+hb+" = "+a+"."})});
+var tl_=[[p*r,2],[p*s,1],[q*r,1],[q*s,0]],mid=p*s+q*r,ans=P(p*r,mid,q*s,v),w=uq([P(p*r,0,q*s,v),P(p*r,-mid,q*s,v),P(p*r,mid,-q*s,v),P(p*r,p*s,q*s,v)],ans).slice(0,3);
+out.push({q:"Last step! Add the boxes and <b>collect like terms</b>. The two middle boxes are teammates.<br><b>"+Pl(tl_,v)+"</b>",a:ans,o:[ans].concat(w),g:g,
+h:"Add the two middle boxes together. Keep the sign that sits in front of each number.",w:"Answer: "+ans+"."});
+return out}
+var FACTS='<table class=cs><tr><td><b>Like terms</b></td><td>Same letter + same power. Only teammates can be added.</td></tr><tr><td><b>Tiles</b></td><td>Big square = x², strip = x, little square = 1. Red = negative.</td></tr><tr><td><b>Signs</b></td><td>Same signs → +. Different signs → −.</td></tr><tr><td><b>FOIL</b></td><td>First, Outer, Inner, Last. Add the 4 products, collect like terms.</td></tr><tr><td><b>Square of a sum</b></td><td>(a+b)² = a² + 2ab + b²</td></tr><tr><td><b>Square of a difference</b></td><td>(a−b)² = a² − 2ab + b²</td></tr><tr><td><b>Sum × difference</b></td><td>(a+b)(a−b) = a² − b² (middle terms cancel)</td></tr><tr><td><b>Quick check</b></td><td>Put 1 or 2 in for the letter on both sides. If the numbers differ, there is a mistake.</td></tr></table>';
+var SP=["Square of a sum","Square of a difference","Sum × difference"];
+var L=[
+{n:"Like terms",e:"🧺",intro:[["🧺 <b>Letters are just mystery numbers.</b><br>Think of <b>a</b> as a box with a number hiding inside."],["<b>Like terms = same team.</b><br>Same letter + same little power.<br><b>3a</b> and <b>5a</b> → same team ✅<br><b>a</b> and <b>a²</b> → different teams ❌"],["You can only add or subtract <b>teammates</b>.<br>8a − a = <b>7a</b><br>(<b>a</b> alone means <b>1a</b>)"]],items:[
+Q("Simplify: 8a + b − a + 2","7a + b + 2",["9a + b + 2","7a + 2b","8a + b + 1"],"Teammates: 8a and −a. b and 2 are loners.","8a − 1a = 7a."),
+Q("Simplify: 10x − y + 2x − 3","12x − y − 3",["8x − y − 3","12x − y + 3","12x − 4y"],"x-team: 10x and 2x.","10x + 2x = 12x."),
+Q("Simplify: 4x² + 3xy − 2xy² − 3x²","x² + 3xy − 2xy²",["7x² + 3xy − 2xy²","x² + xy²","x² + 3xy + 2xy²"],"x² and 3x² are teammates. xy and xy² are not (different powers).","4x² − 3x² = x²."),
+Q("Simplify: 3 − 3x + 8x² + 2x","8x² − x + 3",["8x² − 5x + 3","8x² + 5x + 3","8x² − x − 3"],"The x-team is −3x and +2x.","−3x + 2x = −x."),
+Q("Simplify: a³ − a² + 4a² + a","a³ + 3a² + a",["a³ + 5a² + a","5a³ + a","a³ − 3a² + a"],"a² team: −a² and +4a². a³ is its own team.","−1 + 4 = 3, so 3a²."),
+Q("Simplify: 8mn + m² − mn − 2m²","7mn − m²",["9mn − m²","7mn + m²","7mn − 3m²"],"mn team: 8mn and −mn. m² team: m² and −2m².","8 − 1 = 7 mn, and 1 − 2 = −1 m².")]},
+{n:"Tile boxes",e:"🟦",intro:[["🟦 <b>Tiles are a picture of algebra.</b>"+tl(1,1,1)+"Big square = <b>x²</b><br>Strip = <b>x</b><br>Little square = <b>1</b>"],["<b>(x + 2)(x + 3)</b> is a rectangle. Fill it with tiles:"+tl(1,5,6)+"1 big + 5 strips + 6 little<br>= <b>x² + 5x + 6</b>"],["📦 <b>The Box Method</b> is that same picture drawn as a table. Multiply top × side for each box, then add the boxes. I will guide every step!"]],
+items:[{box:[1,2,1,4,"x"]},{box:[1,1,1,5,"x"]},{box:[1,4,1,1,"m"]}]},
+{n:"Sign rules",e:"➕",intro:[["<b>Sign rule</b><br>Same signs → <b>positive</b><br>Different signs → <b>negative</b><br><br>(−)(−) = + &nbsp; (+)(+) = + &nbsp; (+)(−) = −"],["🔴 In tiles, <b>red = negative</b>. Different signs make a red tile."]],items:[
+Q("(−3) × (−5) = ?","15",["−15","−8","8"],"Same signs → positive.","Two negatives make a positive."),
+Q("(+4) × (−3) = ?","−12",["12","1","−1"],"Different signs → negative.","Different signs give negative."),
+Q("x × (−1) = ?","−x",["x","1","−1"],"x is positive, −1 is negative. Different signs.","The result is −x (a red tile)."),
+Q("(−2) × (−7) = ?","14",["−14","−9","9"],"Same signs → positive.","Two negatives make a positive."),
+{box:[1,4,1,-3,"t"]},{box:[1,1,1,-2,"r"]},{box:[1,-5,1,1,"n"]},{box:[1,-2,1,-7,"k"]}]},
+{n:"Big boxes (FOIL)",e:"📦",intro:[["🧩 <b>FOIL</b> is the same 4 boxes in a set order:<br><b>F</b>irst, <b>O</b>uter, <b>I</b>nner, <b>L</b>ast.<br>It is just a memory trick for the box method."],["Numbers in front get multiplied too.<br><b>3c × c = 3c²</b><br>(3 × 1 = 3, and c × c = c²)"]],
+items:[{box:[3,-5,1,3,"c"]},{box:[1,10,2,-5,"g"]},{box:[6,5,5,3,"a"]},{box:[5,-4,3,-1,"y"]}]},
+{n:"Special patterns",e:"⭐",intro:[["⭐ <b>Three patterns</b> save you work. Learn their faces!<br><br><b>Square of a sum</b><br>(a + b)² = a² + 2ab + b²"],["<b>Square of a difference</b><br>(a − b)² = a² − 2ab + b²<br><br><b>Sum × difference</b><br>(a + b)(a − b) = a² − b²<br>The middle terms cancel to zero."],["⚠️ <b>Jo's mistake:</b> (x + 4)² = x² + 16?<br>Squared means (x + 4) times (x + 4). Look at the tile square. The two <b>middle boxes</b> are the ones Jo forgot!<br>Correct: <b>x² + 8x + 16</b>",{t:"(x + 4)(x + 4)",h:["x","4"],rh:["x","4"],c:["x²","4x","4x","16"],e:[2,1,1,0],nl:1}]],items:[
+Q("Name the pattern: (2b + 3)²","Square of a sum",["Square of a difference","Sum × difference"],"Plus inside, and the whole thing is squared.","Both signs are +, squared."),
+Q("Name the pattern: (5t − 2)²","Square of a difference",["Square of a sum","Sum × difference"],"Minus inside, and the whole thing is squared.","Minus inside, squared."),
+Q("Name the pattern: (2q + 5r)(2q − 5r)","Sum × difference",["Square of a sum","Square of a difference"],"One bracket has +, the other has −. Same numbers.","Same two terms, one + and one −."),
+Q("Expand: (n + 3)²","n² + 6n + 9",["n² + 9","n² + 3n + 9","n² − 6n + 9"],"Middle = 2 × n × 3.","n² + 2(3)n + 9."),
+Q("Expand: (y − 7)²","y² − 14y + 49",["y² − 49","y² − 7y + 49","y² + 14y + 49"],"Middle = 2 × y × (−7). The last number is (−7)(−7) = +49.","y² − 14y + 49."),
+Q("Expand: (5t − 2)²","25t² − 20t + 4",["25t² + 4","5t² − 20t + 4","25t² − 10t + 4"],"Square the 5t first: 5t × 5t = 25t². Middle = 2 × 5t × 2.","25t² − 20t + 4."),
+Q("Expand: (2q + 5r)(2q − 5r)","4q² − 25r²",["4q² + 25r²","2q² − 5r²","4q² − 20qr − 25r²"],"Sum × difference: the middle cancels. Square each part and subtract.","4q² − 25r²."),
+Q("Expand: (x − 4y)²","x² − 8xy + 16y²",["x² + 16y²","x² − 4xy + 16y²","x² + 8xy + 16y²"],"Middle = 2 × x × (−4y).","x² − 8xy + 16y²."),
+Q("Expand: (b + 1)(b − 1)","b² − 1",["b² + 1","b² − 2b − 1","b² − 2b + 1"],"Sum × difference. The middle cancels.","b² − 1."),
+Q("🕵️ Theo wrote (2x − 3)² = 4x² − 9. What went wrong?","He skipped the middle term. Correct: 4x² − 12x + 9",["Nothing, Theo is right","The 4x² should be 2x²","He should have added 4x² and 9"],"Squared means two brackets. Where is the middle part?","Middle = 2(2x)(−3) = −12x. And (−3)² = +9."),
+Q("🕵️ Mia wrote (x + 6)(x − 6) = x² − 12x − 36. What went wrong?","The middle terms cancel. Correct: x² − 36",["Nothing, Mia is right","It should be x² + 36","It should be x² − 12x + 36"],"+6x and −6x are opposites. What do they make?","+6x − 6x = 0, so the answer is x² − 36.")]},
+{n:"Real life",e:"🎭",intro:[["🎭 <b>Word problems</b> are just the same boxes with a story on top. Rows × seats = total seats."]],items:[
+Q("A theatre has (3c + 8) rows with (4c − 1) seats each. Total seats?","12c² + 29c − 8",["12c² + 35c − 8","12c² + 29c + 8","7c² + 7c − 8"],"Do (3c+8)(4c−1) with the 4 boxes. The two middle boxes: −3c and +32c.","−3c + 32c = 29c."),
+Q("Profit y = (2n + 11)². Which pattern, and what is it as a polynomial?","Square of a sum: 4n² + 44n + 121",["Square of a sum: 4n² + 121","Sum × difference: 4n² − 121","Square of a sum: 2n² + 22n + 121"],"Middle = 2 × 2n × 11.","4n² + 2(22n) + 121."),
+Q("A square photo has side x cm. A frame 2 cm wide goes all the way round. Area of photo + frame together?","x² + 8x + 16",["x² + 16","x² + 4x + 4","x² + 4x + 16"],"The frame adds 2 on EACH side, so the new side is x + 4.","(x + 4)² = x² + 8x + 16."),
+Q("Same photo. What is the area of the frame only?","8x + 16",["x² + 8x + 16","x² + 16","4x + 16"],"Frame = (big square) − (photo). Photo area is x².","x² + 8x + 16 − x² = 8x + 16.")]},
+{n:"Boss: Red level",e:"🔥",intro:[["🔥 <b>Bigger bracket, same idea.</b> Every term in bracket 1 multiplies every term in bracket 2. A 2×3 grid has 6 boxes."],["<b>Factoring is running it backwards.</b> Find the biggest number and letter that go into every term, and pull it out in front."]],items:[
+Q("Expand: (w + 4)(w² + 3w − 6)","w³ + 7w² + 6w − 24",["w³ + 7w² − 6w − 24","w³ + 3w² + 12w − 24","w³ + 7w² + 18w − 24"],"w×w² = w³, w×3w = 3w², w×−6 = −6w, then the same for 4. Collect like terms.","3w² + 4w² = 7w², and −6w + 12w = 6w."),
+Q("Expand: (2x + 1)(x² − 3x − 4)","2x³ − 5x² − 11x − 4",["2x³ − 7x² − 11x − 4","2x³ − 5x² − 5x − 4","2x³ − 5x² − 11x + 4"],"2x×x² = 2x³, 2x×−3x = −6x², 2x×−4 = −8x, then 1×each.","−6x² + x² = −5x², −8x − 3x = −11x."),
+Q("Factor: 16t − 40y","8(2t − 5y)",["4(4t − 10y)","8(2t − 5)","16(t − 40y)"],"Biggest number that goes into 16 AND 40 is 8.","8 × 2t = 16t and 8 × 5y = 40y."),
+Q("Factor: 2k² + 4k","2k(k + 2)",["2(k² + 2k)","k(2k + 4)","2k(k + 4)"],"Both have a 2 and a k. Pull out 2k.","2k × k = 2k², 2k × 2 = 4k."),
+Q("Factor: 32t − 16t²","16t(2 − t)",["16(2t − t²)","16t(2 − t²)","8t(4 − 2t)"],"Biggest number: 16. Biggest letter part: t.","16t × 2 = 32t, 16t × t = 16t²."),
+Q("Number trick: (n − 2)(n + 2) − n². Why is it always −4?","(n−2)(n+2) = n² − 4, and n² − 4 − n² = −4",["(n−2)(n+2) = n² + 4, so the answer is 4","(n−2)(n+2) = n² − 4n − 4, so it changes","It is only −4 when n = 2"],"Sum × difference: the middle cancels.","n² − 4 − n² leaves −4, whatever n is. That is a proof!")]}
+];
+
+L[0].n="Matching things";L[0].intro=[
+["🧺 <b>One idea to start.</b><br>In maths, a <b>letter</b> is just a stand-in for a number we don't know yet. Like a blank in a sentence."],
+["Pretend <b>a</b> means <b>apple</b> 🍎<br><br>3a = 3 apples<br>5a = 5 apples<br>Put them together: 8 apples = <b>8a</b>"],
+["Now a different thing: bananas 🍌<br><br>3 apples + 2 bananas = <b>3a + 2b</b><br><br>You can't squish apples and bananas into one number. They stay separate."],
+["So there is only <b>one rule</b>:<br><br>✅ <b>Same letter</b> → you can join them<br>❌ <b>Different letter</b> → leave them alone"],
+["Tricky bit: <b>a</b> on its own secretly means <b>1a</b> (one apple).<br><br>8a − a = 8 apples − 1 apple = <b>7a</b>"],
+["<b>a²</b> is NOT the same as <b>a</b>.<br>Think: a = one apple 🍎, a² = a whole box 📦.<br>A box isn't an apple, so keep them apart.<br><br><b>Simplify</b> just means: tidy up by joining the things that match."]];
+L[1].intro=[
+["📐 <b>Start with plain numbers.</b><br>A rectangle 3 wide and 4 tall has an area of 3 × 4 = <b>12</b>. Area is just: how many little squares fit inside."],
+["Now we use 3 tile shapes:"+tl(1,1,1)+"Big square = <b>x²</b><br>Strip = <b>x</b><br>Little square = <b>1</b>"],
+["<b>(x + 2)(x + 3)</b> means a rectangle that is <b>x + 2</b> wide and <b>x + 3</b> tall. Fill it with tiles:"+tl(1,5,6)+"Count them: 1 big, 5 strips, 6 little.<br>So the answer is <b>x² + 5x + 6</b>"],
+["📦 The <b>box method</b> does the same thing without drawing every tile.<br><br>Put one bracket along the top and the other down the side. Each box = <b>top × side</b>. Then add the boxes up.<br><br>I will tell you what to do for every box. 😊"]];
+L[2].intro=[
+["➕➖ <b>Only 2 rules.</b><br><br>Same signs → answer is <b>+</b><br>Different signs → answer is <b>−</b>"],
+["Examples:<br><br>(+3) × (+2) = <b>+6</b> (same signs)<br>(−3) × (−2) = <b>+6</b> (same signs)<br>(+3) × (−2) = <b>−6</b> (different signs)"],
+["Memory trick: two minuses cancel out, like <i>not not hungry</i> means hungry.<br><br>🔴 In the tile pictures, <b>red</b> means negative."]];
+L[3].intro=[
+["You already know the box method! <b>FOIL</b> is just a name for the 4 boxes, in order:<br><br><b>F</b>irst<br><b>O</b>uter<br><b>I</b>nner<br><b>L</b>ast"],
+["Numbers in front get multiplied too.<br><br><b>3c × c = 3c²</b><br>(3 × 1 = 3, and c × c = c²)"]];
+var JO=L[4].intro[2];L[4].intro=[
+["⭐ <b>Shortcuts.</b> Some brackets show up a lot, so people found quick answers. You can always use the box method instead. Shortcuts just save time."],
+["<b>Squared</b> means <i>times itself</i>.<br><br>(x + 4)² = (x + 4)(x + 4)"],
+JO,
+["<b>Pattern 1:</b> (a + b)² = a² + 2ab + b²<br><b>Pattern 2:</b> (a − b)² = a² − 2ab + b²<br><br>In words: <b>square the first, double the middle, square the last.</b>"],
+["<b>Pattern 3:</b> (a + b)(a − b) = a² − b²<br><br>One bracket has +, one has −. The middle boxes cancel to zero, so only 2 boxes are left."]];
+var app=document.getElementById("app"),D={},gems=0,streak=0,lv,S,i,tries,first,fin,qn,PR=["Yes! 🔥","Nailed it! 😊","Boom! 💥","You got it! ✨","Correct! 🎯"],
+SUB=["Same letters = same team","Tiles and the box method","The plus and minus rules","Bigger boxes with FOIL","Shortcut patterns and spot-the-bug","Word problems","Final challenges"];
+try{D=JSON.parse(localStorage.getItem("tq2")||"{}")}catch(e){}
+function sv(){try{localStorage.setItem("tq2",JSON.stringify(D))}catch(e){}}
+function boom(n){if(!D.cel||matchMedia("(prefers-reduced-motion:reduce)").matches)return;var E=["⭐","✨","🔥","💎","💖"];for(var k=0;k<n;k++){var s=document.createElement("span");s.className="cf";s.textContent=E[k%5];s.style.left=Math.random()*95+"%";s.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(s);setTimeout(s.remove.bind(s),2400)}}
+function map(){var tot=0,nx_=-1;L.forEach(function(l,k){tot+=D[k]||0;if(nx_<0&&!D[k])nx_=k});
+var h='<h1>Tile Quest</h1><p class=c style="color:var(--mut);font-size:.95rem">Pick the highlighted level. Your stars save on their own.</p><p class=c>⭐ '+tot+' / '+L.length*3+'</p>';
+L.forEach(function(l,k){var s=D[k]||0;h+='<button class="lv'+(k==nx_?" nxt":"")+'" onclick=go('+k+')><span>'+l.e+'</span><div><b>'+(k+1)+'. '+l.n+'</b><small>'+SUB[k]+'</small></div><em>'+(s?"⭐".repeat(s)+"☆".repeat(3-s):(k==nx_?"START":""))+'</em></button>'});
+app.innerHTML=h+'<button class=lv onclick=tg()><span>'+(D.cel?'🎉':'🔇')+'</span><div><b>Celebrations: '+(D.cel?'On':'Off')+'</b><small>Confetti and bursts. Tap to switch</small></div></button><button class=lv onclick=cheat()><span>📋</span><div><b>Cheat sheet</b><small>All the rules on one page</small></div></button>'}
+function cheat(){app.innerHTML='<div class=top><button class=bk onclick=map()>← Map</button></div><h1>Cheat sheet</h1><div class=card>'+FACTS+'</div>'}
+function go(k){lv=k;S=[];i=0;first=0;qn=0;L[k].intro.forEach(function(x){S.push({intro:x[0],g:x[1]})});
+L[k].items.forEach(function(it){var a=it.box?boxSteps(it.box):[it];qn+=a.length;S=S.concat(a)});show()}
+function hud(){var e=document.getElementById("hud");if(e)e.innerHTML="Step "+(i+1)+" of "+S.length+" &nbsp; 💎 "+gems}
+function show(){var st=S[i];tries=0;fin=0;
+var h='<div class=top><button class=bk onclick=map()>← Map</button><span id=hud></span></div><div class=bar><i style="width:'+Math.round(i/S.length*100)+'%"></i></div><div class=card>';
+if(st.g)h+='<div id=gr>'+grid(st.g,st.k)+'</div>'+(st.intro?"":LG);
+h+='<div class=imp><b class=f id=fc>😊</b><div class=sp>'+(st.intro||st.q)+'</div></div>';
+if(st.intro)h+='<button class=go onclick=nx()>Got it →</button>';
+else{st.opts=sh(st.o);h+='<div class=op>';st.opts.forEach(function(o,j){h+='<button class=ob data-j='+j+'>'+o+'</button>'});h+='</div><button class=hb onclick=hint()>💡 Show me a hint</button><div id=fb></div>'}
+app.innerHTML=h+'</div>';hud();
+if(!st.intro)app.querySelectorAll(".ob").forEach(function(b){b.onclick=function(){pick(b,st)}});window.scrollTo(0,0)}
+function face(f){var e=document.getElementById("fc");e.textContent=f;e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}
+function ok(st){if(st.g&&st.k!=null){st.g.c[st.k]=st.a;document.getElementById("gr").innerHTML=grid(st.g,st.k)}}
+function nb(){var hb=document.querySelector(".hb");if(hb)hb.hidden=true;return '<button class=go onclick=nx()>Next →</button>'}
+function pick(b,st){if(fin)return;var t=st.opts[b.dataset.j],fb=document.getElementById("fb");
+if(t===st.a){fin=1;b.classList.add("ok");if(!tries){first++;streak++}gems++;ok(st);face("🤩");boom(6);hud();
+fb.innerHTML='<div class="m g">'+sh(PR)[0]+' '+st.w+'</div>'+nb()}
+else{tries++;streak=0;hud();b.classList.add("no");b.disabled=true;face("🤔");
+if(tries<2)fb.innerHTML='<div class="m h">Not quite, and that is okay! 💡 '+st.h+'<br>Try another one.</div>';
+else{fin=1;face("🤗");app.querySelectorAll(".ob").forEach(function(x){if(st.opts[x.dataset.j]===st.a)x.classList.add("ok");x.disabled=true});ok(st);
+fb.innerHTML='<div class="m h">The answer is <b>'+st.a+'</b>. '+st.w+'<br>No stress, you will see this again. 💪</div>'+nb()}}}
+function hint(){var fb=document.getElementById("fb");if(fin||!fb)return;fb.innerHTML='<div class="m h">💡 '+S[i].h+'</div>'}
+function tg(){D.cel=D.cel?0:1;sv();map()}
+function nx(){i++;i<S.length?show():end()}
+function end(){var pc=first/qn,s=pc>=.8?3:pc>=.5?2:1;D[lv]=Math.max(D[lv]||0,s);sv();boom(36);
+var h='<h1>🎉 Level done!</h1><div class=card><p class="big c">'+L[lv].e+' '+L[lv].n+'</p><div class=stars>'+"⭐".repeat(s)+"☆".repeat(3-s)+'</div><div class=imp><b class=f>🤩</b><div class=sp>You got <b>'+first+' of '+qn+'</b> on the first try! '+(s==3?"You crushed it!":"Play it again and the stars will fill up. No rush.")+'</div></div>';
+if(lv+1<L.length)h+='<button class=go onclick=go('+(lv+1)+')>Next level →</button>';
+app.innerHTML=h+'<button class=ob onclick=go('+lv+')>Play again</button><button class=ob onclick=map()>Back to map</button></div>'}
+map();
+var CH=[];
+(async function(){var smp=null;try{smp=await claude.use("sample")}catch(e){}if(!smp)return;
+var b=document.createElement("button");b.className="cb";b.textContent="💬 Ask for help";
+var p=document.createElement("div");p.className="cp";p.hidden=true;
+p.innerHTML='<div class=ch><span>💬 Ask me anything</span><button class=bk id=cx>Close</button></div><div class=cm id=cm></div><div class=cq><input id=ci placeholder="Type your question..." autocomplete=off><button id=cs>Send</button></div>';
+document.body.append(b,p);
+var cm=p.querySelector("#cm"),ci=p.querySelector("#ci"),busy=0;
+var SYS="You are a kind, patient maths helper inside a learning game about expanding brackets and joining matching terms. The learner finds maths hard and is easily overwhelmed. Rules: use very simple everyday words; keep answers under 80 words; one idea at a time; use the apple and banana comparison and the tile pictures; use tiny numbered steps with plain numbers; explain any maths word you use; never make her feel silly. Do not just give the answer to the question on her screen: guide her to the next step, but if she asks directly after trying, show it step by step. End with one tiny question like 'Does that make sense?'. Plain text only: no markdown symbols, no LaTeX.";
+function add(c,t){var d=document.createElement("div");d.className=c;d.textContent=t;cm.appendChild(d);cm.scrollTop=cm.scrollHeight;return d}
+add("a","Hi! Ask me anything about the maths. There are no silly questions. 😊");
+b.onclick=function(){p.hidden=false;ci.focus()};
+p.querySelector("#cx").onclick=function(){p.hidden=true};
+async function send(){var q=ci.value.trim();if(!q||busy)return;ci.value="";busy=1;add("u",q);var d=add("a","Thinking...");
+var ctx=((document.querySelector(".card")||{}).innerText||"").slice(0,900);
+CH.push({role:"user",content:q});
+var m=CH.slice(-9).map(function(x){return{role:x.role,content:x.content}});
+m[m.length-1].content=SYS+"\n\nWhat is on her screen right now:\n"+ctx+"\n\nHer message: "+q;
+try{var r=await smp(m,{cache:false,onText:function(x){d.textContent=x.text;cm.scrollTop=cm.scrollHeight}});d.textContent=r.text;CH.push({role:"assistant",content:r.text})}
+catch(e){d.textContent=e&&e.code=="rate_limited"?"I need a short break. Try again in a moment.":"Sorry, I couldn't answer that one. Try again?";CH.pop()}
+busy=0}
+p.querySelector("#cs").onclick=send;ci.onkeydown=function(e){if(e.key=="Enter")send()}})();
+</script></body></html>
