@@ -1,6 +1,16 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-07", title: ``, body: `hi gia,
+i know things have been a little difficult between us lately, and i know we've both had moments where we haven't necessarily understood each other the way we should.  despite all of that, i really want u to know how much u mean to me.
+i love u. i love talking to u, i love hearing about the little things that happen throughout ur day, i love getting to know more about u, and i love having someone whose presence i genuinely look forward to. even on days where we don't get to call or spend as much time together, ur still someone i think about throughout my day. there are so many little things that remind me of u, and i don't think u understand how much happiness that brings me.
+i appreciate u. i appreciate the time u give me, the moments where u make me laugh, the things u share with me, and the ways u let me be part of ur life. i don't want u to feel like i overlook those things just because i'm sometimes struggling with my own feelings. i see them, and they matter to me.
+i know i have things i need to work on, and i  want to do that. i don't want to make loving each other feel exhausting or like we're constantly having to defend ourselves. i want us to feel comfortable with each other. i want us to be able to have bad days without (mainly me) questioning everything, disagree without hurting each other, and communicate and be on the same page.
+i don't expect us to be perfect. i just want us to understand each other, even when it's difficult. i want to keep making memories with u.
+i love u on good days bad days any types of days too. i love the little parts of having u in my life that might not seem important to anyone else, but mean so much to me.
+thank u for being someone i get to care about so deeply. i really do hope we can make things better together, because i don't just want us to get through the difficult moments. i want us to be happy with each other. i want us to enjoy what we have, and i want u to feel just as loved and appreciated as i hope to feel.
+i will always love you gia, mwamwamwamwa.` },
+
   { date: "2026-12-06", title: ``, audio: "voice/2026-12-06.m4a",
   captions: [
     "hi baby, i'm not technically writing this, i'm just gonna be talking on this letter today.",
@@ -73,7 +83,7 @@ window.LETTERS = [
     "and i love you very, very much. sorry, i was tripping over my spit. i love you very much, gianna. always. i always will, darling.",
     "all right, good night, babe. well, good morning.",
   ],
-  body: `❤️` },
+  body: `press play baby` },
 
   { date: "2026-12-05", title: ``, body: `hi baby, im so tired right now and im about to fall asleep, but i really wanted to write this before i did because today gave me so many things to look forward to with you. u finally stopped GATEKEEPING ur fav ice cream broooo i feel like i have unlocked some incredibly important information and now all i can think about is getting ice cream with you when u come here. those little dipping dots and the rolled up ice creams looked SOOOOO GOOD too. i genuinely didnt even know rolled ice cream today and now i need to try it with you. i want us to do everything together. i want my gianna in my arms.
 
