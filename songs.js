@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "0Ji2g9AlYLVHAMG5PJoHPU",
-    title: "We R Who We R",
-    artist: "Kesha",
-    cover: "https://i.scdn.co/image/ab67616d0000b27325c0ffb4eda4b7b34205185f"
+    id: "5wGsHz4u8LopZlpwIZO60q",
+    title: "Confess Your Love",
+    artist: "Jiandro, ola.wav",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e023505d49ae36637336e3d597c"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-06": "0Ji2g9AlYLVHAMG5PJoHPU",
+  "2026-12-07": "5wGsHz4u8LopZlpwIZO60q",
 };
