@@ -1,7 +1,7 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
-  { date: "2026-12-07", title: ``, body: `hi baby,
+  { date: "2026-12-07", title: ``, audio: "voice/2026-12-07.m4a", body: `hi baby,
 i know things have been a little difficult between us lately, and i know we've both had moments where we haven't necessarily understood each other the way we should.  despite all of that, i really want u to know how much u mean to me.
 i love u. i love talking to u, i love hearing about the little things that happen throughout ur day, i love getting to know more about u, and i love having someone whose presence i genuinely look forward to. even on days where we don't get to call or spend as much time together, ur still someone i think about throughout my day. there are so many little things that remind me of u, and i don't think u understand how much happiness that brings me.
 i appreciate u. i appreciate the time u give me, the moments where u make me laugh, the things u share with me, and the ways u let me be part of ur life. i don't want u to feel like i overlook those things just because i'm sometimes struggling with my own feelings. i see them, and they matter to me.
