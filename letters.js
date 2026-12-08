@@ -1,6 +1,20 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-08", title: ``, body: `hi baby,
+
+i'm spending my time at home while you're at school just admiring u. im so proud of you, and i hope you know that. i know math has been frustrating for u lately, so i really appreciate you taking the time to write down the homework i did for you. that was very considerate, especially knowing how tired youve been and how little motivation youve had for it. you didnt have to do that, and it made me feel really appreciated. thank you baby. things like this mean a lot to me.
+
+and please remember that im always here to help you with your homework, or anything else you need. whether its math, another subject, figuring something out, or just having someone there. you never have to feel bad about asking me for help. i genuinely enjoy being able to do things for you, and i want you to know that you have someone in your corner.
+
+also, im going to make my  request AGAIN because listen babe ik ik u hate it when i do but doomsday is coming out soon and i havent seen the movies in sooooooo long i know ive asked before, but i would really really like to be allowed to watch some sometime. pretty please for ur bf plzz. BUT genuinely, more than anything (no pun intended), i just want to spend time with you. we could spend time doing absolutely nothing and i'd still be happy. i really enjoy ur company and i hope u enjoy mines :)
+
+i really miss your voice too. your nice, soothing, gorgeous voice that i could listen to for hours. youre so funny, and  i just want to call you and hear you talk about whatever is on your mind, even if its random shat. i miss you.
+
+if i could, i would be there with you alllll the time. all day, every day. youre genuinely the only person i talk to this much, and i love that its you. i love sharing my days with you, and i love that even after all the ups and downs, we still have so many moments that make me happy.
+
+thank you for sticking around, for being patient with me, and for continuing to let me be part of your life. i know things arent always perfect, but i appreciate you so much, and im proud of you even on the days when you dont feel particularly proud of yourself. im so glad youre mine. i love u my sweet amazing gorgeous girl mwamwamwamwamwamwamamwamwa` },
+
   { date: "2026-12-07", title: ``, audio: "voice/2026-12-07.m4a", body: `hi baby,
 i know things have been a little difficult between us lately, and i know we've both had moments where we haven't necessarily understood each other the way we should.  despite all of that, i really want u to know how much u mean to me.
 i love u. i love talking to u, i love hearing about the little things that happen throughout ur day, i love getting to know more about u, and i love having someone whose presence i genuinely look forward to. even on days where we don't get to call or spend as much time together, ur still someone i think about throughout my day. there are so many little things that remind me of u, and i don't think u understand how much happiness that brings me.
