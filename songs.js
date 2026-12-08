@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "5wGsHz4u8LopZlpwIZO60q",
-    title: "Confess Your Love",
-    artist: "Jiandro, ola.wav",
-    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e023505d49ae36637336e3d597c"
+    id: "3cBLcapem50puubzDNtvSC",
+    title: "Uff Yaa",
+    artist: "ZAH1DE",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021320ba87bb272c0272d28c75"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-07": "5wGsHz4u8LopZlpwIZO60q",
+  "2026-12-08": "3cBLcapem50puubzDNtvSC",
 };
