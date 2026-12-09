@@ -1,6 +1,13 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-09", title: ``, body: `hi baby,
+i want you here so bad. i dont think u know how happy i would be if i could just have you here with me. imagine being able to go to sleep with you in my arms every night, little spooning you, giving u a million kisses until we fall asleep. i would be so happy. i want all those things with you so badly. being able to hold you whenever i want, wake up next to you, bother you with kisses, and have u close to me. i just want you here. i want to be able to spend an ordinary day with you and know that when its time to sleep u will still be there.
+so PLEASE come to maryland. like now. immediately. i miss you. i have so much love to give you and sometimes i just wish i could show you by being there instead of having to put everything into words and messages.
+anyways, i hope you have a really nice rest of your day at school, baby. i hope everything goes well and that you arent too tired or stressed. be good to urself and remember that im always here for u
+i also have to get up EARLY for a final exam, so im going to be asleep while youre probably still going about ur day. plz pray for me. i could really use some of your good luck because ur my good luck charm. so send me all your wishes and positive energy because your i need to do well. 
+im gonna go sleep now love. i hope the rest of your day is lovely, and i hope u know how much i love you. one day ill be able to give u these kisses instead of giving u them through a screen. until then, mwamwamwamwamwamwa. i love you so very much, my sweet girl.` },
+
   { date: "2026-12-08", title: ``, body: `hi baby,
 
 i'm spending my time at home while you're at school just admiring u. im so proud of you, and i hope you know that. i know math has been frustrating for u lately, so i really appreciate you taking the time to write down the homework i did for you. that was very considerate, especially knowing how tired youve been and how little motivation youve had for it. you didnt have to do that, and it made me feel really appreciated. thank you baby. things like this mean a lot to me.
