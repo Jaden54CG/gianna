@@ -10,13 +10,13 @@
 
 window.SONGS = [
   {
-    id: "3cBLcapem50puubzDNtvSC",
-    title: "Uff Yaa",
-    artist: "ZAH1DE",
-    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021320ba87bb272c0272d28c75"
+    id: "2qovTPtzTpTgpAQ9oP4kUJ",
+    title: "Words Words Words",
+    artist: "Bo Burnham",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02e063a38fc5578ab03f08071f"
   },
 ];
 
 window.SONG_PINS = {
-  "2026-12-08": "3cBLcapem50puubzDNtvSC",
+  "2026-12-09": "2qovTPtzTpTgpAQ9oP4kUJ",
 };
