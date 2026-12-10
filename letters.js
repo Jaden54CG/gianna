@@ -1,6 +1,20 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-10", title: ``, body: `hi baby,
+
+thank you for being my good luck charm. u made me feel so much more motivated and confident going into my exam, and having ur reassurance helped me. i love how u always manage to make me feel like everything is going to be okay, even when im stressing myself out or doubting how things will go. you're so comforting to me, and i appreciate that more than you know. you're my amazing girl, and i really am so lucky to have you. the best mommy ever, obviously. :')
+
+i love you a lot, gia. sometimes i really just need to hear that things will be okay, and you always make me feel a more at ease. thank you for being so patient with me and for making me feel supported. i hope i can give you that same comfort whenever you need it, because you deserve to feel just as loved and reassured as you make me feel.
+
+i also wanted to apologize for being so busy recently. i know i havent been as available as id like to be, and i really dont want you to think that means i dont want to spend time with you. i do. i want to spend lots of time with you. i miss my baby a lot, and i miss hearing your voice, and just having you around. i always want more time with you, and i really want us to have some proper time together. thank u for being understanding with me.
+
+i’ve also been spending time at the gym trying to get sexy for u. i have to make sure im looking good for my ethereal looking gf.
+
+anyways, i hope u have a really nice rest of your day at school, my love. i hope your classes go well and that the rest of your day treats you kindly. im always thinking about you u and will always cheer u on.
+
+i love you so so much, darling. thank you for being my good luck charm, my comfort, and my favorite person to share my days with. mwamwamwamwamwamwa ❤️` },
+
   { date: "2026-12-09", title: ``, body: `hi baby,
 i want you here so bad. i dont think u know how happy i would be if i could just have you here with me. imagine being able to go to sleep with you in my arms every night, little spooning you, giving u a million kisses until we fall asleep. i would be so happy. i want all those things with you so badly. being able to hold you whenever i want, wake up next to you, bother you with kisses, and have u close to me. i just want you here. i want to be able to spend an ordinary day with you and know that when its time to sleep u will still be there.
 so PLEASE come to maryland. like now. immediately. i miss you. i have so much love to give you and sometimes i just wish i could show you by being there instead of having to put everything into words and messages.
