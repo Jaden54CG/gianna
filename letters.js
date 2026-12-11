@@ -1,6 +1,14 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-11", title: ``, body: `hi baby,
+i keep thinking about our call earlier. i know it was really short, and we didnt get to spend nearly as much time together as i would've liked, but i enjoyed ur presence so much. getting to hear your voice again made me genuinely so happy bro we didnt call in so long. the second i heard you, i just started smiling. my whole face lit up. i really missed that.
+and when i turned my camera on and you started complimenting me bro i dont even like smiling but i couldn't help it and i'm still thinking about it. i suck at hiding my smile i hate it. i couldnt stop smiling. i was trying to listen to you, but at the same time i was just sitting there feeling jolly because my gorgeous girl was complimenting me. i care about what u think, and hearing you say sweet things about me makes me feel so appreciated.
+i wish we could've stayed on longer. i would've happily spent the rest of my day listening to u talk. sometimes a short call is enough to leave me in a good mood for the rest of the day. today's definitely did that.
+i need ur luck once again baby so plz wish that i do good on this exam coming up later today im sorta scared but ur my good luck charm so i think it'll be all good. i'll be thinking about u a lot in between studying so i might get distracted.
+i miss u, gia. even a little bit of time together can mean so much to me. thank you for calling, for being sweet to me, and for making me feel so happy without even having to try. i hope you have a lovely rest of your day, my love. i hope something makes you smile today the way you made me smile earlier.
+i love you very very much. i am still thinking about those compliments u make me feel so handsome and so loved and ugh bro i cant im smiling writing this wallah. mwamwamwamwamwa ❤️` },
+
   { date: "2026-12-10", title: ``, body: `hi baby,
 
 thank you for being my good luck charm. u made me feel so much more motivated and confident going into my exam, and having ur reassurance helped me. i love how u always manage to make me feel like everything is going to be okay, even when im stressing myself out or doubting how things will go. you're so comforting to me, and i appreciate that more than you know. you're my amazing girl, and i really am so lucky to have you. the best mommy ever, obviously. :')
