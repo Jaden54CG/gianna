@@ -1,6 +1,22 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-13", title: ``, body: `hi baby,
+
+im sorry for being so sleepy lately. i know it can be annoying when im constantly tired or struggling to stay awake, but i really hope u never mistake that for me not wanting to spend time with u. there is genuinely never a moment where i dont want to talk to you. i would never intentionally avoid you or make you feel like i dont want you around. please know that even when im half asleep, i still want to be there with u.
+
+and im sorry about the inconvenience with my head hurting earlier. it was so bad, and i really appreciate how you handled it. u were so concerned about whether i was okay and made sure i was alright, even though i hadn't really explained what was going on. u could've been upset with me for not saying anything, and i honestly wouldn't have blamed you, but instead you were patient and caring. it means a lot that even when something is inconvenient or confusing, ur still so considerate. i love you for that, gia.
+
+if there's ever anything you want from me, or anything i can do to make your day a little easier, tell me. i want to be someone you can rely on too. i want to give you that same patience and care right back, because you deserve to feel looked after just as much as you make me feel looked after.
+
+i also really want to watch a movie with u or something. but i'd also be perfectly happy just sitting in a call with you. i liked being with you while you were watching dance moms earlier. i was mostly just trying to relax and thinking about you. it was nice having you there, and i honestly dont think we need to make every moment together into some big activity. i just enjoy having you around.
+
+i hope you enjoy your letters. i always try to make sure there's something waiting for u to read, or something to look forward to during your day. i put a lot of thought into them because i want you to feel appreciated, and i want you to have something that reminds you how much i love you. im really glad u still look at them. knowing u read them and take the time to appreciate them makes me want to keep writing. i hope opening them has become a little part of your day that you enjoy, because making them for you is something i genuinely look forward to.
+
+thank you for being patient with me, for looking out for me, and for making even the quietest moments feel nice just because you're there. i hope i can make you feel just as cared for as you make me feel. i love u so much, gia.
+
+mwamwamwamwamwa, my love. ❤️` },
+
   { date: "2026-12-12", title: ``, body: `hi baby,
 
 thank you for wishing me luck again. i think because i genuinely felt so much better going into it knowing you were rooting for me. and i think i did really good today. i was a little worried about the whole thing, especially because i ended up coming in late, BUT I LISTENED TO YOU. you told me it wasnt going to be that big of a deal, and u were right ur always right i swear. nobody cared. like genuinely nobody even seemed to notice, and i was stressing over it for absolutely no reason. so thank you for talking some sense into me.
