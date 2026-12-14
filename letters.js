@@ -1,6 +1,16 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-14", title: ``, body: `hiiiiii baby,
+
+i really want to thank u for being so patient with me, especially while i've been feeling so sick. i know i've been tired and probably not the most entertaining company, but u have still been so understanding and supportive throughout all of it. i appreciate that more than u know. even when im not feeling well, u still make an effort to be there for me, check on me, and make sure im okay. you're genuinely such a good girlfriend, gia, and i feel so lucky to have someone as caring and supportive as you.
+
+my skl ends tomorrow!!! after i take my last final, im going to have all the time in the world to spend with u. no more having to worry about classes or studying taking up so much of my time. i can finally give u all the attention and time i've been wanting to give u. we're going to spend sm time together, more than we ever have before (unless ur busy), and im so excited.
+
+i hope u know how much i love and appreciate u mommy. thank you for being so patient with me, for looking after me, and for being such an amazing girlfriend. i was being a bad boy today and i promise to not do that again and you wont have to put me in probation again either. u deserve every bit of love and appreciation i can give u, and honestly, u deserve approximately 223 trillion kisses. possibly more. i don't think that number is even enough. im gonna hurry this up because i have to puke but i really really really really appreciate everything u do for me im gonna make it all up to u and im gonna keep annoying u about watching a marvel movie with me if u hate it we dont have to anymore but if u want to letmeknow plz, anyways im gonna rush to the bathroom.
+
+i love you so, so much my amazing and wonderful gia. mwamwamwamwamwamwa ❤️` },
+
   { date: "2026-12-13", title: ``, body: `hi baby,
 
 im sorry for being so sleepy lately. i know it can be annoying when im constantly tired or struggling to stay awake, but i really hope u never mistake that for me not wanting to spend time with u. there is genuinely never a moment where i dont want to talk to you. i would never intentionally avoid you or make you feel like i dont want you around. please know that even when im half asleep, i still want to be there with u.
