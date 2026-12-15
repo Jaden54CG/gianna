@@ -1,6 +1,16 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-15", title: ``, body: `hiiiiiiiiiiiiiii baby,
+
+i really enjoyed talking to u today. u make me so happy, i love spending time with u. even just having u there and getting to talk about whatever makes my day so much better. i love talking to u, and u keep giving me reminders as to why i enjoy having u as the lady in my life. and i did my exam, i think i actually killed it, but i don't wanna get too cocky and then end up failing NO EVIL EYE. but, i think that was some of my best work, and im really hoping i get a good grade on that. im just happy to finally have it done.
+
+and now im officially on winter break!!!! i can finally stop worrying about school and spend time with u every day. im gonna try to get some quick sleep so i can wake up and call u for as long as possible. we can spend hours and hours together. i can't wait. i want all of the time in the world with u. im so excited
+
+i love u so much, gia. thank u for making me so happy today and for being someone i always look forward to talking to. i hope u know how excited i am to spend my break with u. i can't wait to bother u every single day.
+
+mwamwamwamwamwamwa, i’ll talk to u soon baby, i love you ❤️` },
+
   { date: "2026-12-14", title: ``, body: `hiiiiii baby,
 
 i really want to thank u for being so patient with me, especially while i've been feeling so sick. i know i've been tired and probably not the most entertaining company, but u have still been so understanding and supportive throughout all of it. i appreciate that more than u know. even when im not feeling well, u still make an effort to be there for me, check on me, and make sure im okay. you're genuinely such a good girlfriend, gia, and i feel so lucky to have someone as caring and supportive as you.
