@@ -1,6 +1,18 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-16", title: ``, body: `hi my love,
+
+i just wanted to tell u how much i love the time i spend with u. we did nothing but talked today and i still enjoyed ur company so much. i genuinely just love having u around and getting to talk to u. i do really want to watch a movie with u today, so hopefully we can make that happen.
+
+also, im sorry if i am or was being annoying at any point. its never my intention, and i know i've been a little up and down lately, but im working on it. i really appreciate u for listening to me and being willing to work on things with me too. that's an act of love and i love u for that gia. thank you for being you and for being so understanding with me. ur genuinely the best thing i could’ve asked for ever, and i don't take that for granted.
+
+i also want u to know that u can always talk to me about anything. sometimes i feel like u hold back from saying certain things, and i don't want u to feel like u have to do that with me. i think keeping things to yourself can sometimes cause more damage than just being honest about how u feel. im not a judgmental person, and nothing u tell me is going to make me feel differently about u. u can go into as much detail as u want, explain exactly how u feel, and tell me when something is bothering u. if there's ever an issue with me, please tell me. im always willing to listen, understand, and work on myself. i want to keep growing with u and becoming the man u desire, not just assume that everything is okay.
+
+i'll keep putting effort into us. i love u very much, gia, and i hope everything is good with u. right now im watching x-men and finishing that up, so i'll call u after. hopefully we can have our movie time too because i really do want that with u.
+
+thank you for being my gia. i love you so much and i really want to hold you and cuddle you right now. i think we both could use that. mwamwamwamwamwa ❤️` },
+
   { date: "2026-12-15", title: ``, body: `hiiiiiiiiiiiiiii baby,
 
 i really enjoyed talking to u today. u make me so happy, i love spending time with u. even just having u there and getting to talk about whatever makes my day so much better. i love talking to u, and u keep giving me reminders as to why i enjoy having u as the lady in my life. and i did my exam, i think i actually killed it, but i don't wanna get too cocky and then end up failing NO EVIL EYE. but, i think that was some of my best work, and im really hoping i get a good grade on that. im just happy to finally have it done.
