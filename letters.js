@@ -1,6 +1,20 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-17", title: ``, body: `hiiiiii my love,
+
+i hope u have the most amazing flight to spain. i really wish i could be there with u right now, especially so u could have a shoulder to fall asleep on during the flight. i'd love to be next to u, keeping u company and making sure ur comfy. hopefully u get some good rest, and i hope the flight goes smoothly and safe.
+
+i really hope u enjoy ur time in spain. have fun, and if u have some time for me, please call me. i'll be ready as soon as u want to. i know you'll have things to do, so don't feel pressured, but i'd really love to hear ur voice whenever u get the chance. and plzzzz take some pictures or videos for me. i love seeing my gorgeous woman, and i wanna know what else ur up to when ur there.
+
+i'm going to miss u very, very much. i hope u think about me even a percentage as much as i'll be thinking about u, because i already know i'm going to be missing u like crazy. i also want to say again that im so sorry for your loss. i hope everything goes well, and i really hope being around family brings u some comfort during this time. im sending u so much love, gia.
+
+also, im sorry for baiting u earlier by saying i wouldn't be able to upload ur letter early. i was just joshing, of course i was going to make sure u had something to read. u deserve ur letter
+
+i love u sooooooo much. have the safest flight, my precious baby. i'll be thinking about u the whole time, and i'll be waiting for whenever u can call me. i wish i could be there beside u, but until then, just know i'm sending u a ton of kisses and holding my pillow tight for u.
+
+mwamwamwamwamwa, my love. ❤️` },
+
   { date: "2026-12-16", title: ``, body: `hi my love,
 
 i just wanted to tell u how much i love the time i spend with u. we did nothing but talked today and i still enjoyed ur company so much. i genuinely just love having u around and getting to talk to u. i do really want to watch a movie with u today, so hopefully we can make that happen.
