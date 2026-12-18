@@ -1,6 +1,18 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-18", title: ``, body: `hiiiiiiiiiii my love,
+
+i hope ur flight is going or went well, baby. i've missed u so much throughout this entire day. i really wish i could be there with u right now.
+
+im really sick, and at the time im writing this, im  in the hospital. my entire body feels terrible, and im sorry that it’s causing me to not be as available.  i wish more than anything that i could just hold ur hand through all of this, or have u next to me while i rest. i could really use some comfort from my favorite girl in the world rn.
+
+i hope you enjoy ur time out in spain. i hope everything goes well and that u get to enjoy being there despite everything. please take some pictures and videos for me because i love seeing what ur up to, and i love seeing ur gorgeous face. if u need me for anything, please let me know. i'll pick up whenever i can, even if im not feeling my best. i just might need to get some rest for now because i really need to recover.
+
+i love u so much, gianna. please take care of yourself, enjoy your time, and don't forget that im thinking about u and missing u lots. i wish i could be there with u, but for now i'll be sending u all my love from here.
+
+mwamwamwamwamwamwamwa, my amazing girl. ❤️` },
+
   { date: "2026-12-17", title: ``, body: `hiiiiii my love,
 
 i hope u have the most amazing flight to spain. i really wish i could be there with u right now, especially so u could have a shoulder to fall asleep on during the flight. i'd love to be next to u, keeping u company and making sure ur comfy. hopefully u get some good rest, and i hope the flight goes smoothly and safe.
