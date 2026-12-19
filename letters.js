@@ -1,6 +1,20 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-19", title: ``, body: `hiiiiiiiiii love,
+
+im still really sick, but thankfully im feeling a little better now. i also want to thank u for being there by my side through everything. i really appreciate how much love u showed me yesterday when i was in the hospital. u kept complimenting me and reminding me how much u loved me, and that made my entire day. even on days i feel awful, u manage to make me feel so loved and cared for. that means so much to me.
+
+i also apologize for not being as available lately. i wish i could've spent more time talking to u. i've been thinking about u so much, and i really really miss u. i can't wait until we're able to spend more time together again.
+
+also, i went and saw doomsday today and it was soooooo good. i really enjoyed it, but they did kill off some of my favs ☹️. i won't yap too much about it cuz i won’t stop
+
+after tomorrow, i pretty much won't be busy at all besides christmas eve and day, so i'll have so much more time to spend with u. i really hope u aren't too busy because i want to call and enjoy my time with favourite person.
+
+i love u so much, gia. thank u for being so caring and making me feel loved even when i haven't been at my best. i miss u more than u know
+
+mwamwamwamwamwa, my beautiful girl. ❤️` },
+
   { date: "2026-12-18", title: ``, body: `hiiiiiiiiiii my love,
 
 i hope ur flight is going or went well, baby. i've missed u so much throughout this entire day. i really wish i could be there with u right now.
