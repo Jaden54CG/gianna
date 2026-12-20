@@ -1,6 +1,24 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-20", title: ``, body: `hi my gia,
+
+i really liked calling u today. i think one of my fav things about talking to u is getting to hear about all the little things that happen in ur day, especially hearing about ur interactions with ur family. i like listening to u speak. sometimes i don't even have much to add, i just want to hear what u have to say. i missed that, and i think i forget to tell u how much i genuinely enjoy those little moments with u.
+
+also, i wanted to address what u said about my letters. i am sorry they've started feeling repetitive. i think i got so caught up in wanting to make sure u had something to read every day that i started relying on the same structure and the same kinds of things to talk about. i was trying to keep them interesting without making them unnecessarily long or overwhelming to read, i see how that ended up making them feel predictable instead. i don't want u to feel like you're reading the same letter with a few words changed every day. i want these to actually mean something, and i want u to be able to get a little piece of my thoughts that u wouldn't necessarily hear during an ordinary conversation. so i'm going to try to be more intentional with what i write about.
+
+i want us to get back into having those long calls. because i miss having that time where we can just exist together. i don't want our time together to feel like something we have to squeeze into whatever time is left after everything else.
+
+i don't think i have anything planned this coming week, so besides the occasional time i have to pick up my sister from school and things like that, i'll pretty much be around. i'm looking forward to having more opportunities to spend time with u, and i hope we can make the most of it. i know u have ur own things going on too, and i don't expect every moment of ur day to revolve around me. i just want us to have more time where we can choose to be together.
+
+i love getting to know u more, hearing how u think, learning about the things that matter to u, and seeing all the different sides of u. i want to understand u beyond just the things u tell me on the surface. i want to know what makes u happy, what bothers u, what you're looking forward to, and even the little things u might think aren't worth mentioning. u don't have to make yourself interesting for me. u already are.
+
+i hope i can keep making u feel appreciated in ways that actually mean something to u, not just through these letters (which im sorry if you haven’t been liking them that’s never the intention) but through how i treat u every day. i love u, gianna. i'm really grateful that i get to know u the way i do, and i don't want to become so comfortable with having u in my life that i stop appreciating how special that is.
+
+there are so many things to experience, so many conversations we haven't had, and so many ordinary days i want to spend alongside u. i can't wait for more of them.
+
+i love u. ❤️` },
+
   { date: "2026-12-19", title: ``, body: `hiiiiiiiiii love,
 
 im still really sick, but thankfully im feeling a little better now. i also want to thank u for being there by my side through everything. i really appreciate how much love u showed me yesterday when i was in the hospital. u kept complimenting me and reminding me how much u loved me, and that made my entire day. even on days i feel awful, u manage to make me feel so loved and cared for. that means so much to me.
