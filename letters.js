@@ -1,6 +1,22 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-21", title: ``, body: `hi my lovely one,
+
+i keep thinking about our call yesterday like i deadass put underwear on my head and showed my bare cheeks average giaden call in 2026 but idc id keep shaking my bare cheeks for u if u asked. we did nohting and it was the most enjoyable part of my day. also the dubai chocolate was yummy
+
+also, i think the love island recoupling thing is coming along pretty well. at least i hope it is. nikas taken care of most of it, so im trusting her vision cuz the stuff i generated was ass apparently so ya. i think it'll be really fun seeing everything come together.
+
+i hope ur sleeping nicely right now, and i hope u continue getting all the rest u need. i know you've been so cold, and im freezing over here too. i've been hugging my pillow and pretending it's u, imagining us keeping each other warm. but i would much rather have u here stealing all the warmth and getting comfortable beside me. i hope u get to feel warm and cozy tonight love.
+
+and i went to the gym tonight. making progress for u. im putting in the work and i promise i'll keep at it. i’ll show u the results in due time i promise.
+
+call me when u can, let's do something, even if we end up doing nothing again. we can work on the recoupling thingy, or just talk or whatever u would like to do. i want to hear about what you've been up to and ur day and stuff.
+
+the best part of my day is simply getting to hear ur voice and knowing we're sharing the same moment despite being so far apart. i want more of those moments.
+
+i love u, gia. stop being so far away and lets warm each other up. mwamwamwamwamwa ❤️` },
+
   { date: "2026-12-20", title: ``, body: `hi my gia,
 
 i really liked calling u today. i think one of my fav things about talking to u is getting to hear about all the little things that happen in ur day, especially hearing about ur interactions with ur family. i like listening to u speak. sometimes i don't even have much to add, i just want to hear what u have to say. i missed that, and i think i forget to tell u how much i genuinely enjoy those little moments with u.
