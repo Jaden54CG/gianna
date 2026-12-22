@@ -1,6 +1,22 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-22", title: ``, body: `hiiiiiiiiiiiii my wife,
+
+im actually so happy u said yes. i want to spend my life with u, make memories, experience new things together and having so many more moments that we'll look back on. i don't think i'll ever get tired of that thought. there's so much i want us to experience together, and im excited that i get to look forward to all of it with u. i love u so much, and im so glad it's u.
+
+i’m writing this while we're both getting ready to sleep at the same time btw. i hope u get a nice, long rest because im definitely going to need plentyyyy of it after the absolute bullshit my family woke me up for. BUT i’ll give them a credit because it gave me the chance to talk to u, and that's never a bad thing. still, i will be collecting my sleep compensation.
+
+also, im not letting go of this pillow for a second tonight. im hugging tf out of it and pretending it's u because i'd much rather have the real thing here. i want to keep u company when something scares u, and remind u that ur safe with me. i want u to know that u can always come to me, and that i'll do my best to look after u. and when we see each other no personal space whatsoever like absolutely not i need to be with u all the time.
+
+BABY PLEASE COME HERE ALREADY. i need u to teleport or something plz, i want to actually spend time with my wife instead of having to imagine what it's like to have u beside me.
+
+if ur not busy, let's watch captain america. im glad ur willing to give it a try, even if there's a chance u might find it boring. i hope u enjoy it, but even if u don't, i still want to watch it with u. there's a whole lot more i want us to watch together, and i like that we're starting to make our way through them. just don't judge my movie choice too harshly plz.
+
+im genuinely so lucky i get to be urs. even the little moments mean so much to me. you're one of a kind in every way and ur beauty is absolutely ridiculous too. goddess tier, unfortunately for everyone else.
+
+i love u, my wife. get some good sleep, and i'll be looking forward to making even more memories with u. mwamwamwamwa ❤️` },
+
   { date: "2026-12-21", title: ``, body: `hi my lovely one,
 
 i keep thinking about our call yesterday like i deadass put underwear on my head and showed my bare cheeks average giaden call in 2026 but idc id keep shaking my bare cheeks for u if u asked. we did nohting and it was the most enjoyable part of my day. also the dubai chocolate was yummy
