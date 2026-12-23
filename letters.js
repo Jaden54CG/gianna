@@ -1,6 +1,22 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-23", title: ``, body: `hiiiiiiii my wife,
+
+how lucky i am that i get to have conversations with a woman like u. i enjoy ur company SO much, it is always a better or amazing time when you’re there. i will never ever take talking to u for granted. it's such a gift to have someone like u in my life. ur my world, gia. and i love that i get to say that.
+
+i would watch the hazbin pilot a TRILLION times over if it meant u were happy. a trillion. i'd know every single scene, every line, every little detail, and still sit through it again with u. i don't care what we're watching or doing half the time, i just enjoy having u there.
+
+lets make that playlist for me to react to today. i actually want to dive into more of ur nicheness i really liked the songs u gave last time and i think i will this time. i love getting little glimpses into what u enjoy. i'm also really excited to see what today has in store for us. i just want to spend time with u and see where the day takes us. i know i'll enjoy having u around. i want to keep discovering little things about u.
+
+i love my wife so much. i hope u know how much i adore u, how much i enjoy being around u, and how happy i am that out of everyone in this world, i get to share all these moments with u. i want a lifetime of them.
+
+i woke up out of my sleep to write this, and im tired again so i sleep again now, but thank u for taking the time every day to read these. u mean so much to me.
+
+i love uuuuuuuuuuu ❤️
+
+saving the kisses for when we call u deserve to hear them 😘😘` },
+
   { date: "2026-12-22", title: ``, body: `hiiiiiiiiiiiii my wife,
 
 im actually so happy u said yes. i want to spend my life with u, make memories, experience new things together and having so many more moments that we'll look back on. i don't think i'll ever get tired of that thought. there's so much i want us to experience together, and im excited that i get to look forward to all of it with u. i love u so much, and im so glad it's u.
