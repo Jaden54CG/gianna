@@ -135,6 +135,8 @@ body{background-color:var(--ink);background-image:radial-gradient(120% 75% at 50
 @keyframes hotpulse{0%,100%{box-shadow:0 0 0 2px rgba(255,214,232,.3)}50%{box-shadow:0 0 20px 5px rgba(255,214,232,.8),0 0 0 2px rgba(255,214,232,.95)}}
 .lhint{margin:0 0 1.2rem;text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#ff9ec0}
 .lcontent.open{animation:enter .6s cubic-bezier(.2,.8,.2,1) both}
+.lphotos{display:grid;gap:1rem;margin:1.4rem 0 1rem}
+.lphotos img{display:block;width:100%;height:auto;border:1px solid rgba(232,194,106,.45);box-shadow:0 0 22px rgba(179,18,43,.3)}
 .mute{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:700 .68rem/1 var(--font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--bone);background:rgba(10,4,7,.85);border:1px solid var(--gold);padding:.75rem .9rem;cursor:pointer}
 .mute:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:420px){.tab{padding:.9rem .9rem;letter-spacing:.18em}}
@@ -1146,6 +1148,13 @@ img{max-width:100%}
       var e = document.createElement("p"); e.className = "lp"; e.textContent = p.trim(); host.appendChild(e);
     });
     var s = document.createElement("div"); s.className = "seal"; s.setAttribute("aria-hidden", "true"); s.textContent = "♥︎";
+    if (l.photos && l.photos.length) {
+      var pw = document.createElement("div"); pw.className = "lphotos";
+      l.photos.forEach(function (src) {
+        var pi = document.createElement("img"); pi.src = src; pi.alt = "A picture of me for you"; pi.loading = "lazy"; pw.appendChild(pi);
+      });
+      host.appendChild(pw);
+    }
     host.appendChild(s);
     return w;
   }
