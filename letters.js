@@ -1,6 +1,22 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-24", title: ``, image: "2026-12-24.jpg", clickToOpen: true, photos: ["2026-12-24-a.jpg", "2026-12-24-b.jpg"], body: `hiiii gia,
+
+i really, really hope today is kinder to u. i know yesterday was horrible, especially with it being the first day of ur period, and i wish more than anything (no pun) that i could've been there to make things easier. i wish i could've actually comforted u, kept u company, helped take some things off ur mind and just been beside u instead of having to do all of this from so far away. i hope as the days go on u will start feeling better, and i want u to be comfortable and have the time u need.
+
+im sorry for adding more trouble to an already difficult day. i know i wasn't exactly the help u needed, and i don't want to pretend that my own circumstances make that any less frustrating. i was dealing with things of my own, and, i wasn't in the best headspace to be present in the way u deserved. i didn't want to bring more negativity into a moment where u were already feeling awful. no excuses tho. i love u through the easy days and the difficult ones, and i don't want u to ever feel that my love for u changes depending on what's going on.
+
+i miss u a lot. like, i would much rather be there making sure ur comfortable than sitting here wishing i could do something.
+
+i've been up for a while working on this drawing for u. probably around three hours on and off, just going over the details, colouring things, fixing the lines and making sure everything looked right, and my hands been getting tired. i wanted to finish it properly because i wanted u to see the completed drawing, i hope u like it. i "unsent" the message so u can figure out how to get here through the little letter easter egg thingy. i thought it'd be more fun to let u discover it that way, and i wanted the finished drawing to be waiting for u here too. i hope the effort shows.
+
+let me know when you'd like to call. i do want to spend time with u, but i'll be honest, i would really appreciate getting some sleep too. so plxz take that into consideration when we figure out when to call. not too much sleep, just enough to keep functioning plz mommy
+
+i love u lots, gia. i hope today treats u better, i hope u feel more comfortable. even when i don't get everything right, loving u is something i never have to question.
+
+mwa ❤️` },
+
   { date: "2026-12-23", title: ``, body: `hiiiiiiii my wife,
 
 how lucky i am that i get to have conversations with a woman like u. i enjoy ur company SO much, it is always a better or amazing time when you’re there. i will never ever take talking to u for granted. it's such a gift to have someone like u in my life. ur my world, gia. and i love that i get to say that.
