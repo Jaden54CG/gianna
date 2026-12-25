@@ -1,6 +1,18 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-25", title: ``, image: "2026-12-25.jpg", clickToOpen: true, reveal: "sinsmas", hotspot: [20, 61, 69, 21], body: `hi my wife,
+
+merry sinsmas, and i hope ur feeling a little better with each passing day. i hope today brings u some more comfort and gives u plenty of reasons to enjoy urself. also, im glad u got to hang out with ur friends. i hope u had a genuinely good time, u deserve days where u can have fun.
+
+i might be a little busy throughout the day today, but i won't be disappearing for hours and hours or anything, so don't worry. i'll still be around, and if ur free later, i'd really like to call u. i don't want the day to pass without getting to spend some time with my wife.
+
+let me know if u like my little sinsmas drawing. i hope u like it i always enjoy making little things that i can show to u
+
+i hope the rest of ur day is lovely, gia. i love u very, very much, my darling, and i hope i get to hear ur voice today.
+
+mwamwamwamwa ❤️` },
+
   { date: "2026-12-24", title: ``, image: "2026-12-24.jpg", clickToOpen: true, photos: ["2026-12-24-a.jpg", "2026-12-24-b.jpg"], body: `hiiii gia,
 
 i really, really hope today is kinder to u. i know yesterday was horrible, especially with it being the first day of ur period, and i wish more than anything (no pun) that i could've been there to make things easier. i wish i could've actually comforted u, kept u company, helped take some things off ur mind and just been beside u instead of having to do all of this from so far away. i hope as the days go on u will start feeling better, and i want u to be comfortable and have the time u need.
