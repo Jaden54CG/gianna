@@ -137,12 +137,30 @@ body{background-color:var(--ink);background-image:radial-gradient(120% 75% at 50
 .lcontent.open{animation:enter .6s cubic-bezier(.2,.8,.2,1) both}
 .lart.glow{animation:sinsGlow 1.1s ease-in-out 2}
 @keyframes sinsGlow{0%,100%{box-shadow:0 0 24px rgba(179,18,43,.35)}33%{box-shadow:0 0 46px 8px rgba(255,61,79,.85)}66%{box-shadow:0 0 46px 8px rgba(70,200,110,.8)}}
-.sinsfx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
-.sinsfx span{position:absolute;top:-2.5rem;color:#fff;font-size:var(--s,1.2rem);opacity:0;text-shadow:0 0 8px rgba(255,255,255,.9);animation:snowfall var(--d,3s) linear var(--t,0s) forwards}
-.sinsfx span.g{color:#ffe08a;text-shadow:0 0 10px #ffd24a}
-.sinsfx span.r{color:#ff5a6e;text-shadow:0 0 10px #ff2d55}
-.sinsfx span.n{color:#8df0a8;text-shadow:0 0 10px #3ddc7a}
-@keyframes snowfall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate3d(var(--x,0),112vh,0) rotate(var(--r,200deg));opacity:.9}}
+.lhot.hint{cursor:pointer;border-radius:14px;overflow:hidden;animation:hotglow 2.1s ease-in-out infinite}
+.lhot.hint::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-18deg);animation:shine 2.8s ease-in-out infinite}
+@keyframes hotglow{0%,100%{box-shadow:0 0 0 2px rgba(255,214,150,.4),0 0 10px rgba(255,214,150,.25)}50%{box-shadow:0 0 0 2px rgba(255,238,196,.95),0 0 28px 7px rgba(255,200,110,.7)}}
+.sx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.sx-dim{position:absolute;inset:0;background:radial-gradient(circle at var(--ox) var(--oy),rgba(40,8,16,.05) 0,rgba(14,2,7,.66) 75%);opacity:0;animation:sxDim 6.6s ease-in-out forwards}
+@keyframes sxDim{0%{opacity:0}14%{opacity:1}68%{opacity:1}100%{opacity:0}}
+.sx-flash{position:absolute;inset:0;background:radial-gradient(circle at var(--ox) var(--oy),rgba(255,246,220,.95),rgba(255,214,150,0) 55%);opacity:0;animation:sxFlash 1s ease-out forwards}
+@keyframes sxFlash{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+.sx-rays{position:absolute;left:var(--ox);top:var(--oy);width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(255,226,160,.22) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 42%);mask-image:radial-gradient(circle,#000 0,transparent 42%);opacity:0;animation:sxRays 6.4s linear forwards}
+@keyframes sxRays{0%{opacity:0;transform:rotate(0) scale(.4)}14%{opacity:1}75%{opacity:.8}100%{opacity:0;transform:rotate(70deg) scale(1.1)}}
+.sx-ring{position:absolute;left:var(--ox);top:var(--oy);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid rgba(255,230,170,.95);box-shadow:0 0 24px rgba(255,200,110,.9),inset 0 0 24px rgba(255,200,110,.6);opacity:0;animation:sxRing 1.6s cubic-bezier(.1,.7,.2,1) forwards}
+.sx-ring.b{animation-delay:.2s;border-color:rgba(255,120,140,.9);box-shadow:0 0 24px rgba(255,61,79,.9),inset 0 0 24px rgba(255,61,79,.5)}
+.sx-ring.c{animation-delay:.4s;border-color:rgba(120,240,160,.9);box-shadow:0 0 24px rgba(70,220,120,.9),inset 0 0 24px rgba(70,220,120,.5)}
+@keyframes sxRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(36);opacity:0}}
+.sx-title{position:absolute;left:0;right:0;top:40%;text-align:center;font-family:var(--font-display);font-size:clamp(2.4rem,12vw,5.5rem);line-height:1.05;color:#fff4d6;text-shadow:0 0 10px #ffd27a,0 0 30px #ff9a3d,0 0 60px #ff3d4f;animation:sxTitleOut .55s ease-in 3.1s forwards}
+.sx-title span{display:inline-block;opacity:0;transform:translateY(26px) scale(.55) rotate(-8deg);animation:sxLetter .75s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(.5s + var(--i) * .07s)}
+@keyframes sxLetter{to{opacity:1;transform:none}}
+@keyframes sxTitleOut{to{opacity:0;transform:translateY(-16px) scale(1.08);filter:blur(7px)}}
+.sx-cv{position:absolute;inset:0;width:100%;height:100%}
+.sx-garland{position:absolute;left:0;right:0;top:0;height:70px;animation:sxGOut .8s ease-in 5.7s forwards}
+.sx-bulb{position:absolute;width:11px;height:15px;margin-left:-5px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 12px 3px var(--c);transform:translateY(-70px);opacity:0;animation:sxBulb .8s cubic-bezier(.2,.9,.3,1.2) var(--bd) forwards,sxTw 1.1s ease-in-out calc(var(--bd) + .8s) infinite alternate}
+@keyframes sxBulb{to{transform:none;opacity:1}}
+@keyframes sxTw{from{filter:brightness(.65)}to{filter:brightness(1.6)}}
+@keyframes sxGOut{to{opacity:0;transform:translateY(-36px)}}
 .lphotos{display:grid;gap:1rem;margin:1.4rem 0 1rem}
 .lphotos img{display:block;width:100%;height:auto;border:1px solid rgba(232,194,106,.45);box-shadow:0 0 22px rgba(179,18,43,.3)}
 .mute{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:700 .68rem/1 var(--font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--bone);background:rgba(10,4,7,.85);border:1px solid var(--gold);padding:.75rem .9rem;cursor:pointer}
@@ -1078,32 +1096,125 @@ img{max-width:100%}
     return n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
   }
 
-  function sinsmasBurst(art, done) {
+  function sinsmasBurst(art, rect, done) {
+    var ox = rect.left + rect.width / 2, oy = rect.top + rect.height / 2;
+    var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
     art.classList.add("glow");
-    var fx = document.createElement("div"); fx.className = "sinsfx"; fx.setAttribute("aria-hidden", "true");
-    var marks = ["❄", "❅", "❆", "✦", "✧", "♥︎", "★"], cls = ["", "", "", "g", "r", "n"];
-    for (var i = 0; i < 90; i++) {
-      var f = document.createElement("span");
-      f.textContent = marks[Math.floor(Math.random() * marks.length)];
-      var c = cls[Math.floor(Math.random() * cls.length)];
-      if (c) { f.className = c; }
-      f.style.left = (Math.random() * 100) + "%";
-      f.style.setProperty("--s", (Math.random() * 1.4 + .8) + "rem");
-      f.style.setProperty("--d", (Math.random() * 2 + 2.6) + "s");
-      f.style.setProperty("--t", (Math.random() * 1.6) + "s");
-      f.style.setProperty("--x", (Math.random() * 120 - 60) + "px");
-      f.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
-      fx.appendChild(f);
+
+    var root = document.createElement("div"); root.className = "sx"; root.setAttribute("aria-hidden", "true");
+    root.style.setProperty("--ox", ox + "px"); root.style.setProperty("--oy", oy + "px");
+    function mk(cls, parent) { var d = document.createElement("div"); d.className = cls; (parent || root).appendChild(d); return d; }
+    mk("sx-dim"); mk("sx-rays"); mk("sx-flash");
+    mk("sx-ring"); mk("sx-ring b"); mk("sx-ring c");
+
+    /* twinkling garland that drops in from the top */
+    var gar = mk("sx-garland"), cols = ["#ff3d4f", "#ffd24a", "#46dc78", "#6fb6ff", "#ff8fc0"], nb = 22;
+    for (var b = 0; b < nb; b++) {
+      var x = b / (nb - 1);
+      var bulb = document.createElement("span"); bulb.className = "sx-bulb";
+      bulb.style.left = (x * 100) + "%"; bulb.style.top = (6 + 24 * Math.abs(Math.sin(x * 3 * Math.PI))) + "px";
+      bulb.style.setProperty("--c", cols[b % cols.length]); bulb.style.setProperty("--bd", (0.1 + b * 0.04) + "s");
+      gar.appendChild(bulb);
     }
-    document.body.appendChild(fx);
-    /* little sleigh-bell jingle */
-    var E = 659.25, G = 783.99, C = 523.25, D = 587.33, k = 0.19, t0 = 0;
-    [[E,0],[E,1],[E,2],[E,3.6],[E,4.6],[E,5.6],[E,7.2],[G,8.2],[C,9.2],[D,10.2],[E,11.6]].forEach(function (n) {
-      tone("sine", n[0], n[0], 0.32, 0.12, t0 + n[1] * k);
-      tone("triangle", n[0] * 2, n[0] * 2, 0.2, 0.05, t0 + n[1] * k);
+
+    var title = mk("sx-title"), word = "Merry Sinsmas";
+    for (var n = 0; n < word.length; n++) {
+      var sp = document.createElement("span"); sp.textContent = word.charAt(n) === " " ? "\u00a0" : word.charAt(n);
+      sp.style.setProperty("--i", n); title.appendChild(sp);
+    }
+
+    var cv = document.createElement("canvas"); cv.className = "sx-cv";
+    cv.width = W * dpr; cv.height = H * dpr; root.appendChild(cv);
+    document.body.appendChild(root);
+    var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    /* soft glowing sprites */
+    var sprites = {};
+    function sprite(col) {
+      if (sprites[col]) { return sprites[col]; }
+      var c = document.createElement("canvas"); c.width = c.height = 64;
+      var q = c.getContext("2d"), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "rgba(" + col + ",1)"); gr.addColorStop(.35, "rgba(" + col + ",.55)"); gr.addColorStop(1, "rgba(" + col + ",0)");
+      q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
+      return (sprites[col] = c);
+    }
+    var PAL = ["255,70,90", "255,214,110", "110,235,150", "255,255,255", "255,150,200", "120,190,255"];
+    var sparks = [], flakes = [];
+
+    function burst(x, y, count, speed, palette) {
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * 6.2832, sp = (0.25 + Math.random() * 0.75) * speed;
+        sparks.push({ x: x, y: y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: 1 + Math.random() * 1.1,
+          col: palette[Math.floor(Math.random() * palette.length)], r: 8 + Math.random() * 10 });
+      }
+    }
+    var shows = [
+      [0.00, ox, oy, 130, 220, PAL], [0.35, ox, oy, 70, 330, ["255,214,110", "255,255,255"]],
+      [0.70, W * .2, H * .28, 80, 200, ["255,70,90", "255,214,110"]], [1.05, W * .82, H * .24, 80, 200, ["110,235,150", "255,255,255"]],
+      [1.40, W * .5, H * .16, 100, 230, PAL], [1.80, W * .28, H * .52, 70, 180, ["255,150,200", "255,214,110"]],
+      [2.15, W * .76, H * .48, 70, 180, ["120,190,255", "255,255,255"]], [2.6, W * .5, H * .3, 110, 260, PAL]
+    ];
+
+    function spawnFlake(initial) {
+      var z = 0.25 + Math.random() * 0.75;
+      flakes.push({ x: Math.random() * (W + 60) - 30, y: initial ? Math.random() * H : -20, z: z, ph: Math.random() * 6.28,
+        vy: 36 + z * 95, r: 2 + z * 5.5, col: Math.random() < .08 ? "255,214,110" : "255,255,255" });
+    }
+    for (var f0 = 0; f0 < 10; f0++) { spawnFlake(true); }
+
+    var t0 = performance.now(), last = t0, si = 0, acc = 0, finished = false;
+    function frame(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var t = (now - t0) / 1000;
+      g.clearRect(0, 0, W, H);
+
+      while (si < shows.length && t >= shows[si][0]) { var sh = shows[si++]; burst(sh[1], sh[2], sh[3], sh[4], sh[5]); }
+
+      if (t < 5.6) { acc += dt * 70; while (acc >= 1) { spawnFlake(false); acc--; } }
+      g.globalCompositeOperation = "source-over";
+      for (var i = flakes.length - 1; i >= 0; i--) {
+        var fl = flakes[i];
+        fl.y += fl.vy * dt; fl.x += Math.sin(t * 1.2 + fl.ph) * 26 * dt * fl.z + 14 * dt;
+        if (fl.y > H + 20) { flakes.splice(i, 1); continue; }
+        var sz = fl.r * 4;
+        g.globalAlpha = 0.35 + fl.z * 0.6;
+        g.drawImage(sprite(fl.col), fl.x - sz / 2, fl.y - sz / 2, sz, sz);
+      }
+
+      g.globalCompositeOperation = "lighter";
+      for (var k = sparks.length - 1; k >= 0; k--) {
+        var s = sparks[k];
+        s.age += dt;
+        if (s.age > s.life) { sparks.splice(k, 1); continue; }
+        s.px = s.x; s.py = s.y;
+        var drag = Math.pow(0.17, dt); s.vx *= drag; s.vy = s.vy * drag + 130 * dt;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        var life = 1 - s.age / s.life, tw = 0.65 + Math.random() * 0.35;
+        g.globalAlpha = Math.max(0, life) * tw;
+        g.strokeStyle = "rgba(" + s.col + ",.9)"; g.lineWidth = Math.max(1, s.r * life * 0.22);
+        g.beginPath(); g.moveTo(s.px - s.vx * dt * 2, s.py - s.vy * dt * 2); g.lineTo(s.x, s.y); g.stroke();
+        var d2 = s.r * (0.5 + life);
+        g.drawImage(sprite(s.col), s.x - d2 / 2, s.y - d2 / 2, d2, d2);
+      }
+      g.globalAlpha = 1;
+
+      if (t > 6.9 && !sparks.length && !flakes.length) { finished = true; }
+      if (t < 7.2 && !finished) { requestAnimationFrame(frame); } else { cleanup(); }
+    }
+    function cleanup() {
+      if (root.parentNode) { root.parentNode.removeChild(root); }
+      art.classList.remove("glow");
+    }
+    requestAnimationFrame(function (now) { t0 = last = now; frame(now); });
+
+    /* sleigh-bell jingle */
+    var E = 659.25, G = 783.99, C = 523.25, D = 587.33, kk = 0.19;
+    [[E,0],[E,1],[E,2],[E,3.6],[E,4.6],[E,5.6],[E,7.2],[G,8.2],[C,9.2],[D,10.2],[E,11.6]].forEach(function (nn) {
+      tone("sine", nn[0], nn[0], 0.32, 0.12, nn[1] * kk);
+      tone("triangle", nn[0] * 2, nn[0] * 2, 0.2, 0.05, nn[1] * kk);
     });
-    setTimeout(done, 2500);
-    setTimeout(function () { if (fx.parentNode) { fx.parentNode.removeChild(fx); } art.classList.remove("glow"); }, 6500);
+
+    setTimeout(done, 3300);
   }
 
   function letterEl(l, num, tag, animate) {
@@ -1127,6 +1238,12 @@ img{max-width:100%}
       if (l.clickToOpen && !wasOpen) {
         hot = document.createElement("button"); hot.type = "button"; hot.className = "lhot";
         hot.setAttribute("aria-label", "Open the letter");
+        if (l.hint) {
+          hot.classList.add("hint");
+          hint = document.createElement("p"); hint.className = "lhint";
+          hint.textContent = typeof l.hint === "string" ? l.hint : "✦ tap the sign ✦";
+          w.appendChild(hint);
+        }
         if (l.hotspot && l.hotspot.length === 4) {
           hot.style.left = l.hotspot[0] + "%"; hot.style.top = l.hotspot[1] + "%";
           hot.style.width = l.hotspot[2] + "%"; hot.style.height = l.hotspot[3] + "%";
@@ -1143,8 +1260,10 @@ img{max-width:100%}
           setTimeout(function () { host.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }, 120);
         };
         hot.addEventListener("click", function () {
+          var rect = hot.getBoundingClientRect();
           hot.classList.add("gone");
-          if (l.reveal === "sinsmas" && !reduce) { sinsmasBurst(art, function () { openIt(true); }); }
+          if (hint) { hint.hidden = true; }
+          if (l.reveal === "sinsmas" && !reduce) { sinsmasBurst(art, rect, function () { openIt(true); }); }
           else { openIt(false); }
         });
       }
