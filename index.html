@@ -129,12 +129,20 @@ body{background-color:var(--ink);background-image:radial-gradient(120% 75% at 50
 .older-label{margin:1.6rem 0 0}
 .lart{position:relative;width:100%;max-width:420px;margin:0 auto 1.2rem;border:1px solid rgba(232,194,106,.4);box-shadow:0 0 24px rgba(179,18,43,.35)}
 .lart img{display:block;width:100%;height:auto}
-.lhot{position:absolute;left:56.5%;top:63%;width:33%;height:16.5%;padding:0;border:0;border-radius:6px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:hotpulse 1.8s ease-in-out infinite}
+.lhot{position:absolute;left:56.5%;top:63%;width:33%;height:16.5%;padding:0;border:0;border-radius:6px;background:transparent;cursor:default;-webkit-tap-highlight-color:transparent}
 .lhot:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .lhot.gone{display:none}
 @keyframes hotpulse{0%,100%{box-shadow:0 0 0 2px rgba(255,214,232,.3)}50%{box-shadow:0 0 20px 5px rgba(255,214,232,.8),0 0 0 2px rgba(255,214,232,.95)}}
 .lhint{margin:0 0 1.2rem;text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#ff9ec0}
 .lcontent.open{animation:enter .6s cubic-bezier(.2,.8,.2,1) both}
+.lart.glow{animation:sinsGlow 1.1s ease-in-out 2}
+@keyframes sinsGlow{0%,100%{box-shadow:0 0 24px rgba(179,18,43,.35)}33%{box-shadow:0 0 46px 8px rgba(255,61,79,.85)}66%{box-shadow:0 0 46px 8px rgba(70,200,110,.8)}}
+.sinsfx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.sinsfx span{position:absolute;top:-2.5rem;color:#fff;font-size:var(--s,1.2rem);opacity:0;text-shadow:0 0 8px rgba(255,255,255,.9);animation:snowfall var(--d,3s) linear var(--t,0s) forwards}
+.sinsfx span.g{color:#ffe08a;text-shadow:0 0 10px #ffd24a}
+.sinsfx span.r{color:#ff5a6e;text-shadow:0 0 10px #ff2d55}
+.sinsfx span.n{color:#8df0a8;text-shadow:0 0 10px #3ddc7a}
+@keyframes snowfall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate3d(var(--x,0),112vh,0) rotate(var(--r,200deg));opacity:.9}}
 .lphotos{display:grid;gap:1rem;margin:1.4rem 0 1rem}
 .lphotos img{display:block;width:100%;height:auto;border:1px solid rgba(232,194,106,.45);box-shadow:0 0 22px rgba(179,18,43,.3)}
 .mute{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:700 .68rem/1 var(--font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--bone);background:rgba(10,4,7,.85);border:1px solid var(--gold);padding:.75rem .9rem;cursor:pointer}
@@ -1070,6 +1078,34 @@ img{max-width:100%}
     return n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
   }
 
+  function sinsmasBurst(art, done) {
+    art.classList.add("glow");
+    var fx = document.createElement("div"); fx.className = "sinsfx"; fx.setAttribute("aria-hidden", "true");
+    var marks = ["❄", "❅", "❆", "✦", "✧", "♥︎", "★"], cls = ["", "", "", "g", "r", "n"];
+    for (var i = 0; i < 90; i++) {
+      var f = document.createElement("span");
+      f.textContent = marks[Math.floor(Math.random() * marks.length)];
+      var c = cls[Math.floor(Math.random() * cls.length)];
+      if (c) { f.className = c; }
+      f.style.left = (Math.random() * 100) + "%";
+      f.style.setProperty("--s", (Math.random() * 1.4 + .8) + "rem");
+      f.style.setProperty("--d", (Math.random() * 2 + 2.6) + "s");
+      f.style.setProperty("--t", (Math.random() * 1.6) + "s");
+      f.style.setProperty("--x", (Math.random() * 120 - 60) + "px");
+      f.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+      fx.appendChild(f);
+    }
+    document.body.appendChild(fx);
+    /* little sleigh-bell jingle */
+    var E = 659.25, G = 783.99, C = 523.25, D = 587.33, k = 0.19, t0 = 0;
+    [[E,0],[E,1],[E,2],[E,3.6],[E,4.6],[E,5.6],[E,7.2],[G,8.2],[C,9.2],[D,10.2],[E,11.6]].forEach(function (n) {
+      tone("sine", n[0], n[0], 0.32, 0.12, t0 + n[1] * k);
+      tone("triangle", n[0] * 2, n[0] * 2, 0.2, 0.05, t0 + n[1] * k);
+    });
+    setTimeout(done, 2500);
+    setTimeout(function () { if (fx.parentNode) { fx.parentNode.removeChild(fx); } art.classList.remove("glow"); }, 6500);
+  }
+
   function letterEl(l, num, tag, animate) {
     var w = document.createElement("article");
     w.className = "letter" + (animate ? " flip" : "");
@@ -1091,15 +1127,25 @@ img{max-width:100%}
       if (l.clickToOpen && !wasOpen) {
         hot = document.createElement("button"); hot.type = "button"; hot.className = "lhot";
         hot.setAttribute("aria-label", "Open the letter");
+        if (l.hotspot && l.hotspot.length === 4) {
+          hot.style.left = l.hotspot[0] + "%"; hot.style.top = l.hotspot[1] + "%";
+          hot.style.width = l.hotspot[2] + "%"; hot.style.height = l.hotspot[3] + "%";
+        }
         art.appendChild(hot);
-        hint = document.createElement("p"); hint.className = "lhint"; hint.textContent = "Tap the letter to open it";
-        w.appendChild(hint);
-        hot.addEventListener("click", function () {
-          hot.classList.add("gone"); hint.hidden = true;
+        im.addEventListener("error", function () {
+          /* safety net: if the drawing can't load, never leave the letter stuck hidden */
+          hot.classList.add("gone"); host.hidden = false;
+        });
+        var openIt = function (quiet) {
           host.hidden = false; host.classList.add("open");
           try { localStorage.setItem(key, "1"); } catch (e) {}
-          chime();
+          if (!quiet) { chime(); }
           setTimeout(function () { host.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }, 120);
+        };
+        hot.addEventListener("click", function () {
+          hot.classList.add("gone");
+          if (l.reveal === "sinsmas" && !reduce) { sinsmasBurst(art, function () { openIt(true); }); }
+          else { openIt(false); }
         });
       }
     }
