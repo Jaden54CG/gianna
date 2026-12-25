@@ -1,7 +1,7 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
-  { date: "2026-12-25", title: ``, image: "2026-12-25.jpg", clickToOpen: true, reveal: "sinsmas", hotspot: [20, 61, 69, 21], body: `hi my wife,
+  { date: "2026-12-25", title: ``, image: "2026-12-25.jpg", clickToOpen: true, reveal: "sinsmas", hint: "✦ tap the sign ✦", hotspot: [20, 61, 69, 21], body: `hi my wife,
 
 merry sinsmas, and i hope ur feeling a little better with each passing day. i hope today brings u some more comfort and gives u plenty of reasons to enjoy urself. also, im glad u got to hang out with ur friends. i hope u had a genuinely good time, u deserve days where u can have fun.
 
