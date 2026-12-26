@@ -1,6 +1,22 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-26", title: ``, scene: "comfort", body: `hiiii my lovely girl,
+
+i've been thinking about u and i really hope u know that u don't have to carry all these feelings by urself. i know you've been having these waves of sadness, and that certain memories and thoughts have been coming back and making things difficult for u. i wish i could take some of that weight off ur shoulders. i would love to be beside u so u dont have to sit with all of this alone. i don't like knowing that ur feeling this way, especially when all i want is for u to feel safe, comfortable and happy.
+
+im sorry i wasn't around as much as i wanted to be yesterday. it was christmas, so i got caught up with family and wasn't able to talk to u as much as i would've liked. i know that doesn't change how u were feeling, and i wish i'd had more time to be there for u. i don't want u to ever mistake me being occupied or unavailable for not wanting to be there. i do. very much.
+
+and gia, please whenever something is bothering u or making u feel bad, dont think u can't reach out to me. i cannot stress this enough. u can tell me about things u regret, things that hurt u, memories that are difficult to think about, or even things u feel embarrassed to say. im not going to judge u for having experiences or feelings. i don't expect u to be perfect, and i don't need u to hide the parts of ur life that are difficult to talk about just to feel loved by me. i'll listen, i'll try to understand, and i'll do my best to be someone u can feel comfortable coming to. and if u don't feel like talking about smth that's okay too. u never owe me an explanation, and i'll respect that. i just want u to know the door is always open. u don't have to worry about how i'll react.
+
+i wish u could see urself from my perspective sometimes. ur such an amazing woman, and there's so much more to u than whatever things ur mind is making u feel bad about right now. i love the person u are. u have so many qualities that make u special, and i hope u don't let difficult days or painful memories convince u otherwise. u make my life better in ways that are difficult to put into words. im so happy that i get to experience those things with u. ur not a burden to me for having feelings, and u don't become any less deserving of love when ur struggling.
+
+today shouldn't be too busy for me (besides like gym and stuff), so i'll have more time to be around and hopefully we can call. im about to get some sleep now tho, because i don't want to be tired and end up being less present when we talk. so please let me get just a little bit of rest first, and then call me when u can. i want to be able to give u my attention properly.
+
+i love u so much, gia. through the good days, the confusing days, the days when u feel like urself and the days when u don't. nothing about having a difficult time makes me love u any less. u can always come to me, and i'll keep doing my best to make sure u feel heard and cared for.
+
+im so glad you're my girlfriend. sleep well, and i'll talk to u soon. mwamwamwamwa ❤️` },
+
   { date: "2026-12-25", title: ``, image: "2026-12-25.jpg", clickToOpen: true, reveal: "sinsmas", hint: "✦ tap the sign ✦", hotspot: [20, 61, 69, 21], body: `hi my wife,
 
 merry sinsmas, and i hope ur feeling a little better with each passing day. i hope today brings u some more comfort and gives u plenty of reasons to enjoy urself. also, im glad u got to hang out with ur friends. i hope u had a genuinely good time, u deserve days where u can have fun.
