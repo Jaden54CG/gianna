@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gianna's Helluva Website</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Limelight&display=swap">
@@ -1249,7 +1248,7 @@ img{max-width:100%}
     var wrap = document.createElement("div"); wrap.className = "scn";
     var cv = document.createElement("canvas"); cv.className = "scn-cv"; wrap.appendChild(cv);
     var lines = document.createElement("div"); lines.className = "scn-lines"; lines.setAttribute("aria-hidden", "true");
-    ["you're so amazing", "i hope you like your letter", "you are so loved", "my gia \u2665"].forEach(function (tx, i) {
+    ["you don't have to carry it alone", "i'm right here", "you are so loved", "my gia \u2665"].forEach(function (tx, i) {
       var sp = document.createElement("span"); sp.textContent = tx; sp.style.setProperty("--i", i); lines.appendChild(sp);
     });
     wrap.appendChild(lines);
