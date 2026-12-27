@@ -1,6 +1,18 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-27", title: ``, scene: "dream", kisses: true, body: `hiiiiiiii my precious girl,
+
+i hope ur having the most amazing sleep right now. im staring at ur face before i go to bed and i keep getting distracted by ur gorgeousness. i could admire u for ages. i cant believe this is the woman i get to call mine, it makes me so happy realizing that. i adore u so much
+
+also i really liked the melanie martinez songs u showed me thanks for putting me on the videos were so cool. we should watch K-12 together when we get the chance, and the crush movie too. and just throwing this out there one last time, but captain america.. just presenting the option
+
+i don't mind what we end up doing as long as we get to be on the phone, we haven't called in so long. i like having things to watch with u and things to look forward to, especially when u put me onto them.
+
+i hope this puts a smile on ur face when u wake up and that u get to read it while ur comfortable (and hopefully not cold) in bed. im going to go sleep now but i'll make sure the last thing i look at before my eyes shut is ur amazing face.
+
+i love u so much baby. enjoy the rest of ur sleep, and i'll be looking forward to talking to u. mwamwamwamwa ❤️` },
+
   { date: "2026-12-26", title: ``, scene: "comfort", body: `hiiii my lovely girl,
 
 i've been thinking about u and i really hope u know that u don't have to carry all these feelings by urself. i know you've been having these waves of sadness, and that certain memories and thoughts have been coming back and making things difficult for u. i wish i could take some of that weight off ur shoulders. i would love to be beside u so u dont have to sit with all of this alone. i don't like knowing that ur feeling this way, especially when all i want is for u to feel safe, comfortable and happy.
