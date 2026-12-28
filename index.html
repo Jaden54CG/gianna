@@ -182,6 +182,11 @@ body{background-color:var(--ink);background-image:radial-gradient(120% 75% at 50
 .kissbtn{display:block;margin:.4rem auto 1.2rem;background:transparent;border:1px solid rgba(255,158,192,.65);color:#ffd6e8;font:700 .72rem/1 var(--font-body);letter-spacing:.24em;text-transform:uppercase;padding:.85rem 1.3rem;cursor:pointer;border-radius:2px;transition:background .2s,transform .2s}
 .kissbtn:hover{background:rgba(255,158,192,.16);transform:translateY(-2px)}
 .kissbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.scn.cozy{background:#2a1424;cursor:pointer}
+.scn.cozy::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(180deg,rgba(30,8,18,0),rgba(30,8,18,.82));pointer-events:none}
+.cozy .scn-lines{z-index:2;bottom:8%}
+.cozy .scn-lines span{font-size:clamp(1.15rem,5.6vw,1.8rem)}
+.cozy .scn-hint{z-index:2;bottom:1.8%}
 .lphotos{display:grid;gap:1rem;margin:1.4rem 0 1rem}
 .lphotos img{display:block;width:100%;height:auto;border:1px solid rgba(232,194,106,.45);box-shadow:0 0 22px rgba(179,18,43,.3)}
 .mute{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:700 .68rem/1 var(--font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--bone);background:rgba(10,4,7,.85);border:1px solid var(--gold);padding:.75rem .9rem;cursor:pointer}
@@ -243,6 +248,15 @@ body{background-color:var(--ink);background-image:radial-gradient(120% 75% at 50
 html{color-scheme:dark}
 [hidden]{display:none!important}
 img{max-width:100%}
+.camstage{position:relative;width:100%;aspect-ratio:4/3;background:#06040a;border:2px solid var(--gold);overflow:hidden;box-shadow:0 0 30px rgba(179,18,43,.35)}
+.camstage video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.campill{position:absolute;left:10px;top:10px;padding:.38rem .75rem;font-size:.68rem;font-weight:700;letter-spacing:.22em;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff}
+.campill.live{border-color:#ff3d4f}
+.campill.live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:.5rem;border-radius:50%;background:#ff3d4f;box-shadow:0 0 10px #ff3d4f;animation:camblink 1.2s infinite}
+@keyframes camblink{50%{opacity:.25}}
+.camover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1.2rem;color:var(--bone);background:rgba(6,4,10,.82);font-size:.95rem;line-height:1.5}
+.camover.gone{display:none}
+#camview .btnrow{margin-top:1rem}
 </style>
 </head>
 <body>
@@ -296,6 +310,7 @@ img{max-width:100%}
   <button class="tab" role="tab" id="t-game" aria-controls="p-game" aria-selected="false" data-go="game" type="button">Minigame</button>
   <button class="tab" role="tab" id="t-playlist" aria-controls="p-playlist" aria-selected="false" data-go="playlist" type="button">Playlist</button>
   <button class="tab" role="tab" id="t-letters" aria-controls="p-letters" aria-selected="false" data-go="letters" type="button">Letters</button>
+  <button class="tab" role="tab" id="t-cam" aria-controls="p-cam" aria-selected="false" data-go="cam" type="button">Sleep Cam</button>
 </nav>
 
 <section class="panel in" id="p-quiz" role="tabpanel" aria-labelledby="t-quiz">
@@ -481,6 +496,31 @@ img{max-width:100%}
   </div>
 </section>
 
+<!-- SLEEP CAM (passcode gated) -->
+<section class="panel" id="p-cam" role="tabpanel" aria-labelledby="t-cam" hidden>
+  <div class="frame">
+    <div class="bulbs" aria-hidden="true"></div>
+    <div class="hd">
+      <p class="count">Only for my Gia</p>
+      <h2 class="sec-title">Live Sleep Cam</h2>
+    </div>
+    <div id="camlock"></div>
+    <div id="camview" hidden>
+      <div class="camstage" id="camstage">
+        <video id="camv" autoplay playsinline muted></video>
+        <div class="campill" id="campill">CONNECTING</div>
+        <div class="camover" id="camover">Looking for him…</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn no" id="camsound" type="button">Sound off</button>
+        <button class="btn no" id="camfs" type="button">Full screen</button>
+        <button class="btn no" id="camlockbtn" type="button">Lock</button>
+      </div>
+      <p class="quip" id="camnote">The camera is only on when he switches it on.</p>
+    </div>
+  </div>
+</section>
+
 <!-- VENT (secret: tap the diamond under her name 5 times, or visit #vent) -->
 <section class="panel" id="p-vent" role="tabpanel" aria-label="Vent" hidden>
   <div class="frame vent-wrap">
@@ -515,6 +555,123 @@ img{max-width:100%}
   document.write('<script src="letters.js?v=' + v + '"><\/script>');
   document.write('<script src="vent.js?v=' + v + '"><\/script>');
   document.write('<script src="songs.js?v=' + v + '"><\/script>');
+})();
+</script>
+<script src="peerjs.min.js"></script>
+<script src="camcore.js"></script>
+<script>
+window.CamView = (function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var pad = null, creds = null, peer = null, conn = null, timer = null, watch = null, lastBeat = 0, active = false, isLive = false, wrongCount = 0;
+
+  function ui(state, msg) {
+    var pill = $("#campill"), over = $("#camover"), v = $("#camv");
+    isLive = state === "live";
+    pill.className = "campill" + (isLive ? " live" : "");
+    pill.textContent = isLive ? "LIVE" : (state === "connecting" ? "CONNECTING" : "OFFLINE");
+    over.classList.toggle("gone", isLive);
+    if (!isLive) { over.textContent = msg || ""; try { v.srcObject = null; } catch (e) {} }
+  }
+  function clearConn() {
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+  }
+  function retry(ms) {
+    clearTimeout(timer);
+    if (!active) { return; }
+    timer = setTimeout(attempt, ms);
+  }
+  function attempt() {
+    if (!active || !creds) { return; }
+    if (!peer || peer.destroyed) { return openPeer(); }
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} return retry(4000); }
+    if (!peer.open) { return retry(2000); }
+    clearConn();
+    var c = peer.connect(creds.id, { reliable: true });
+    conn = c;
+    var opened = false;
+    var guard = setTimeout(function () { if (conn === c && !isLive) { clearConn(); ui("offline", "No camera found. If he's live, double-check the passcode."); retry(8000); } }, 12000);
+    c.on("open", function () { opened = true; });
+    c.on("data", function (d) {
+      if (!d || conn !== c) { return; }
+      if (d.t === "hello" && d.nonce) {
+        CamCore.mac(creds.key, String(d.nonce)).then(function (m) { try { c.send({ t: "auth", mac: m }); } catch (e) {} });
+      } else if (d.t === "ok") {
+        clearTimeout(guard); lastBeat = Date.now(); ui("connecting", "Connected. Waiting for video…");
+      } else if (d.t === "ping") {
+        lastBeat = Date.now();
+      } else if (d.t === "off") {
+        ui("offline", "The camera is off right now."); clearConn(); retry(6000);
+      } else if (d.t === "no") {
+        ui("offline", "No camera found. If he's live, double-check the passcode."); clearConn(); retry(15000);
+      }
+    });
+    c.on("close", function () { clearTimeout(guard); if (conn === c) { conn = null; if (active) { ui("offline", "The camera is off right now."); retry(6000); } } });
+    c.on("error", function () { clearTimeout(guard); });
+  }
+  function openPeer() {
+    if (!window.Peer) { ui("offline", "Couldn't load the camera connection."); return; }
+    ui("connecting", "Looking for him…");
+    try { if (peer) { peer.destroy(); } } catch (e) {}
+    peer = new Peer(undefined, CamCore.peerOpts());
+    peer.on("open", function () { attempt(); });
+    peer.on("call", function (call) {
+      call.answer();
+      call.on("stream", function (st) {
+        var v = $("#camv"); v.srcObject = st; lastBeat = Date.now();
+        var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); }
+        ui("live");
+      });
+      call.on("close", function () { if (active) { ui("offline", "The camera is off right now."); clearConn(); retry(6000); } });
+    });
+    peer.on("disconnected", function () { if (active && peer && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} } });
+    peer.on("error", function (err) {
+      if (err.type === "peer-unavailable") { clearConn(); ui("offline", "No camera found. If he's live, double-check the passcode."); retry(8000); }
+      else if (err.type === "network" || err.type === "server-error" || err.type === "socket-error" || err.type === "socket-closed") {
+        ui("offline", "Connection trouble. Retrying…"); try { peer.destroy(); } catch (e) {} peer = null; retry(6000);
+      }
+    });
+  }
+  function startWatch() {
+    clearInterval(watch);
+    watch = setInterval(function () {
+      if (active && isLive && Date.now() - lastBeat > 15000) { clearConn(); ui("offline", "The camera went offline."); retry(3000); }
+    }, 3000);
+  }
+  function stop() {
+    active = false; clearTimeout(timer); clearInterval(watch); clearConn();
+    try { if (peer) { peer.destroy(); } } catch (e) {} peer = null;
+    var v = $("#camv"); if (v) { try { v.srcObject = null; } catch (e) {} }
+    isLive = false;
+  }
+  function lock() {
+    stop(); creds = null; $("#camview").hidden = true; $("#camlock").hidden = false;
+    if (pad) { pad.reset(); pad.setSub(""); }
+  }
+  function begin() { active = true; $("#camlock").hidden = true; $("#camview").hidden = false; ui("connecting", "Looking for him…"); startWatch(); openPeer(); }
+
+  function enter() {
+    if (!pad) {
+      pad = CamCore.keypad($("#camlock"), {
+        title: "Enter Passcode", sub: "",
+        onComplete: function (pin) {
+          pad.setSub("");
+          CamCore.derive(pin).then(function (c) { creds = c; begin(); })
+            .catch(function () { pad.shake("Couldn't unlock. This needs https."); });
+        }
+      });
+      $("#camsound").addEventListener("click", function () {
+        var v = $("#camv"); v.muted = !v.muted; this.textContent = v.muted ? "Sound off" : "Sound on";
+      });
+      $("#camfs").addEventListener("click", function () {
+        var st = $("#camstage"), v = $("#camv");
+        try { if (st.requestFullscreen) { st.requestFullscreen(); } else if (v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); } else if (st.webkitRequestFullscreen) { st.webkitRequestFullscreen(); } } catch (e) {}
+      });
+      $("#camlockbtn").addEventListener("click", lock);
+    }
+    if (creds && !active) { begin(); }
+  }
+  function leave() { stop(); }
+  return { enter: enter, leave: leave };
 })();
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -574,7 +731,7 @@ img{max-width:100%}
 
   function unlockBackgroundMusic(force) {
     if (userMuted) { return; }
-    if (curTab === "playlist" && force !== true) { return; }
+    if ((curTab === "playlist" || curTab === "cam") && force !== true) { return; }
     musicOn = true;
     paintMusic();
     if (!bgPlayer || !ytReady) { return; }
@@ -850,7 +1007,7 @@ img{max-width:100%}
 
   /* ---------- Tabs ---------- */
 
-  var NAMES = ["quiz", "trivia", "game", "playlist", "letters", "vent"];
+  var NAMES = ["quiz", "trivia", "game", "playlist", "letters", "cam", "vent"];
 
   function show(name) {
     if (NAMES.indexOf(name) < 0) { name = "quiz"; }
@@ -872,6 +1029,9 @@ img{max-width:100%}
     }
     if (name !== "playlist") { stopSpotify(); }
 
+    if (name !== "cam") { window.CamView && window.CamView.leave(); }
+    if (name === "cam") { window.CamView && window.CamView.enter(); }
+
     if (name === "game") { pickGame(curGame); }
 
     if (name === "playlist") {
@@ -879,6 +1039,8 @@ img{max-width:100%}
       if (df.getAttribute("data-src") && df.getAttribute("src") !== df.getAttribute("data-src")) {
         df.setAttribute("src", df.getAttribute("data-src"));
       }
+      muteBackgroundMusic();
+    } else if (name === "cam") {
       muteBackgroundMusic();
     } else if (tapped && !userMuted && $("#love").hidden && $("#sad").hidden) {
       unlockBackgroundMusic();
@@ -1481,7 +1643,7 @@ img{max-width:100%}
     var wrap = document.createElement("div"); wrap.className = "scn dream";
     var cv = document.createElement("canvas"); cv.className = "scn-cv"; wrap.appendChild(cv);
     var lines = document.createElement("div"); lines.className = "scn-lines"; lines.setAttribute("aria-hidden", "true");
-    ["sweet dreams", "my precious girl", "i love you so much", "gia \u2665"].forEach(function (tx, i) {
+    ["sweet dreams, my precious girl", "you're the last thing i see", "and the first thing i think of", "mine \u2665"].forEach(function (tx, i) {
       var sp = document.createElement("span"); sp.textContent = tx; sp.style.setProperty("--i", i); lines.appendChild(sp);
     });
     wrap.appendChild(lines);
@@ -1850,6 +2012,255 @@ img{max-width:100%}
     requestAnimationFrame(function (now) { T0 = last = now; frame(now); });
   }
 
+  /* ---------- Cozy scene: a warm bedroom, a heart pillow to kiss and hug ---------- */
+  function cozyScene() {
+    var wrap = document.createElement("div"); wrap.className = "scn cozy";
+    var cv = document.createElement("canvas"); cv.className = "scn-cv"; wrap.appendChild(cv);
+    var lines = document.createElement("div"); lines.className = "scn-lines"; lines.setAttribute("aria-hidden", "true");
+    ["i've been hugging this pillow all day", "pretending it's you", "come here already, gia \u2665"].forEach(function (tx, i) {
+      var sp = document.createElement("span"); sp.textContent = tx; sp.style.setProperty("--i", i); lines.appendChild(sp);
+    });
+    wrap.appendChild(lines);
+    var hint = document.createElement("div"); hint.className = "scn-hint"; hint.textContent = "\u2726 tap to kiss \u00b7 hold to hug \u2726"; wrap.appendChild(hint);
+    wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", "A cozy bedroom at night with fairy lights, snow at the window and a heart-shaped pillow being hugged");
+
+    var g = cv.getContext("2d"), W = 300, H = 375, dpr = 1, u = .75;
+    var snow = [], motes = [], hearts = [], marks = [];
+    var started = false, running = false, raf = 0, elapsed = 0, lastNow = 0;
+    var sq = 0, sqv = 0, down = false, holdStart = 0, held = false, lastHeart = 0, wob = 0, wobv = 0, mouseX = 0, mouseY = 0, lipImg = null, stars = [];
+    var sprites = {};
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+    function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+    function glow(col) {
+      if (sprites[col]) { return sprites[col]; }
+      var c = document.createElement("canvas"); c.width = c.height = 64;
+      var q = c.getContext("2d"), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "rgba(" + col + ",1)"); gr.addColorStop(.3, "rgba(" + col + ",.5)"); gr.addColorStop(1, "rgba(" + col + ",0)");
+      q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
+      return (sprites[col] = c);
+    }
+    function rr(x, y, w, h, r) {
+      g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+      g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h);
+      g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+    }
+    function heartPath(cx, cy, s) {
+      g.beginPath(); g.moveTo(cx, cy + s * .9);
+      g.bezierCurveTo(cx - s * 1.3, cy - s * .1, cx - s * .62, cy - s * 1.02, cx, cy - s * .36);
+      g.bezierCurveTo(cx + s * .62, cy - s * 1.02, cx + s * 1.3, cy - s * .1, cx, cy + s * .9); g.closePath();
+    }
+    function size() {
+      var r = wrap.getBoundingClientRect(); if (!r.width) { return; }
+      W = r.width; H = r.height; u = W / 400; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      snow = []; for (var i = 0; i < 70; i++) { snow.push({ x: Math.random(), y: Math.random(), r: rnd(.8, 2.2), sp: rnd(.04, .1), ph: rnd(0, 6.28) }); }
+      stars = []; for (var k = 0; k < 24; k++) { stars.push({ x: Math.random(), y: Math.random() * .6, r: rnd(.5, 1.2), ph: rnd(0, 6.28) }); }
+      motes = []; for (var m = 0; m < 26; m++) { motes.push({ x: rnd(0, 1), y: rnd(.2, .8), a: rnd(8, 28), sp: rnd(.2, .6), ph: rnd(0, 6.28), s: rnd(5, 11) }); }
+    }
+    function pillowGeo() { var s = W * .245; return { cx: W / 2, cy: H * .585, s: s }; }
+
+    function kiss() {
+      if (!lipImg) { lipImg = lipSprite(); }
+      var P = pillowGeo();
+      marks.push({ x: P.cx + rnd(-P.s * .62, P.s * .62), y: P.cy + rnd(-P.s * .6, P.s * .08), rot: rnd(-.5, .5), age: 0 });
+      if (marks.length > 6) { marks.shift(); }
+      for (var i = 0; i < 9; i++) { hearts.push({ x: P.cx + rnd(-P.s, P.s), y: P.cy - P.s * .6, vx: rnd(-26, 26) * u, vy: -rnd(30, 80) * u, age: 0, life: rnd(1.3, 2.4), s: rnd(5, 10) * u }); }
+      wobv += rnd(-5, 5); smooch(0);
+    }
+    function hugSound() { tone("sine", 196, 233, 1.4, 0.05); tone("sine", 294, 349, 1.2, 0.025, .05); }
+    function release() {
+      down = false; wrap.classList.add("tapped");
+      if (held) {
+        held = false; sqv -= 7; var P = pillowGeo();
+        for (var i = 0; i < 18; i++) { var a = rnd(0, 6.2832), sp = rnd(40, 130) * u; hearts.push({ x: P.cx, y: P.cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40 * u, age: 0, life: rnd(1.4, 2.6), s: rnd(5, 11) * u }); }
+        tone("sine", 523.25, 523.25, 1.0, .05); tone("sine", 659.25, 659.25, 1.1, .04, .08);
+      } else if (performance.now() - holdStart < 300) { kiss(); }
+    }
+    wrap.addEventListener("pointerdown", function (ev) { down = true; held = false; holdStart = performance.now(); try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} });
+    wrap.addEventListener("pointerup", function () { if (down) { release(); } });
+    wrap.addEventListener("pointercancel", function () { if (down) { held = false; down = false; } });
+
+    function frame(now) {
+      if (!running) { return; }
+      var dt = Math.min(.05, (now - (lastNow || now)) / 1000); lastNow = now; elapsed += dt;
+      draw(elapsed, dt); raf = requestAnimationFrame(frame);
+    }
+
+    function draw(t, dt) {
+      var i, P = pillowGeo(), cx = P.cx, cy = P.cy, s = P.s;
+      /* hug physics: press and hold squeezes, release springs back */
+      if (down && !held && performance.now() - holdStart > 260) { held = true; hugSound(); }
+      var target = held ? 1 : 0, acc = (target - sq) * 70 - sqv * 7.5; sqv += acc * dt; sq += sqv * dt;
+      var wacc = -wob * 40 - wobv * 4.5; wobv += wacc * dt; wob += wobv * dt;
+      if (held && t - lastHeart > .09) { lastHeart = t; hearts.push({ x: cx + rnd(-s, s), y: cy - s * .5, vx: rnd(-16, 16) * u, vy: -rnd(40, 90) * u, age: 0, life: rnd(1.2, 2.2), s: rnd(5, 10) * u }); }
+      var br = Math.sin(t * Math.PI / 3.5);
+
+      /* wall */
+      var wl = g.createLinearGradient(0, 0, 0, H); wl.addColorStop(0, "#2a1424"); wl.addColorStop(.5, "#4a2236"); wl.addColorStop(1, "#6a2f40");
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.fillStyle = wl; g.fillRect(0, 0, W, H);
+      g.fillStyle = "rgba(255,200,220,.028)"; for (var sx = 0; sx < W; sx += 26 * u) { g.fillRect(sx, 0, 13 * u, H); }
+
+      /* window with a snowy night */
+      var wx = W * .34, ww = W * .32, wy = H * .1, wh = H * .3, wr = ww / 2;
+      function arch() { g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx, wy + wr); g.arc(wx + wr, wy + wr, wr, Math.PI, 0); g.lineTo(wx + ww, wy + wh); g.closePath(); }
+      g.save(); arch(); g.clip();
+      var ng = g.createLinearGradient(0, wy, 0, wy + wh); ng.addColorStop(0, "#0b1a42"); ng.addColorStop(1, "#33357a"); g.fillStyle = ng; g.fillRect(wx, wy, ww, wh);
+      for (i = 0; i < stars.length; i++) { var st = stars[i]; g.globalAlpha = .4 + .6 * (.5 + .5 * Math.sin(t * 1.7 + st.ph)); g.fillStyle = "#fff"; g.beginPath(); g.arc(wx + st.x * ww, wy + st.y * wh, st.r * u * 1.2, 0, 6.2832); g.fill(); }
+      g.globalAlpha = 1; g.globalCompositeOperation = "lighter"; g.drawImage(glow("255,240,210"), wx + ww * .55, wy + wr * .1, ww * .5, ww * .5); g.globalCompositeOperation = "source-over";
+      g.fillStyle = "#fff6e0"; g.beginPath(); g.arc(wx + ww * .8, wy + wr * .62, ww * .085, 0, 6.2832); g.fill();
+      g.fillStyle = "rgba(255,255,255,.9)";
+      for (i = 0; i < snow.length; i++) { var f = snow[i]; var fx = wx + ((f.x + Math.sin(t * .7 + f.ph) * .03 + 1) % 1) * ww, fy = wy + ((f.y + t * f.sp) % 1) * wh; g.globalAlpha = .55 + .45 * f.r / 2.2; g.beginPath(); g.arc(fx, fy, f.r * u * 1.3, 0, 6.2832); g.fill(); }
+      g.globalAlpha = 1; g.restore();
+      arch(); g.lineWidth = 7 * u; g.strokeStyle = "#7a4a30"; g.stroke(); g.lineWidth = 1.5 * u; g.strokeStyle = "rgba(255,210,170,.45)"; g.stroke();
+      g.strokeStyle = "#7a4a30"; g.lineWidth = 4 * u; g.beginPath(); g.moveTo(wx + wr, wy); g.lineTo(wx + wr, wy + wh); g.moveTo(wx, wy + wh * .56); g.lineTo(wx + ww, wy + wh * .56); g.stroke();
+      g.fillStyle = "#8a5638"; rr(wx - 8 * u, wy + wh, ww + 16 * u, 9 * u, 3 * u); g.fill();
+
+      /* curtains + rod */
+      g.strokeStyle = "#c9a15a"; g.lineWidth = 3.5 * u; g.beginPath(); g.moveTo(W * .12, H * .085); g.lineTo(W * .88, H * .085); g.stroke();
+      g.fillStyle = "#e3bd70"; g.beginPath(); g.arc(W * .12, H * .085, 5 * u, 0, 6.2832); g.arc(W * .88, H * .085, 5 * u, 0, 6.2832); g.fill();
+      function curtain(x0, x1) {
+        var cg = g.createLinearGradient(x0, 0, x1, 0); cg.addColorStop(0, "#9c3d60"); cg.addColorStop(.5, "#c4587c"); cg.addColorStop(1, "#8f3558");
+        g.fillStyle = cg; g.beginPath(); g.moveTo(x0, H * .09);
+        g.lineTo(x1, H * .09); for (var yy = H * .09; yy <= H * .62; yy += 14) { g.lineTo(x1 + Math.sin(yy * .03 + t * .5) * 2.4 * u, yy); }
+        g.lineTo(x0, H * .62); g.closePath(); g.fill();
+        for (var k = 0; k < 7; k++) { var fx2 = x0 + (x1 - x0) * (k + .5) / 7; g.fillStyle = k % 2 ? "rgba(0,0,0,.14)" : "rgba(255,255,255,.07)"; g.fillRect(fx2 - 3 * u, H * .09, 6 * u, H * .53); }
+      }
+      curtain(W * .14, W * .31); curtain(W * .69, W * .86);
+
+      /* wall sconces */
+      var sc = [[W * .08, H * .32], [W * .92, H * .32]];
+      for (i = 0; i < 2; i++) {
+        var sxp = sc[i][0], syp = sc[i][1];
+        g.fillStyle = "#c9a15a"; rr(sxp - 3 * u, syp - 6 * u, 6 * u, 22 * u, 2 * u); g.fill();
+        var shg = g.createLinearGradient(0, syp - 22 * u, 0, syp); shg.addColorStop(0, "#ffe3b0"); shg.addColorStop(1, "#f2a766");
+        g.fillStyle = shg; g.beginPath(); g.moveTo(sxp - 12 * u, syp - 4 * u); g.lineTo(sxp + 12 * u, syp - 4 * u); g.lineTo(sxp + 8 * u, syp - 24 * u); g.lineTo(sxp - 8 * u, syp - 24 * u); g.closePath(); g.fill();
+      }
+
+      /* headboard + back pillows */
+      var hbg = g.createLinearGradient(0, H * .42, 0, H * .7); hbg.addColorStop(0, "#6b3d28"); hbg.addColorStop(1, "#4a2719");
+      g.fillStyle = hbg; rr(W * .08, H * .43, W * .84, H * .32, 18 * u); g.fill();
+      g.strokeStyle = "rgba(255,200,150,.18)"; g.lineWidth = 1.6 * u; rr(W * .1, H * .45, W * .8, H * .28, 14 * u); g.stroke();
+      [[.27, .575, -.05], [.73, .575, .05]].forEach(function (b) {
+        g.save(); g.translate(W * b[0], H * b[1]); g.rotate(b[2]);
+        var pg = g.createLinearGradient(0, -H * .07, 0, H * .07); pg.addColorStop(0, "#fbeadf"); pg.addColorStop(1, "#e2c4b2");
+        g.fillStyle = pg; g.shadowColor = "rgba(20,4,10,.45)"; g.shadowBlur = 14 * u; rr(-W * .17, -H * .075, W * .34, H * .15, 20 * u); g.fill(); g.shadowBlur = 0;
+        g.strokeStyle = "rgba(160,110,90,.25)"; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(-W * .13, 0); g.quadraticCurveTo(0, H * .012, W * .13, 0); g.stroke(); g.restore();
+      });
+
+      /* blanket */
+      g.save(); g.beginPath(); g.moveTo(0, H * .675);
+      for (var bx = 0; bx <= W; bx += 8) { g.lineTo(bx, H * .672 + Math.sin(bx * .026 / u) * H * .006 + Math.sin(t * .6 + bx * .02) * .5 * u); }
+      g.lineTo(W, H); g.lineTo(0, H); g.closePath();
+      var bg2 = g.createLinearGradient(0, H * .66, 0, H); bg2.addColorStop(0, "#f088aa"); bg2.addColorStop(.5, "#d94f7f"); bg2.addColorStop(1, "#9a2a55");
+      g.fillStyle = bg2; g.fill(); g.clip();
+      g.strokeStyle = "rgba(255,255,255,.13)"; g.lineWidth = 1.2 * u;
+      for (var q2 = -H; q2 < W + H; q2 += 38 * u) { g.beginPath(); g.moveTo(q2, H * .66); g.lineTo(q2 - H * .4, H); g.moveTo(q2, H * .66); g.lineTo(q2 + H * .4, H); g.stroke(); }
+      var fb = g.createLinearGradient(0, H * .665, 0, H * .76); fb.addColorStop(0, "rgba(255,225,235,.38)"); fb.addColorStop(1, "rgba(255,225,235,0)"); g.fillStyle = fb; g.fillRect(0, H * .665, W, H * .1);
+      g.restore();
+
+      /* the heart pillow */
+      g.save(); g.translate(cx, cy + s * .9); g.rotate(wob * .06); g.scale(1 + .1 * sq + .012 * br, 1 - .13 * sq + .01 * br); g.translate(-cx, -(cy + s * .9));
+      g.shadowColor = "rgba(20,4,10,.55)"; g.shadowBlur = 22 * u; g.shadowOffsetY = 8 * u;
+      var hg = g.createLinearGradient(cx - s, cy - s, cx + s, cy + s); hg.addColorStop(0, "#ff86a6"); hg.addColorStop(.55, "#e83f72"); hg.addColorStop(1, "#c42a5a");
+      g.fillStyle = hg; heartPath(cx, cy, s); g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0; g.shadowColor = "transparent";
+      var hl = g.createRadialGradient(cx - s * .4, cy - s * .5, 0, cx - s * .4, cy - s * .5, s * .9); hl.addColorStop(0, "rgba(255,255,255,.34)"); hl.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = hl; heartPath(cx, cy, s); g.fill();
+      g.setLineDash([6 * u, 5 * u]); g.strokeStyle = "rgba(255,226,236,.7)"; g.lineWidth = 1.6 * u; heartPath(cx, cy + s * .02, s * .84); g.stroke(); g.setLineDash([]);
+      /* sleepy happy face */
+      var happy = 1 + sq * .4;
+      g.strokeStyle = "#7a1c3b"; g.lineWidth = s * .055; g.lineCap = "round";
+      g.beginPath(); g.arc(cx - s * .3, cy + s * .08, s * .1 * happy, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+      g.beginPath(); g.arc(cx + s * .3, cy + s * .08, s * .1 * happy, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+      g.fillStyle = "rgba(255,170,190,.6)"; g.beginPath(); g.ellipse(cx - s * .48, cy + s * .22, s * .13, s * .075, 0, 0, 6.2832); g.ellipse(cx + s * .48, cy + s * .22, s * .13, s * .075, 0, 0, 6.2832); g.fill();
+      g.beginPath(); g.arc(cx, cy + s * .24, s * .1 + sq * s * .03, Math.PI * .12, Math.PI * .88); g.stroke();
+      /* lip prints from kisses */
+      for (i = marks.length - 1; i >= 0; i--) {
+        var M = marks[i]; M.age += dt; if (M.age > 3.6) { marks.splice(i, 1); continue; }
+        var ma = Math.min(1, M.age / .12) * (1 - Math.max(0, (M.age - 2.2) / 1.4)), pop = 1 + .35 * Math.max(0, 1 - M.age * 5);
+        g.save(); g.globalAlpha = ma * .92; g.translate(M.x, M.y); g.rotate(M.rot); var lw2 = s * .5 * pop; g.drawImage(lipImg, -lw2 / 2, -lw2 * .35, lw2, lw2 * (lipImg.height / lipImg.width)); g.restore();
+        g.save(); g.globalAlpha = ma * Math.min(1, M.age * 3); g.fillStyle = "#fff"; g.shadowColor = "rgba(255,80,140,.95)"; g.shadowBlur = 8;
+        g.font = "italic 700 " + (15 * u) + "px Georgia,serif"; g.textAlign = "center"; g.fillText("mwa", M.x + 20 * u, M.y - 16 * u - M.age * 18 * u); g.restore();
+      }
+      g.restore(); g.globalAlpha = 1;
+
+      /* arms wrapped around the pillow */
+      function arm(dir) {
+        var sx = dir > 0 ? -W * .07 : W * 1.07, sy = cy + s * 1.5;
+        var ex = cx + dir * (s * .5 - sq * s * .18), ey = cy + s * (dir > 0 ? .78 : .64) - sq * s * .05 + br * s * .01;
+        var c1x = dir > 0 ? W * .12 : W * .88, c1y = cy + s * 1.75, c2x = cx - dir * s * 1.0, c2y = cy + s * (dir > 0 ? 1.25 : 1.05);
+        g.lineCap = "round"; g.lineJoin = "round";
+        g.shadowColor = "rgba(20,4,10,.5)"; g.shadowBlur = 14 * u; g.shadowOffsetY = 5 * u;
+        g.strokeStyle = "#b9a5df"; g.lineWidth = s * .56; g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(c1x, c1y, c2x, c2y, ex, ey); g.stroke();
+        g.shadowBlur = 0; g.shadowOffsetY = 0; g.shadowColor = "transparent";
+        g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = s * .17; g.beginPath(); g.moveTo(sx, sy - s * .16); g.bezierCurveTo(c1x, c1y - s * .16, c2x, c2y - s * .16, ex, ey - s * .16); g.stroke();
+        g.strokeStyle = "rgba(90,70,150,.3)"; g.lineWidth = 1.4 * u; g.setLineDash([2 * u, 6 * u]);
+        for (var o = -1; o <= 1; o += 2) { g.beginPath(); g.moveTo(sx, sy + o * s * .2); g.bezierCurveTo(c1x, c1y + o * s * .2, c2x, c2y + o * s * .2, ex, ey + o * s * .2); g.stroke(); }
+        g.setLineDash([]);
+        var tx = ex - c2x, ty = ey - c2y, tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+        g.fillStyle = "#e9a98a"; g.beginPath(); g.arc(ex + tx * s * .12, ey + ty * s * .12, s * .27, 0, 6.2832); g.fill();
+        g.fillStyle = "#f2bda1"; for (var fI = -1; fI <= 1; fI++) { g.beginPath(); g.arc(ex + tx * s * .36 - ty * fI * s * .15, ey + ty * s * .36 + tx * fI * s * .15, s * .105, 0, 6.2832); g.fill(); }
+      }
+      arm(1); arm(-1);
+
+      /* hearts */
+      for (i = hearts.length - 1; i >= 0; i--) {
+        var Ht = hearts[i]; Ht.age += dt; if (Ht.age > Ht.life) { hearts.splice(i, 1); continue; }
+        Ht.x += Ht.vx * dt + Math.sin(Ht.age * 4 + i) * 10 * u * dt; Ht.y += Ht.vy * dt; Ht.vy -= 12 * u * dt;
+        g.globalAlpha = Math.min(1, (1 - Ht.age / Ht.life) * 1.5); g.fillStyle = "rgba(255,150,190,1)"; g.shadowColor = "rgba(255,110,160,.95)"; g.shadowBlur = 10; heartPath(Ht.x, Ht.y, Ht.s); g.fill();
+      }
+      g.shadowBlur = 0; g.globalAlpha = 1;
+
+      /* fairy lights */
+      g.strokeStyle = "rgba(60,30,20,.85)"; g.lineWidth = 1.4 * u;
+      var cols = ["255,220,150", "255,170,205", "255,238,205", "190,215,255"], k2 = 0;
+      for (var sw = 0; sw < 3; sw++) {
+        var x0 = sw * W / 3 - 4, x1 = (sw + 1) * W / 3 + 4, sag = H * .05;
+        g.beginPath(); for (var ff = 0; ff <= 1.001; ff += .05) { g.lineTo(x0 + (x1 - x0) * ff, H * .012 + sag * 4 * ff * (1 - ff)); } g.stroke();
+        for (var bI = 1; bI < 7; bI++, k2++) {
+          var f2 = bI / 7, bxp = x0 + (x1 - x0) * f2, byp = H * .012 + sag * 4 * f2 * (1 - f2) + 5 * u;
+          var onT = .7 + k2 * .11, on = clamp((t - onT) * 5, 0, 1); if (t - onT < .45 && t > onT) { on *= .5 + .5 * Math.random(); }
+          var tw = .72 + .28 * Math.sin(t * 2.1 + k2 * 1.7), col = cols[k2 % cols.length];
+          g.fillStyle = "rgba(" + col + "," + (.25 + .75 * on) + ")"; g.beginPath(); g.ellipse(bxp, byp, 3.4 * u, 5 * u, 0, 0, 6.2832); g.fill();
+          g.globalCompositeOperation = "lighter"; g.globalAlpha = on * tw; var gs = 34 * u; g.drawImage(glow(col), bxp - gs / 2, byp - gs / 2, gs, gs); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+        }
+      }
+
+      /* warm light: sconces, the pillow, and drifting dust in the glow */
+      g.globalCompositeOperation = "lighter";
+      var fl = .93 + .07 * Math.sin(t * 7.3) * Math.sin(t * 3.1), warm = ease(t / 3);
+      for (i = 0; i < 2; i++) { var gz = W * 1.1; g.globalAlpha = .38 * fl * warm; g.drawImage(glow("255,190,120"), sc[i][0] - gz / 2, sc[i][1] - gz * .45, gz, gz); }
+      g.globalAlpha = (.22 + .1 * sq) * warm; var pz = s * 5; g.drawImage(glow("255,140,170"), cx - pz / 2, cy - pz / 2, pz, pz);
+      for (i = 0; i < motes.length; i++) {
+        var Mo = motes[i], mx2 = Mo.x * W + Math.sin(t * Mo.sp + Mo.ph) * Mo.a * u, my2 = Mo.y * H + Math.cos(t * Mo.sp * .8 + Mo.ph) * Mo.a * .6 * u - ((t * 6 * u * Mo.sp) % (H * .2));
+        var ma2 = .15 + .55 * Math.pow(.5 + .5 * Math.sin(t * 1.3 + Mo.ph), 2); g.globalAlpha = ma2 * warm; var ms = Mo.s * u; g.drawImage(glow("255,225,170"), mx2 - ms / 2, my2 - ms / 2, ms, ms);
+      }
+      g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+
+      /* cosy vignette + wake-up */
+      var vg = g.createRadialGradient(W / 2, H * .5, W * .35, W / 2, H * .5, W * .95); vg.addColorStop(0, "rgba(14,3,9,0)"); vg.addColorStop(1, "rgba(14,3,9,.62)");
+      g.fillStyle = vg; g.fillRect(0, 0, W, H);
+      var fd = 1 - ease(t / 1.8); if (fd > .001) { g.fillStyle = "rgba(12,3,10," + fd + ")"; g.fillRect(0, 0, W, H); }
+    }
+
+    function start() { if (running) { return; } running = true; lastNow = 0; raf = requestAnimationFrame(frame); }
+    function stop() { running = false; if (raf) { cancelAnimationFrame(raf); } }
+    function onVis(vis) {
+      if (vis) {
+        if (!started) { started = true; size(); wrap.classList.add("go"); }
+        if (reduce) { size(); wrap.classList.add("static"); elapsed = 8; draw(8, .016); return; }
+        start();
+      } else { stop(); }
+    }
+    if (window.IntersectionObserver) { new IntersectionObserver(function (es) { onVis(es[0].isIntersecting); }, { threshold: .12 }).observe(wrap); }
+    else { setTimeout(function () { onVis(true); }, 300); }
+    if (window.ResizeObserver) {
+      var lastW = 0;
+      new ResizeObserver(function () { var w = wrap.getBoundingClientRect().width; if (started && w && Math.abs(w - lastW) > 2) { lastW = w; size(); } }).observe(wrap);
+    }
+    return wrap;
+  }
+
   function letterEl(l, num, tag, animate) {
     var w = document.createElement("article");
     w.className = "letter" + (animate ? " flip" : "");
@@ -1903,6 +2314,7 @@ img{max-width:100%}
     }
     if (l.scene === "comfort") { w.appendChild(comfortScene()); }
     else if (l.scene === "dream") { w.appendChild(dreamScene()); }
+    else if (l.scene === "cozy") { w.appendChild(cozyScene()); }
     w.appendChild(host);
     if (locked) { host.hidden = true; }
     if (l.audio) {
