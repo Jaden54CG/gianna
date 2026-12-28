@@ -1,6 +1,20 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2026-12-28", title: ``, scene: "cozy", body: `hiiiiiiii baby,
+
+pls if u get the chance today call me. i miss hearing ur voice so much. it's been days without properly getting to hear my favourite lady, and i miss our calls, our conversations and having u there. i have so much more free time now, and i really want to actually use some of it to spend time with u. i don't want to keep having all these things i want us to watch and i dont want to be sitting around waiting for another day. please let me know when ur available because i'd really love to hear u.
+
+and wallah, im currently typing this with my left arm wrapped around my pillow. i've been hugging it, kissing it and holding it like it's u all day, and i'll never get tired of doing that. i want to be able to cuddle u properly, pull u close, give u all the kisses i've been saving up and just have u beside me. i need u really really really badly, i cant stop admiring u and im sick of waiting. please baby come here or something :'(
+
+good news tho, i've been working on the sleep cam because i already knew u would love having it. like why wouldn't i let my wife see me sleeping yk. i hope u appreciate it. dont show it to anybody else only my wife can see it
+
+i wanted to make it because i like finding little ways to include u in my day, even when we're not actively talking and i want u to feel included in the parts of my life so i added this. so if im sleep and ur awake u can see how i look and stuff.
+
+i love u so much, gia. i miss u more than i can explain. its so boring without u, and i really hope we get some time together. i don't want u to feel pressured if ur busy or unavailable tho i understand.
+
+i love u so much mwamwamwamwa ❤️` },
+
   { date: "2026-12-27", title: ``, scene: "dream", kisses: true, body: `hiiiiiiii my precious girl,
 
 i hope ur having the most amazing sleep right now. im staring at ur face before i go to bed and i keep getting distracted by ur gorgeousness. i could admire u for ages. i cant believe this is the woman i get to call mine, it makes me so happy realizing that. i adore u so much
