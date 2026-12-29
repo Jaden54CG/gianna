@@ -1086,7 +1086,7 @@ window.CamView = (function () {
       var g = document.createElement("p"); g.className = "ltag"; g.textContent = "Vent"; w.appendChild(g);
       var d = document.createElement("p"); d.className = "ldate"; d.textContent = fmt(l.date || ""); w.appendChild(d);
       if (l.title) { var t = document.createElement("p"); t.className = "ltitle"; t.textContent = l.title; w.appendChild(t); }
-      String(l.body || "").split(/\n{2,}/).forEach(function (p) {
+    String(l.body || "").split(/\n{2,}/).forEach(function (p) {
         if (!p.trim()) { return; }
         var el = document.createElement("p"); el.className = "lp"; el.textContent = p.trim(); w.appendChild(el);
       });
@@ -2664,6 +2664,7 @@ window.CamView = (function () {
     var d = document.createElement("p"); d.className = "ldate"; d.textContent = fmt(l.date || ""); w.appendChild(d);
     if (l.title) { var t = document.createElement("p"); t.className = "ltitle"; t.textContent = l.title; w.appendChild(t); }
     var locked = false, hot = null, hint = null, lastP = null;
+    var voiceText = [];
     var host = document.createElement("div"); host.className = "lcontent";
     if (l.image) {
       var art = document.createElement("div"); art.className = "lart";
@@ -2710,7 +2711,7 @@ window.CamView = (function () {
     if (l.scene === "comfort") { w.appendChild(comfortScene()); }
     else if (l.scene === "dream") { w.appendChild(dreamScene()); }
     else if (l.scene === "cozy") { w.appendChild(cozyScene()); }
-    else if (l.voice) { w.appendChild(voiceScene(l.voice)); }
+    else if (l.voice) { var vsc = voiceScene(l.voice); w.appendChild(vsc); vsc._au.addEventListener("error", function () { voiceText.forEach(function (e) { e.hidden = false; }); }); }
     w.appendChild(host);
     if (locked) { host.hidden = true; }
     if (l.audio) {
@@ -2754,6 +2755,7 @@ window.CamView = (function () {
     String(l.body || "").split(/\n{2,}/).forEach(function (p) {
       if (!p.trim()) { return; }
       var e = document.createElement("p"); e.className = "lp"; e.textContent = p.trim(); if (l.scene || l.voice) { e.classList.add("rv"); revealOnView(e); } lastP = e; host.appendChild(e);
+      if (l.voice) { e.hidden = true; voiceText.push(e); }
     });
     if (l.kisses && lastP) {
       var kb = document.createElement("button"); kb.type = "button"; kb.className = "kissbtn"; kb.textContent = "mwa again \u2665";
