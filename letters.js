@@ -7,7 +7,7 @@ i hope ur doing well right now. please don't stress about school, i know it's so
 
 im currently holding my pillow and kissing it as im writing this btw. i couldn't stop thinking of u while i was upstairs watching movies with my family. like yes, i was still enjoying spending time with them, but u were on my mind the entire time wallah. i kept thinking about u and how much i wish u were there with me. i miss u so much.
 
-AND U LOOK SOOOOOOO GORGEOUS OH MY GOD 😍😍😍😍😍 u look so amazing, ur face was literally replaying in my head like oh my god. i couldn't stop thinking about how perfect u look.
+AND U LOOK SOOOOOOO GORGEOUS OH MY GOD 😍😍😍😍😍 u look so amazing, ur face was literally replaying in my head like oh my god. i couldn't stop thinking about how perfect u look. i even came to u again later 🥴🥴🥴
 
 but anywho i've been hearing a lot of noise outside and i really hope it's not someone trying to steal our cars again. im gonna check what's going on, but pray for me plz because it's kinda scary 😭. i really hope it's nothing. im still making sure i get this letter out to u.
 
