@@ -1,6 +1,19 @@
 // LOVE LETTERS
 // Add each new letter at the TOP of the list, right under the "window.LETTERS = ["
 window.LETTERS = [
+  { date: "2027-01-02", title: ``, scene: "premiere", kisses: true, body: `hi baby,
+
+i hope ur doing well right now. please don't stress about school, i know it's something u don't really like dealing with, but i'll be there the entire way through. whether u need help with something or just someone to talk to, i'll always be willing to help. i love u a lot and i don't want u to feel like u have to deal with everything alone.
+
+im currently holding my pillow and kissing it as im writing this btw. i couldn't stop thinking of u while i was upstairs watching movies with my family. like yes, i was still enjoying spending time with them, but u were on my mind the entire time wallah. i kept thinking about u and how much i wish u were there with me. i miss u so much.
+
+AND U LOOK SOOOOOOO GORGEOUS OH MY GOD 😍😍😍😍😍 u look so amazing, ur face was literally replaying in my head like oh my god. i couldn't stop thinking about how perfect u look.
+
+but anywho i've been hearing a lot of noise outside and i really hope it's not someone trying to steal our cars again. im gonna check what's going on, but pray for me plz because it's kinda scary 😭. i really hope it's nothing. im still making sure i get this letter out to u.
+
+i love u so much, my spectacular girl. i hope ur doing great and that everything goes well. i'll be here for u through it all i promise.
+
+mwamwamwamwa ❤️` },
   { date: "2027-01-01", title: ``, scene: "newyear", kisses: true, body: `happy new year! ❤️
 
 through all our ups and downs and the difficult moments, we're still here. i'm so happy that i get to enter another year with u. i love u so much, and i hope we get to look back on this year one day and appreciate everything we've shared NO EVIL EYE.
