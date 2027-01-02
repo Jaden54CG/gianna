@@ -11,7 +11,7 @@ AND U LOOK SOOOOOOO GORGEOUS OH MY GOD 😍😍😍😍😍 u look so amazing, u
 
 but anywho i've been hearing a lot of noise outside and i really hope it's not someone trying to steal our cars again. im gonna check what's going on, but pray for me plz because it's kinda scary 😭. i really hope it's nothing. im still making sure i get this letter out to u.
 
-i love u so much, my spectacular girl. i hope ur doing great and that everything goes well. i'll be here for u through it all i promise.
+i love u so much, my spectacular girl. i hope ur doing great and that everything goes well. i'll be here for u through it all i promise. AND IM LIVE BTW!!
 
 mwamwamwamwa ❤️` },
   { date: "2027-01-01", title: ``, scene: "newyear", kisses: true, body: `happy new year! ❤️
